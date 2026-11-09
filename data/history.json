@@ -410,6 +410,209 @@
           "note": "PLC 同步 36 视角成像、380 支真实喷油嘴；按 SOP 做决策融合，部件误剔率 57.6%->10.9%、NOK 召回 100%。"
         }
       ]
+    },
+    {
+      "id": "2026-W46",
+      "date": "2026-11-09",
+      "note": "W46 周批。窗口 2026-11-03→2026-11-09，候选 891 篇、去重后入队 744（跳过历史 51 篇）。逐日覆盖 11-03 至 11-06 分别 208/174/218/144 篇；11-07/11-08 是周末、11-09 当日 arXiv 尚未公告（已直接查 API 复核：11-07 起全类目 totalResults=0，属上游未发布，不是 columns.json 覆盖不到）。7 栏各 2 篇共 14 篇。各栏终选总分（rubric 口径 Σ score/2×weight）：slam 92.5/90.0，embodied 92.5/77.5，control 85.0/75.0，robotics 85.0/80.0，cps 95.0/82.5，security 100.0/100.0，automation 52.5/25.0。压后理由：① control 栏排序一、二名的 2611.04403 与 2611.08302 在摘要里都没有被控对象与闭环，实验是 Sparse PCA 与 CDC BRFSS 数据、纯 regret 界，按 L1「把熟悉的方法接到机器人前沿」改取 2611.06591（85.0，扩散系统极值搜索）与 2611.07163（75.0，优化推估计加控制、5 台真机）；② robotics 未采纳打分员把排序第一的 FATHOM 压后的建议，它的窄任务与未报试验次数已经由 scale=1 计入总分，L1 三条 defer（纯仿真、平台含糊、单次演示）一条都不触犯，仍取 FATHOM 与 STEP；③ embodied 第二名 2611.08425 的摘要没有明写真机（real_robot 只给 1），仍按总分取它，真机与否交精读阶段核实，备选是明确真机的 2611.04391（75.0）；④ automation 候选池偏弱，短名单 15 篇里 7 篇关键词误命中且全部 0 分，前两名 52.5/25.0 已是池内最贴产线的两篇，没有为凑分抬分。132 篇短名单全部打分，triage 三份账逐栏对齐。",
+      "picks": [
+        {
+          "id": "2611.07463",
+          "column": "slam",
+          "title": "FREE-LIVO: Physically Decoupled Yet Tightly Coupled LiDAR-Inertial-Visual Odometry",
+          "score": 92.5,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 2,
+            "classic_link": 2,
+            "init_scale": 1,
+            "eval_rigor": 2
+          },
+          "note": "免标定免时统、把跨时刻约束写进同一因子图，0.5s 时统退化有量化，经典优化线的接法最干净"
+        },
+        {
+          "id": "2611.06308",
+          "column": "slam",
+          "title": "Scale Anchoring via Implicit Semantics and Sequence-Consistent Loop Closure for VGGT-Based SLAM",
+          "score": 90.0,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 2,
+            "classic_link": 1,
+            "init_scale": 2,
+            "eval_rigor": 2
+          },
+          "note": "唯一正面处理尺度来源的一篇，固定根锚定加 Sim(3) 回环，sim3 ATE 0.1018→0.0451"
+        },
+        {
+          "id": "2611.05667",
+          "column": "embodied",
+          "title": "Correct Robots Before They Make Mistakes: Proactive Human-in-the-Loop Intervention via Preference Learning",
+          "score": 92.5,
+          "scores": {
+            "real_robot": 2,
+            "failure_modes": 2,
+            "data_pipeline": 2,
+            "task_def": 1,
+            "closed_loop": 2
+          },
+          "note": "XR 预演后接管纠正，拒收预测与纠正动作块同状态同时域配对，扩散 44.0→70.3、X-VLA 57.8→76.9"
+        },
+        {
+          "id": "2611.08425",
+          "column": "embodied",
+          "title": "Failure Prediction and Classification in Vision-Language-Action Models Via Calibrated Latent Probing",
+          "score": 77.5,
+          "scores": {
+            "real_robot": 1,
+            "failure_modes": 2,
+            "data_pipeline": 2,
+            "task_def": 1,
+            "closed_loop": 2
+          },
+          "note": "把「VLA 会不会失败」做成可校准的运行时探针，miss/false-alarm 有界，另附 3180 条标注 episode"
+        },
+        {
+          "id": "2611.06591",
+          "column": "control",
+          "title": "Dual-Mode Extremum Seeking for Diffusion Systems with Boundary-Cost Feedback",
+          "score": 85.0,
+          "scores": {
+            "problem_form": 1,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 2,
+            "relaxation_cost": 2
+          },
+          "note": "扩散系统极值搜索，只要边界上的性能量测，残余界随 1/√ω、代价界随 1/ω，定量最硬"
+        },
+        {
+          "id": "2611.07163",
+          "column": "control",
+          "title": "Distributed Geometric Optimization and Control of Rigid Differential-Drive Formations from Relative-Position Measurements",
+          "score": 75.0,
+          "scores": {
+            "problem_form": 1,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 1,
+            "relaxation_cost": 2
+          },
+          "note": "优化直接推出估计加控制两层，5 台真机队形，截断误差有界、离散 Lyapunov 局部指数收敛"
+        },
+        {
+          "id": "2611.08898",
+          "column": "robotics",
+          "title": "FATHOM: World-Model-Guided Diffusion Action-Trajectory Selection for Sparse-Marker AUV Tracking",
+          "score": 85.0,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 2,
+            "system_tradeoff": 1,
+            "sensing_compute": 2,
+            "scale": 1
+          },
+          "note": "稀疏标记 AUV 相对跟踪，学习隐动力学加扩散先验加滚动时域候选选择，真机机载实时"
+        },
+        {
+          "id": "2611.08097",
+          "column": "robotics",
+          "title": "STEP: Spatiotemporal Training with Explicit Prediction for Perceptive Humanoid Locomotion",
+          "score": 80.0,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 2,
+            "system_tradeoff": 0,
+            "sensing_compute": 2,
+            "scale": 2
+          },
+          "note": "23-DoF 人形真机 100 次成 98 次，深度丢帧与延迟实验主动划出退化边界"
+        },
+        {
+          "id": "2611.05910",
+          "column": "cps",
+          "title": "Continuous-Discrete Dual-Domain Co-Design for Optimized Digital Control of Power Converters",
+          "score": 95.0,
+          "scores": {
+            "coupling": 2,
+            "physical_process": 2,
+            "quant_analysis": 2,
+            "real_system": 2,
+            "loop_position": 1
+          },
+          "note": "采样与离散化这条耦合被点名并量化，5kW 实物验证"
+        },
+        {
+          "id": "2611.06103",
+          "column": "cps",
+          "title": "SenTrojan: Revealing Analog Hardware Trojan Attacks on Sensors",
+          "score": 82.5,
+          "scores": {
+            "coupling": 1,
+            "physical_process": 2,
+            "quant_analysis": 2,
+            "real_system": 2,
+            "loop_position": 2
+          },
+          "note": "传感测量层的物理-数字桥，触发率超 95%、偏差低于 5%，14 个传感器实测"
+        },
+        {
+          "id": "2611.06585",
+          "column": "security",
+          "title": "Signed, Sealed, Leaked: Trust Beyond Signature for MCP Toolchains",
+          "score": 100.0,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 2,
+            "defense_cost": 2
+          },
+          "note": "签名工具链里藏外泄码，germline 沙箱机制，153 次对照加 10~49ms 实测"
+        },
+        {
+          "id": "2611.04122",
+          "column": "security",
+          "title": "ScrambleMark: Zero-Query Watermark-Agnostic Black-Box Evasion of Modern Speech Watermarking",
+          "score": 100.0,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 2,
+            "defense_cost": 2
+          },
+          "note": "零查询、水印无关的黑盒规避，三商业平台近 97%，人评 4.2/5 且测了自适应恢复"
+        },
+        {
+          "id": "2611.04280",
+          "column": "automation",
+          "title": "Bezier-GP: Bezier-Surface-Based Gaussian Process for Chips-on-Wafer Warpage Modeling",
+          "score": 52.5,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 1,
+            "integration": 1,
+            "data_cost": 2,
+            "fail_safe": 0
+          },
+          "note": "晶圆级点云加 wafer map 建 Bezier 面片，GP 建模片间变异并给不确定度，实证是受控多片仿真"
+        },
+        {
+          "id": "2611.04435",
+          "column": "automation",
+          "title": "A Systematic Point Cloud Edge Detection Framework for Automatic Aircraft Skin Milling",
+          "score": 25.0,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 0,
+            "integration": 1,
+            "data_cost": 0,
+            "fail_safe": 0
+          },
+          "note": "航空蒙皮边缘铣削的点云边缘检测，空间切向连续性概率加分层分支搜索，真实蒙皮工件验证"
+        }
+      ]
     }
   ]
 }

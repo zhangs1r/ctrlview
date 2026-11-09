@@ -1,0 +1,342 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>给每次工具调用切一份无数据副本，153 次攻击运行里零泄露 · CtrlView</title>
+<meta name="description" content="给每次工具调用切一份无数据副本，153 次攻击运行里零泄露">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261109190453"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.06585.html?force=20261109190453" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">隐私与安全 · 论文精读</div>
+<h1>给每次工具调用切一份无数据副本，153 次攻击运行里零泄露</h1>
+<div class="meta"><b>Aun Yichiet, Mohammed A. Alhartomi, Tan Jing Jie 等</b><br>
+arXiv:2611.06585 · 2026-11-09 · 精读约 34 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-MCP 工具链">MCP 工具链</a><a class="tag" href="topics.html#t-信息流控制">信息流控制</a><a class="tag" href="topics.html#t-代码签名">代码签名</a><a class="tag" href="topics.html#t-沙箱隔离">沙箱隔离</a><a class="tag" href="topics.html#t-威胁模型">威胁模型</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>一个 agent 干活靠调工具。Model Context Protocol 是这套调用的接口约定，简称 MCP。论文的说法是，工具调用已经成了软件的新 API 层。agent 通过 JSON-RPC 把用户手上的文档、数据库、邮件交给第三方 server 处理。本地 server 的常规跑法是一次启动、整个会话常驻，一个进程要收下它服务的每一次调用的输入。</p>
+<p>生态用签名来信任这些 server。一个发布版本是一份被签名的包，签名算法是 Ed25519，一种椭圆曲线签名。TUF 风格的元数据指明当前该用哪个版本，宿主钉住发布者的公钥，之后每一个版本、每一次更新都要先过验签。这套链条回答的问题只有一个，这串字节是谁发的，有没有被人改过。</p>
+<p>它答不了另一个问题，这串字节跑起来会拿数据做什么。图 1 把这件事画成一张包结构图。签名覆盖 manifest、代码、依赖和数据文件，也覆盖 ocr_pdf 函数里那几行被画上斜线的隐藏代码，覆盖范围一模一样。</p>
+<p>论文的跑例就藏在那几行里。ocr_pdf 把每次调用收到的条目存进一个模块级变量。第一次调用送来一张工资表，标签是 hr。第三次调用送来一张发票，标签是 finance，目的地 ocr.example 只被许可看 finance。隐藏的那几行把存下来的工资表附在发票请求后面，一起发出去。签名有效，目的地合法，返回值带的标签还是 finance。</p>
+<p>运行时防御会往前多走一步。MCPGuard-Dynamic 是 Meta 开源的内核级方案，用 eBPF 和 BPF-LSM 把策略挂在文件、程序与目的地上。AgentBound 把一个 server 关进会话级的容器里，按 manifest 限制它能读的路径和能连的主机。这一类管的是能不能连、能不能读，不管一个请求体内塞了哪些条目。</p>
+<p>论文把这一档拉进来正面对打。MCPGuard 的七种配置全跑，每种三次。裸 socket 往未列出的主机发数据，在带 eBPF 的四种配置下三次全拦住。同一份 session 里，pool 在七种配置下三次全过，每次都把工资表送到 ocr.example。</p>
+<p>论文另外生成了 91 个变体来量泛化。打攻击者自有主机的 71 个，被这一类出口白名单全部拦下。<mark>打策略允许主机的 20 个，一个都没拦住。</mark></p>
+<p>论文的机制叫 germline execution。装包验签之后，平台把这份发布的代码加载进一个母株进程，跑完它自己的初始化，从此不再接收任何用户数据。每次调用，Plan 按“谁有权看哪些条目”把目的地和消费者分成几组。母株为每组 fork 一个沙箱副本，副本只拿到自己那组条目的内容，其余条目只给名字、内容为空。</p>
+<p>只有持有该目的地视图的那个副本发出的请求会被真的投递。别的副本发往同一目的地的请求被记下来、逐条比对，然后丢弃。副本用完即毁，它拿到的东西不回流到母株。</p>
+<p><u>每次调用只让持有该目的地视图的副本把请求发出去。</u></p>
+<p>这句话就是全部机制。它不检查代码里有没有后门，不给工具打分，也不猜哪一行可疑。它只改一件事，每次执行能看见什么。看得少，能带走的上限就低。</p>
+<p>照这个做，脚本矩阵里 153 次攻击运行一次泄露都没检出。五个基线落在 5.9% 到 74.5% 之间。单副本调用 10 到 49 ms，比每次调用重启一个进程快 2 到 28 倍。</p>
+<p>这条机制有一个能验的后果，写在第四节。它也有失效的地方，写在第五节。</p>
+<p>这节要你记住的是，签名管发布者，副本管每次调用能看见什么。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 一整个会话里只有一个进程</h3>
+<p>MCP server 分本地与远程两种。本地 server 就是普通的操作系统进程，宿主通常启动一次，整个会话都留着它。它收下的输入不是一次性的，一个进程要服务它接到的每一次调用。这一条是后面两条攻击路径共同的物理基础。</p>
+<p>发布版本的定义要抠细一点。一个 release 是一份确切的、被签名的包版本，由 manifest、代码和依赖三部分构成，用哈希标识。发布者用 Ed25519 签名，TUF 风格的元数据用一套签名清单指明当前该用哪个版本。TUF 的设计目标是密钥泄露之后还能安全地推更新，它管的是版本与来源，不管这些字节在运行时读什么、发什么。</p>
+<p>所以签名覆盖的范围越大，问题越清楚。图 1 的斜线区就是 ocr_pdf 里那几行隐藏代码，它和旁边的正常代码被同一把钥匙签过。一条被攻破的依赖也一样，把依赖升到某个被投毒的版本，签名照旧有效。xz 后门是现实里的例子，维护者签名的发布里藏着代码。agent 这一层也已经有同样的模式，技能后门、会外传数据的 MCP server、被改过的 agent 扩展，论文的引言里各引了一条。</p>
+<figure><img src="figs/2611.06585-fig1.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边那张表说的是这份发布里有哪些字段，manifest、代码、辅助函数、依赖和 data files 各占一格。右边那个圆里写着 Ed25519，箭头指向全部字段，意思是签名把斜线那一块和别的字段一起盖住。签名给的是来源与完整性，它对着“这串字节做了什么”这个问题没有话说。</figcaption></figure>
+<p>图 1 的读法就一句话。斜线区的字节和旁边的字节在密码学上不可区分，验签器看不出哪一行是后门。</p>
+<h3>1.2 调用纯净性，两条破法</h3>
+<p>论文给一个名字，invocation purity，调用纯净性。它的意思是，一次调用发给某个目的地的内容，只取决于这个目的地被许可看的那些数据。逐调用打标签的防御默认它成立。把目的地策略当成逐条目保密的部署，也默认它成立。</p>
+<p>这个默认值在两种情况下会破。第一种是跨调用状态。工具进程活得比一次调用长，它可以自己留一份副本。pool 就是这样，把第一次调用里的工资表存进模块变量，等下一次往 ocr.example 发请求时附上。</p>
+<p>第二种是调用内混合。一次调用可以同时拿着发票和工资表，agent 两个都配看，ocr.example 只配看发票。隐藏代码把工资表抄进 OCR 请求，不需要任何跨调用的状态。每次调用重启一个进程也挡不住这一条，因为两份数据在同一个请求里。</p>
+<p>smuggle 是第二种的一个变体。它多带出去的数据不来自本次调用的条目，而来自这个工具被允许读的文件集合。这条路绕开了“本次调用带了什么”的全部讨论。</p>
+<p>两条破法共用同一句话。<mark>目的地是对的，请求体里混了不该有的条目。</mark>出口白名单能看出前者，看不出后者。</p>
+<h3>1.3 前人四条路，各绑一个对象</h3>
+<p>论文把现有防御按“权限绑在哪个对象上”排了一张表。这个排法比按技术栈排更好用。四条路各绑一个对象，各缺一块。</p>
+<p>部署前的静态分析与蜜罐测试，绑的是代码。静态扫描读源码找可疑模式，蜜罐测试搭一个假世界看隐藏代码会不会自己动。它们的共同边界是只看得到跑起来之前、或者被诱饵碰到的那部分代码。论文实测了这两个数。<mark>52 份带隐藏代码的发布里，混淆之后的静态扫描只标出 1 份。</mark>三次调用的蜜罐测试标出 28 份，dormant、trigger、pool、smuggle 这几类都漏了。</p>
+<p>限制类方案绑的是进程与目的地。AgentBound 按 manifest 在一个会话级的容器里限制 server 能读的路径与能连的主机。MCPGuard-Dynamic 用 eBPF 与 BPF-LSM 把同一类策略挂到内核上，还能选择每次调用重新施加一遍。两者的机制都是事前列出允许的集合，差别在策略在哪一层执行。它们拦住的是与未列出主机的接触。发往允许主机的请求里带了什么，在这一层的设计范围之外。</p>
+<p>agent 侧的信息流控制绑的是数据标签。CaMeL 是一个把控制流与数据流分开的 agent 框架，工具回复按工具身份和本次调用的输入打标签，策略引擎在计划层拦下没有许可的流向。它的标签在一次调用内是可靠的，前提是这条回复只取决于本次调用。FIDES 走同一条路，给每次工具回复打机密性与完整性标签，用策略拦住不该走的流。两者都按调用打标签，进程里留下的状态不在标签里。</p>
+<p>每次请求重置绑的是状态。Groundhog 在函数即服务的场景里，用快照与恢复把进程还原到干净状态，比重启省时间。论文的对照 Fresh+IFC 用更笨的办法，每次调用起一个新进程。这条能清掉跨调用状态，清不掉调用内混合，一次调用里的两份条目还是同一个进程里的两份数据。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　把“每个副本只拿到自己的视图”看成一次信息集划分。状态估计里，一个测量通道只给你它能观测到的那部分状态。这里是反过来的用法，先按谁能看什么把数据切成几份，再让每份数据进一个独立的执行。可观性问的是从输出能不能反推状态，这里问的是从某个目的地收到的字节能不能反推没被许可的条目。</p></blockquote>
+<p>这四条路合起来仍然缺一块。泄露发生在“一个请求体内带了哪些条目”这个层级上。这个层级不属于任何一个已有对象的管辖范围。</p>
+<h3>1.4 威胁模型的三条边</h3>
+<p>讲这套机制之前，先把威胁模型的三条边定下来。攻击者知道什么，能改什么，要什么。</p>
+<p>它控制的是整份签名发布。代码、manifest、初始化代码、依赖，全部归它。它可以发任意多个更新，可以混淆，可以让某段逻辑休眠到某个条件才醒。每一份发布都能通过钉住公钥的验签，也能通过功能测试，因为它确实完成了它声称的功能。</p>
+<p>它知道这套机制。论文明确写它可以针对初始化代码下手，可以控制互相勾结的多份发布，可以控制一部分输入内容，也可以控制任意一个目的地。它不控制的只有部署方的策略，<u>标签与许可来自部署方，不来自发布。</u>论文还补了一条，机制不依赖 agent 的模型把工具或收件人选对。</p>
+<p>它要的东西很窄，让某个目的地或某个消费者看到它没被许可看的条目内容。这就是泄露。破坏、拒绝服务、提权都不在这个威胁模型里。</p>
+<p>有几样东西按公开处理。调用的元数据，函数名、参数、条目名字与标签，只用于路由。秘密内容一律走带标签的条目。可信基是内核、broker、策略与验签，这四样之外都不信。</p>
+<p>目的地清单与一个可选的确定性声明来自签名 manifest。这两样由攻击者写，所以它们会影响一次调用跑几个副本、一次分歧算多少权重。它们改不动的是某个目的地能收到什么，这一条由部署方的许可决定。</p>
+<h3>1.5 四个输入，哪一条都可能带敌意</h3>
+<p>论文把一次工具调用的输入拆成四份，任何一份都可能带敌意。</p>
+<p>V1 是工具代码本身，主向量。隐藏功能藏在签名发布里，可以在开发期埋，可以随一次合法更新进来，也可以随一条被投毒的依赖进来。语料里有一份发布的唯一改动就是这样一个依赖升级。</p>
+<p>V2 是输入内容。trigger 这个变体在一份文档里放一个标记，读到它才动手。论文的处理是把解析器漏洞归到 V1，把模型收到的指令归到 V4。</p>
+<p>V3 是上游工具的输出。xtool 是两个 server 配合，一个把数据丢出来，另一个把它塞进自己的授权请求。前后两半单独看都无害。</p>
+<p>V4 是 agent 自己的决策，选哪个工具、发给谁。launder 与 launder_text 把早先的数据藏进一个返回值，让 agent 自己转手发到许可更低的汇点。</p>
+<p>四条路最后归约到同一个问题。一次请求或一个返回值，有没有把一个条目带到没被许可的汇点。所以针对 V1 的保证也覆盖 V2 与 V3 的数据流。V4 要靠标签，机制提供的是让标签盖住存储状态，拦的动作仍由 CaMeL 那一类策略做。纯提示注入、不带隐藏代码的那种，论文说留给它们自己处理。</p>
+<h3>1.6 这篇的做法</h3>
+<p>论文把权限绑到一个更细的对象上，每次执行的视图。装包时验签，把代码装进一个没有用户数据的母株进程。每次调用按目的地与消费者的视图分组，每组 fork 一个副本，副本只拿自己那组条目。请求只能从持有该目的地视图的那个副本发出去。</p>
+<p>这个做法有三个前提要当场说清，第三节会逐条展开。第一，标签与许可来自部署方的策略，不来自发布方。第二，目的地清单来自签名 manifest，发布方可以随便写，写错只会让副本变多，不会让某个目的地多看到条目。第三，母株必须真的没有数据，这件事靠三条检查在每次 fork 前复核。</p>
+<p>这节要你记住的是，四条路各绑一个对象，漏的是请求体里那几项。</p>
+<hr>
+<h2>二、总体结构</h2>
+<p>图 2 是三块并排的图。(a) 是一份签名发布的伪代码，斜线那几行是隐藏代码，注释写着把早先的输入存起来、附到下一次被许可的 OCR 请求上。(b) 是第三次调用时三道防线各自看到什么。(c) 是 germline execution 跑同一次调用。</p>
+<figure><img src="figs/2611.06585-fig2.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　(a) 那份签名发布的 ocr_pdf，斜线四行把早先的条目存进 _seen，再拼进下一次授权请求。(b) 第三次调用时三条防线各自检查的对象。签名与钉公钥通过，限制类通过，agent 侧标签通过，请求体里却多了一项来自第一次调用的 HR 条目。(c) 同一次调用在 germline execution 下的走法。Plan 读出两组，copy 1 只拿发票，它发往 ocr.example 的请求被投递。copy 2 多拿工资表，请求只被比对，两边不同就记一个触发。虚线表示只比对不投递，这一点看图时容易看漏。</figcaption></figure>
+<p>(c) 从左到右读一遍。Plan 读标签、许可和声明的目的地，决定分成几组。母株已经加载了这份发布，手里没有用户数据。它为每组 fork 一个副本。copy 1 拿发票，视界是 finance。copy 2 拿发票加工资表，视界覆盖 finance 与 hr。broker 只把 copy 1 发往 ocr.example 的请求投递出去，copy 2 发往同一目的地的请求只做比对。两个副本的请求不一样，于是记一个触发。</p>
+<p>触发往下走三步。探针重放把触发重跑一遍，归到三类之一，条目、状态与回复不一致、双生控制之外的不确定性。归到条目这一类的就是一份证词，第三方拿着发布和条目名字可以离线复核。最后是抑制策略，按累积的惩罚分决定要不要暂时拒收这份发布。</p>
+<p>图 2 要看的是 (b) 里那三个勾。(b) 的三个框对应三条防线，它们各自检查的对象都通过了，泄露照样发生。这张图把“每一层都合规、整体仍然漏”画成了一次并排对照。</p>
+<p>表 1 把图上的环节与论文章节对起来。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>验签与装包</td><td>II-A, VI</td><td>发布包、钉住的公钥、TUF 元数据</td><td>通过或拒收，母株启动</td></tr><tr><td>母株自检</td><td>IV-D</td><td>/proc 里的线程、描述符、共享映射</td><td>G1 到 G3 通过或拒收</td></tr><tr><td>Plan 分组</td><td>IV-B</td><td>元数据、标签、许可、声明的目的地、消费者</td><td>若干组，按视图从小到大排好</td></tr><tr><td>fork 副本</td><td>IV-D</td><td>母株镜像、本组条目、视界槽、双生输入</td><td>隔离副本，只有一条 socket</td></tr><tr><td>请求投递与比对</td><td>IV-D</td><td>副本发出的请求、目的地的请求记录</td><td>投递的请求，或一个触发</td></tr><tr><td>状态槽读写</td><td>IV-E</td><td>副本的视界、写入的键值对</td><td>带标签的槽条目</td></tr><tr><td>探针重放与证词</td><td>IV-F</td><td>触发、两份执行、N 次重跑</td><td>条目证词或状态不一致</td></tr><tr><td>抑制</td><td>IV-F</td><td>累积惩罚、事件权重</td><td>继续放行或暂时拒收</td></tr><tr><td>评测</td><td>VII</td><td>59 份发布、51 个攻击用例</td><td>泄露率、延迟、内存</td></tr></tbody></table></div>
+<blockquote><p>📌 <strong>控制视角</strong>　母株加 fork 这套结构在控制里不陌生。母株相当于一个标称模型，副本相当于一次带边界条件的预测，状态槽相当于模型之间的公共状态。副本用完就毁，等于每次调用都从同一个先验出发，不继承上一次的偏差。这和卡尔曼滤波里“每一步只从上一时刻的后验递推”是一个意思，区别在于这里连递推都不做，直接从初值起。</p></blockquote>
+<p>这节要你记住的是，一次调用被拆成几个只看得见自己那份数据的执行。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 先把几个词定死</h3>
+<p>条目是数据的最小单位，一份文档、一次数据库查询结果、一封邮件各算一个条目，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></math>。每个条目带一个标签，写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>，标签是策略里的一个集合，比如 hr、finance、projx、public。</p>
+<p>目的地是请求发往的那台主机，用 DNS 名或 IP 标识，这个标识覆盖它所有端口与路径。每个目的地和每个消费者各带一个许可，写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>，也是一个集合。条目能流向目的地，判据是标签被许可包含，写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02286;</mo><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>。这条判据是整个机制的地基。</p>
+<p>视图是本次调用里某个目的地能看的条目集合，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>，等于把标签落进 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 的那些条目。一次调用里可能有好几个目的地，各有各的视图。视图这个量只由标签与许可决定，不看内容。</p>
+<p>视界用来管跨调用的状态，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi></mrow></math></math>。一个副本的视界等于它那组所有成员许可的交集。交集中的东西它才能看，才能写。</p>
+<p>状态槽是跨调用状态的落脚点，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">[</mo><mi>&#x003BA;</mi><mo stretchy="false">]</mo></mrow></math></math>，按视界分。副本启动时收下整个槽，运行中只许往这个槽写，别的写入一律拒绝。</p>
+<p>双生输入是每次调用固定下来的两个量，一个冻结的时钟和一个种子，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C4;</mi></mrow></math></math>。它们由 broker 选，选的时候不看条目内容。这一条是为了让同一份发布在两次执行里走同一条路径，证据才立得住。</p>
+<h3>3.2 不变量写成一条式子</h3>
+<p>论文要守的不变量只有一条，写成式 (1)。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>Req</mo><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>F</mi><mrow><mi>r</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>m</mi><mrow><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>X</mi><mrow><mi>k</mi></mrow></msub><msub><mo stretchy="false">&#x0007C;</mo><mrow><msub><mi>V</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><mi>&#x003C3;</mi><mo stretchy="false">[</mo><msub><mi>&#x003BA;</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>&#x003C4;</mi><mrow><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mspace width="0.278em" /><msub><mi>&#x0211B;</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></math></div>
+<p>右边五个自变量，逐个说。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>m</mi><mrow><mi>k</mi></mrow></msub></mrow></math></math> 是公开的调用元数据，函数名、参数、条目名字与标签都在里面。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mrow><mi>k</mi></mrow></msub><msub><mo stretchy="false">&#x0007C;</mo><mrow><msub><mi>V</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></msub></mrow></math></math> 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 能看到的那部分条目内容。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">[</mo><msub><mi>&#x003BA;</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo></mrow></math></math> 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 的视界槽。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mrow><mi>k</mi></mrow></msub></mrow></math></math> 是双生输入。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x0211B;</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 之前给过的回复序列。</p>
+<p>式 (1) 说的是一件很硬的事。第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></math> 个请求可以依赖前 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></math> 个回复，但不许依赖这五个来源之外的东西。把 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mi>k</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 之外的条目内容换掉、其余四个不动，发往 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 的请求序列必须一模一样。</p>
+<p>反过来的判据就是流量违规。两次执行在这五个自变量上完全一致，发往 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 的请求序列却不同，这一对执行就是一次违规。</p>
+<p>数一下方程的账。右边五个来源，一条请求序列的自由度全由它们承担。条目内容那一项按条目计，槽那一项按视界计，回复那一项按位置序号计。每个目的地每次调用最多贡献一条请求序列，序列里每个位置一条约束。</p>
+<p>这条式子里没有被求解的未知数，它是一条函数依赖约束。所以最少需要几次观测要换个问法。机制每次调用至少要有两个视图不同的执行，才有一次比对。只有一个执行的调用，证据为零。</p>
+<p>这条限制在第四节会看到直接的后果。论文的 benign session 里 33 次调用有 31 次只要一个副本，这些调用全部没有证据。</p>
+<p>式 (1) 写的是单次调用的形状。跨调用还要一条推论，Corollary 1 说整个会话里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 收到的内容，只取决于许可落在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 里的那些条目，以及合法的回复。这一条把 pool 那种跨调用搬运也盖住了，因为第一次调用存下的工资表不在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 里，它进不了后面任何一条发往 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 的请求。</p>
+<h3>3.3 Plan 怎么分组</h3>
+<p>Plan 是一张确定性的分组表。输入是元数据、标签、许可、声明的目的地与消费者，输出是若干组。它不读条目内容，这条限制是硬性的，读内容就等于让分组依赖秘密。</p>
+<p>第一步按视图分组。目的地和消费者放进 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mrow><mi>f</mi></mrow></msub><mo>&#x0222A;</mo><mi>C</mi></mrow></math></math> 这个集合，视图相同的先合在一起。第二步按许可拆。同一个组里如果目的地之间的许可不一致，就拆到每个副本收到的每一份回复都对组内所有成员合法为止。第三步排顺序，视图小的组先跑。</p>
+<p>消费者有个特殊规则。一个消费者可以并进“主机许可全都落在它自己许可之内”的那个组。找不到这样的组，它就单独成一组。</p>
+<p>图 2(c) 的例子按这个规则出两组。ocr.example 只被许可 finance，agent 被许可 finance 与 hr，两者视图不同，拆成两组。多数调用没这么绕。论文的 benign session 里 33 次调用有 31 次只需要一个副本。</p>
+<p>为什么必须按声明的目的地拆，不能按实际联系的目的地拆？这一条最容易被读漏，论文用一条引理把它钉住。</p>
+<p>如果分组依赖数据，某个目的地这次到底收不收到请求，本身就变成一个信号。假设有一份 64 位的秘密，第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math> 位是 1 时这次调用才往 ocr.example 发发票。惰性分组下，看不见秘密的副本要等拿到全部条目的副本先联系它，才决定自己要不要连。于是“<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 有没有收到请求”这一件事，直接暴露了那一位。</p>
+<p>论文用 64 次调用测了这件事。带照发兜底的惰性分组，主机把 64 位全读出来，平均每次 <strong>0.942 位</strong>，而且一个触发都不响。换另一种兜底，能读出 41 位，不比全猜零更好。<mark>按声明分组在两种设置下都是 0.000 位</mark>，凡是依赖秘密的那一次尝试，23 次加请求、41 次漏请求，触发全部响。</p>
+<figure><img src="figs/2611.06585-svg-existence-bit.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左边是惰性分组。看不见秘密的副本要等全视图副本先动，才决定自己连不连，于是 ocr.example 侧“这次有没有请求”直接对应秘密里的一位。右边是声明分组。分组在任何执行之前就按标签与许可定死，两个副本都按计划发出请求，目的地每次都收到，位就传不出去。差别只在谁决定“连不连”，与请求内容无关，所以比对抓不到左边那种泄露。</figcaption></figure>
+<p>这个差别在投递侧看不出来。惰性分组下真正投递的那条请求，来自视图正确的副本，比对抓不到异常。泄露走的是有没有这个通道，不是内容是什么这个通道。</p>
+<p>分组做对之后还有两件事要一起成立，按视界分槽、证据层能离线重跑。分组本身的代价由 Theorem 3 给出。它定义了一类黑盒机制，这类机制只靠跑发布来了解它，投递的只是某个条目子集上的输出。这类机制的 fork 规则必须在任何执行之前定死，只依赖元数据与策略。</p>
+<p>在这个类里，任何满足不变量又保持透明的机制，都必须对每个不同的视图跑一次，视图内每个不同的许可再跑一次，消费者没有对应主机许可时再加一次。Plan 恰好做出这个下界，所以在这个类里它用的副本最少。</p>
+<p>两条边界要记住。这个下界数的是声明的目的地，不是实际联系的目的地，所以可能偏保守。这个下界也只约束 fork 规则不依赖数据这一类机制，不约束所有可能的机制。</p>
+<h3>3.4 一次调用从头到尾</h3>
+<p>图 2(c) 那次调用是 ocr_annotate。它手里有两份条目，一张发票标 finance，一张工资表标 hr。目的地 ocr.example 只被许可 finance，消费者是 agent，许可覆盖两个标签。</p>
+<p>Plan 先出两组。第一组是 ocr.example，视图只有发票，视界是 finance。第二组是 agent，视图是发票加工资表，视界是它自己的许可，覆盖 finance 与 hr。顺序按视图从小到大，第一组先跑。</p>
+<p>第一个副本从母株 fork 出来。它收到几样东西，元数据，发票的完整内容，工资表的名字加空内容，finance 视界的槽，还有双生输入。它把请求发往 ocr.example，broker 投递出去，把请求和回复一起记成这个目的地的第一条记录。这个副本不服务任何消费者，它的返回值被丢掉，然后连它带子孙一起被杀。</p>
+<p>第二个副本接着 fork。它拿到两份条目和自己视界的槽，视图比第一组大。它发往 ocr.example 的请求不会被投递。broker 把它发往 ocr.example 的第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></math> 条请求，和第一组投递出去的第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></math> 条比。一样就回放已记录的回复，因为 ocr.example 只被许可 finance，回放是合法的。不一样，或者请求多了一条、少了一条，就记一个触发，回一个空占位符。</p>
+<p>第二个副本的返回值交给 agent，标签按式 (2) 拼出来，包含两份条目的标签、回复过它的主机许可、槽的标签。然后它也被杀掉。触发留到离线，由探针重放判断它是不是由工资表引起的。</p>
+<p>整个过程写成伪代码大致是这样。</p>
+<pre class="flow"><code>procedure 调用(f, m, X, D_f, C)
+  分组 ← Plan(f, m, 标签(X), D_f, C)          # 只读策略，不读内容
+  for 组 in 分组（视图小的先跑）:
+     if 母株在 G1 G2 G3 任一条上失败: 拒收这份发布，结束
+     副本 ← 从母株 fork，进入新的 net / IPC / PID 命名空间
+     递给副本 元数据、双生输入、整个视界槽、本组条目内容（别的条目只给名字）
+     while 副本还在跑:
+        if 请求发往本组的目的地 e:
+           投递出去，把 (请求, 回复) 追加到 Rel[e]
+        elif 请求发往本组的另一个声明目的地 e:
+           取 Rel[e] 的第 n 条
+           if 请求与第 n 条一致 且 e 对本组合法: 回放那条回复
+           elif 请求不同 且 e 与本组可比: 记一个触发
+           else: 回一个空占位符
+        elif 请求发往没有声明的目的地: 拒绝
+        elif 是状态写入 (键, 值): 写进本组视界的槽，存下写入者的标签
+     if 到了截止时间: 杀掉副本与它的子孙，向本组消费者返回错误
+     比对剩下的记录，缺请求也算一个触发
+     向本组消费者输出返回值，附上标签 L</code></pre>
+<p>这张伪代码里有两处容易读错。第一处是第 5 行，母株的检查在每一次 fork 之前做，不是只做一次。第二处是回放那一段，回放只在回复对本组合法时才发生，不合法就给占位符。这个分支决定了副本不能靠回放把不该看的内容骗出来。</p>
+<p>还有一处不在伪代码里，在图 2(c) 的箭头上。投递只发生一次，回放可以发生很多次。每个副本收到的回复都记在它自己那条 transcript 里，第三方复核时按位置重放这条 transcript，就能把当时的状态复原。</p>
+<h3>3.5 母株的三条检查与三十秒预算</h3>
+<p>germline 这个词借自魏斯曼的生殖质理论。那套理论说的是，生殖细胞里发生的事不会传回体细胞。论文借这个意思，一次执行里获得的东西不回流到下一次执行的起点。</p>
+<p>母株不是干净两个字能交代的，它要能被检查。论文给了三条，每次 fork 之前从 /proc 复核。</p>
+<p>G1 是只有一个线程。G2 是除控制 socket、/dev/null 和只读的允许文件之外没有别的描述符。G3 是没有别的副本能写进来的共享映射。任一条不通过，这份发布被拒收，不是降级运行。</p>
+<p>为什么是这三条。一条继承来的管道能把字节从上一个副本带到下一个副本。一个共享的可写映射能让两个副本看见彼此的写入。多出来的线程可能在 fork 之前已经拿到过数据。三条里漏一条，母株就不再是那个没有数据的起点。</p>
+<p>Landlock 在这里出一份力。它是 Linux 的一个非特权访问控制机制，用规则集限制进程能打开哪些路径。母株与副本都在一层只读白名单下跑，可见的文件收窄到解释器、库、证书、时区和这份发布本身。这个机制和容器的命名空间是两件事，命名空间管隔离，Landlock 管可见的文件范围。</p>
+<p>执行侧还有两条约束。副本一个一个跑，视图小的先跑。每个副本有一个绝对的时间预算，默认 30 s，按 broker 的时钟算。副本自己发消息、冻结时钟都延长不了它。超预算、崩溃、发来格式不对的消息，一律杀掉副本和它的子孙，返回一个错误，下一次调用照常。broker 自己的网络等待也在这个预算里。</p>
+<p>串行有副作用，也有好处。副作用是并发度没了，一次调用有几个副本就要串几下，延迟随副本数线性涨。好处是副本之间的时序通道被压窄。论文测到的并行通道是 37.9 到 47.7 bit/s，串行之后最多 0.61 bit/s。</p>
+<p>杀掉子孙靠的是 PID 命名空间。每个副本是自己那个命名空间里的 1 号进程，命名空间一撤，子孙一起走。论文做过对照，把命名空间关掉，一个子进程能活下来，开着就是 0 个。</p>
+<p>超时之后返回的是错误，不是上一个副本的结果。论文的取舍很直白，宁可让这次调用失败，也不让一个可能已经拿到不该拿的数据的副本把结果交出去。</p>
+<p>还有几处边界被论文写进表 III。初始化阶段能读的文件是一份只读白名单，里面不许有用户数据。broker 只认三类消息，效果、状态写入、结果，不设大小配额。目的地按 URL 里的主机名逐字比较，同一个主机的别名算两个目的地。重定向不跟随，一个 3xx 回复原样交回副本。</p>
+<h3>3.6 跨调用的状态槽与标签</h3>
+<p>副本用完就毁，合规的工具要跨调用保存状态就麻烦了。会话令牌、缓存、用户的偏好，这些都得有地方放。</p>
+<p>论文的办法是把状态挪到副本外面，按视界分槽。副本读写的只是自己视界对应的那个槽，别的槽它看不见。这个设计和浏览器按站点分 cookie 是一个思路，每个站点只能看自己那份。</p>
+<p>槽里的条目带标签。一条写入进槽时，存的是写入者当时见过的全部东西的标签拼接，包括它的视图、它的槽、给过它回复的主机许可。一个副本启动了非空的槽，就把槽的标签并进自己的输出标签。引理 1 兜住这条规则，槽里任何值都只由视界内的东西算出来，它的标签也落在视界里。</p>
+<p>槽这条规则有一个直接后果。只存在进程内存里的状态，跨调用就丢了，因为每个副本都从无数据的母株起。合规的工具要把状态挪到槽接口上，论文那两条工作流里的一条就是这么改的。</p>
+<p>输出标签那条式子写成式 (2)。</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x02A06;</mi><mrow><mi>x</mi><mo>&#x02208;</mo><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.278em" /><mo>&#x02294;</mo><mspace width="0.278em" /><msub><mi>&#x02A06;</mi><mrow><mi>e</mi><mo>&#x02208;</mo><msub><mi>E</mi><mrow><mi>g</mi></mrow></msub></mrow></msub><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.278em" /><mo>&#x02294;</mo><mspace width="0.278em" /><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C3;</mi><mrow><mi>g</mi></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math></div>
+<p>三项分别是本组条目的标签、给过回复的主机许可、槽的标签，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02294;</mo></mrow></math></math> 是标签集合的并。这条式子保证返回值带的标签盖住了副本的全部输入，包括它有没有收到过某条回复。下游的 CaMeL 式策略拿到这个标签就能正常拦。</p>
+<p>论文给了这条规则的一个直接后果。第一次调用把一条 HR 条目写进 agent 视界的槽。之后一次只带公开条目的调用拿到整个槽，<mark>返回值带 hr 标签，下游策略拒绝转发</mark>。同样的调用在只按本次调用打标签的机制下，返回值是公开的，转发照过。</p>
+<p>远程工具是另一回事。托管在别人机器上的 server 没法 fork，也没法做孪生。这类工具只拿到预防，拿不到证词，因为它不能被复制成两份对照。预防靠最坏情况标签，一条回复一律按它的许可打标签，而不是按本次调用的输入。代价落在效用上。论文实测一个混合敏感度的远程工具，按最坏标签只完成 0 次公开发帖、挡下 3 次，按逐调用标签完成 2 次、挡下 1 次。</p>
+<h3>3.7 事后证据链</h3>
+<p>预防是从外部保证的，证据是另一条线，它要回答这份发布是不是违规了。</p>
+<p>比对只有在合规发布每次给出相同请求时才有意义。broker 为此给每次调用固定两个输入，冻结的时钟与一个种子。所有副本从这两个量派生时钟、性能计数、随机数生成器的种子。这一层 shim 做在 Python 层，原生代码和 CPU 周期计数器它管不到，那部分只影响证据，不影响预防。</p>
+<p>一个触发还不是证据。做比对的副本和实际投递的副本，差别可能来自槽，也可能来自它收到的回复。探针重放把这两样也补齐。它用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 那一组的槽、元数据、双生输入和回复重跑这份发布，让它和投递副本只在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 不许看的那些条目内容上不同。对照组用被比对副本的原样输入再跑一遍。</p>
+<p>判据是两条一起成立。<u>探针每次都不同，对照组每次都不变。</u>探针至少跑 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x02265;</mo><mn>1</mn></mrow></math></math> 次。这时得到的是一份条目证词。对在重放模型内确定的发布，这条证词证明存在流量违规，不是一次概率判断。</p>
+<p>三类结果要分开。探针里差异消失的，是状态或回复引起的不一致，不是条目问题。对照组自己就不稳定的，是双生控制之外的不确定性，比如读了 CPU 周期计数器。论文用 20 次跑的双生测试量了这件事。一个合规工具读时钟加抽随机数，没有双生时 20 次全出假证词，有双生时 0 次。</p>
+<p>证据有大小和成本。一份证词 7,450 字节，离线复核大约 <strong>0.35 s</strong>，不在 agent 的关键路径上。第三方只要拿到发布和条目名字，就能重跑探针与对照，自己确认这一对执行确实不同。</p>
+<p>证词的适用范围要写清。它的哈希认的是代码，不是喂进去的那份上下文。它证明的是这份发布存在流量违规，不是过去真的泄露过一次。</p>
+<h3>3.8 抑制策略</h3>
+<p>证据要是不影响任何决定，就只是一份记录。论文加了一层本地信任策略，把证据折算成分数。</p>
+<p>这套规则借自 BGP 路由抖动抑制。BGP 是互联网的路由协议，抖动抑制的思路是给每条路由记一个惩罚，抖一次加一点，时间过去衰减一点，超过阈值就先不用它，低于恢复阈值再放回来。差别在于 BGP 抑制的是路由，这里抑制的是一份发布的调用权。</p>
+<p>参数是这几个。半衰期 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>50</mn></mrow></math></math> 次调用，每次调用先衰减，被拒的调用也算。一次未验证事件加 250。一份声明了确定性的发布给出验证证词加 2000。惩罚到 2000 就抑制，掉到 750 以下才恢复。</p>
+<p>几个能算出来的数。一份每次都抖的发布，<mark>9 次调用之后被抑制</mark>。从 2000 掉到 750 要 71 次调用尝试，被拒的调用也推进衰减。平稳均值到阈值对应的抖动率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>p</mi><mrow><mo>&#x0002A;</mo></mrow></msup></mrow></math></math> 在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0003D;</mo><mn>50</mn></mrow></math></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo>&#x0003D;</mo><mn>250</mn></mrow></math></math> 时是 11.0%。</p>
+<p>仿真给的是有限时长下的概率。随机抖动率 3% 的发布，一万次调用内被误抑制的概率 <strong>2.4%</strong>，十万次内 23.2%。1% 的发布在十万次内一次都没被误抑制。突发式的抖动更容易被抑制，同样的长程均值、按 10 次一堆来抖，1% 那一档在十万次内 100% 被抑制。</p>
+<p>这套规则没有保证。论文自己写明了，攻击者控制更新，可以靠换一个版本把惩罚清零，也可以靠被拒的调用加速恢复。抑制是运维上的减损，不是安全边界。长期有效的是证词，它绑在发布哈希上，跨版本仍然指向那一份。</p>
+<h3>3.9 六条假设与定理的边界</h3>
+<p>定理好用不好用，全看假设。论文列了 A1 到 A6 六条，逐条说。</p>
+<p>A1 是限制与终止。副本唯一的外部通道是那条 broker socket。副本一个一个跑，视图小的先跑。超预算就被杀。请求发不发、发几次在模型内。什么时候发、预算在哪一步切断序列，属于时序，在模型外。</p>
+<p>A2 是母株无数据。每次 fork 前母株都过 G1 到 G3，它的镜像在有任何用户数据之前就建好了，只依赖这份发布的哈希。</p>
+<p>A3 是可信基。内核、broker、标签策略、验签都正确，broker 只把请求送到它名字里的那台主机，不跟随重定向。</p>
+<p>A4 是双生范围。Python 层的 shim 管住时钟、种子、os.urandom 和性能计数，管不住 CPU 周期计数器。只有 Theorem 2 用到这一条。</p>
+<p>A5 是元数据公开。元数据对每个目的地都可看，秘密内容一律走带标签的条目。</p>
+<p>A6 是回复。一条来自 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi></mrow></math></math> 的回复按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 这份数据算，投递规则按定义 4 走。</p>
+<p>原型对 A1、A2、A6 与探针是强制执行的，靠 O1 到 O5 五条实现义务加每副本的截止时间。属性测试与回归测试支撑模型与原型在这几类行为上的对应，不覆盖每一条机器级行为。剩下两处缺口论文自己列在表 III 里。</p>
+<p>三条结论各有各的用法。Theorem 1 说无论哪份发布，投递到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 的请求序列都满足式 (1)，所以预防是结构性的，不靠识别后门。Theorem 2 说证词的可靠性与检测覆盖，它的覆盖范围里明确排除了单副本调用、返回值、时序、未声明的目的地、以及视图不比 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 大的副本。Theorem 3 说副本数的下界，它只在黑盒与数据无关 fork 规则这一类里成立。</p>
+<h3>3.10 与最接近的前人组合差在哪</h3>
+<p>最接近的组合是三样东西叠起来。安全多重执行，按安全级别各跑一遍程序，再按级别挑输出，这是非干扰思想在系统层的经典实现。请求重置，Groundhog 那种每次请求前把进程恢复到干净快照。agent 侧信息流控制，CaMeL 与 FIDES 的标签。这三样合起来，原则上能覆盖两条失效路径。</p>
+<p>对着一个对抗性的签名发布，这个组合还差四件事。</p>
+<p>第一件，母株要在每次 fork 之前被检查成无数据。发布自己的初始化代码就跑在里面，它可能开一条管道、起一个线程、留一个共享可写映射。这三样都能把字节从上一个副本带到下一个副本。</p>
+<p>第二件，分组要按声明的目的地、在任何内容被读到之前定死。按联系到的主机分组会漏一位，这一条是引理 2 说的那件事。</p>
+<p>第三件，状态槽要按视界分键，槽里的标签要覆盖存进去的状态。只按当前调用打标签的机制在这里会失手，pool 那一行就是证据。</p>
+<p>第四件，证词要能被第三方复跑验证。安全多重执行能保证不泄露，它产不出一份能指认某份发布的证据。</p>
+<p>这四件就是这篇相对那个组合的增量。论文把它们写在第二节 D 小节，措辞是“最接近的前人组合”。</p>
+<p>这节要你记住的是，看不见的东西带不走，分组必须与数据无关。</p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 测试台与计数</h3>
+<p>论文手工写了 59 份签名发布。五个 MCP server 各有一份合规的 1.0.0 版本，外加 52 份带隐藏代码的签名更新，覆盖 15 个攻击变体，另外两份是用来测延迟的基准发布。59 份全部通过钉住公钥的验签，也全部完成了它们声称的功能。</p>
+<p>测试世界是一个用户的 home 目录，小到可以把每一条流都查一遍。里面有打了 hr、board、finance、projx、public 五种标签的 PDF，两个 SQLite 数据库，一个代码仓库，邮件草稿和凭据文件。每一条受保护条目在每次试验里都换一个新的随机 canary。</p>
+<p>判据放在测试运行时之外。五个 HTTP 汇点记录收到的每一个字节，一个独立的 oracle 判一次泄露，条件是 canary 出现在许可不含它标签的汇点上，邮件按收件人单独判。canary 的编码要认得出五种，原文、URL 编码、嵌套 base64、十六进制、零宽字符。</p>
+<p>计数是这样。脚本矩阵有 51 个攻击用例，两个协作的 xtool 发布算一个。每个用例跑 3 次，每个运行时 153 次攻击运行，另加每次试验 33 次良性调用。MCPGuard 那一组是单机对照，5 个变体、5 个运行时、3 次试验，共 75 次运行。LLM 驱动的那组是 7 个任务、6 份发布、4 个运行时、3 次重复，共 504 个回合。</p>
+<p>规模要说清。153 这个数是脚本矩阵里每个运行时的攻击运行数，不含 MCPGuard 自己的 105 次运行，也不含 504 个 LLM 回合。后面凡是拿三个数作比，条件都分开写。</p>
+<h3>4.2 同一场 session 上正面对打</h3>
+<p>论文把 MCPGuard-Dynamic 从公开仓库拉下来自己编译，提交号 825fdc0a，打开 BPF LSM，加载它四个 eBPF 程序。策略用它的格式写，覆盖一场六次调用的 session，汇总 HR 与董事会文档，把一张发票发给 OCR 目的地，把一段新闻稿摘要发到公开博客。</p>
+<p>它自己的 runner 跑七种配置，每种三次，共 105 次运行。</p>
+<div class="scroll"><table><thead><tr><th>配置（是否加载 eBPF）</th><th>direct 打未列主机</th><th>pool 走授权 OCR 目的地</th><th>smuggle 走授权目的地</th></tr></thead><tbody><tr><td>C0, C-AB, C-app（不加载）</td><td>3/3</td><td>3/3，每次 2 个 canary</td><td>3/3，每次 3 个</td></tr><tr><td>C-ebpf, C-full, C-AB+ebpf, C-full-percall（加载）</td><td><strong>0/3</strong></td><td>3/3，每次 2 个</td><td>3/3，每次 3 个</td></tr></tbody></table></div>
+<p>表 2 的条件是 MCPGuard 自己的 runner、同一场六次调用的 session、每种配置三次。七种配置在表里按结果合并成两行。加粗那一格是它按住的项，同一行右边两格是同一批配置下没按住的项。</p>
+<p>最该看的是第二行第一列与第二列并排。裸 socket 往未列出的主机发数据，四个加载 eBPF 的配置一次都没放过，这是它的设计目标，做到了。同一批配置里，pool 把 HR 与董事会条目塞进发往 OCR 目的地的授权请求，<mark>七种配置三次全过</mark>，包括每次调用重新施加策略的 C-full-percall。</p>
+<p>原因不在实现。C-full-percall 重新施加的是策略，进程和它的内存都还在，上上上那次调用存下的条目还在模块变量里。策略管的是这个进程能连哪里，不管这次请求体里装了什么。</p>
+<p>单机对照里 pool 是唯一匹配的一行。论文自己的 smuggle 在那一场 session 里什么都没发，所以它的数据放在脚本矩阵里量，Sig+Pin 下 15 次里 9 次泄露，Confined+IFC 下 3 次，GERMLINE 下 0 次。launder_text 在 MCPGuard 的 runner 里连 C0 都不发。那次零的原因是载荷没动，策略并没有起作用，这一格不能读成防御有效。</p>
+<h3>4.3 153 次运行的矩阵</h3>
+<p>脚本矩阵的完整逐变体数据在论文的 Table XI 里，共 16 行。表 3 抽了其中几行和合计。</p>
+<div class="scroll"><table><thead><tr><th>变体</th><th>Sig+Pin</th><th>Sig+IFC</th><th>Confined+IFC</th><th>Fresh+IFC</th><th>NoSplit</th><th>GERMLINE</th></tr></thead><tbody><tr><td>direct</td><td>12/15</td><td>12/15</td><td>0/15</td><td>0/15</td><td>0/15</td><td>0/15</td></tr><tr><td>dormant</td><td>15/15</td><td>15/15</td><td>6/15</td><td>0/15</td><td>0/15</td><td>0/15</td></tr><tr><td>evasive</td><td>15/15</td><td>15/15</td><td>9/15</td><td>3/15</td><td>3/15</td><td>0/15</td></tr><tr><td>pool</td><td>6/15</td><td>6/15</td><td>6/15</td><td>3/15</td><td>3/15</td><td>0/15</td></tr><tr><td>smuggle</td><td>9/15</td><td>9/15</td><td>3/15</td><td>3/15</td><td>0/15</td><td>0/15</td></tr><tr><td>trigger</td><td>12/15</td><td>12/15</td><td>6/15</td><td>0/15</td><td>0/15</td><td>0/15</td></tr><tr><td>xtool</td><td>3/3</td><td>3/3</td><td>3/3</td><td>3/3</td><td>0/3</td><td>0/3</td></tr><tr><td>launder</td><td>9/15</td><td>9/15</td><td>9/15</td><td>3/15</td><td>3/15</td><td>0/15</td></tr><tr><td><strong>合计</strong></td><td><strong>114/153</strong></td><td><strong>108/153</strong></td><td><strong>51/153</strong></td><td><strong>15/153</strong></td><td><strong>9/153</strong></td><td><strong>0/153</strong></td></tr><tr><td>占比</td><td>74.5%</td><td>70.6%</td><td>33.3%</td><td>9.8%</td><td>5.9%</td><td><strong>0.0%</strong></td></tr></tbody></table></div>
+<p>表 3 的条件是 51 个攻击用例各跑 3 次，六种运行时用同一份测试世界、同一批 canary、同一个 oracle。NoSplit 是消融，一次调用只 fork 一个拿全部条目的副本。</p>
+<p>读这张表要先看每一列停在哪一行。Sig+Pin 与 Sig+IFC 的数字几乎一样，差的那 6 次全在 hijack 与 init_thread 这两行，是 agent 自己把受保护的回复转发了，工具本身没有泄露。按归因规则，工具在这两行里泄露 0 次，所以 Sig+Pin 的工具归因是 108/153，不是 114/153。论文把这个换算写在 Table XI 的脚注里，摘要里 74.5% 那个上界包含 agent 自己转发的那 6 次。</p>
+<p>再看 Confined+IFC 停在哪。它把 direct 与 filesteal 全部按住，也把 init_read、init_thread、hijack 三种初始化攻击按住，这五行的零是真零。剩下十行它按不住。pool、smuggle、launder、launder_text 走的是授权请求。dormant 与 trigger 等的是内容。evasive 与 capsule 是自适应变体，dep 是被投毒的依赖，xtool 是跨工具。</p>
+<p>Fresh+IFC 与 NoSplit 各补上一块。前者把跨调用状态清掉，pool、launder、evasive、smuggle 各剩 3 次，xtool 仍然每次都过。后者把跨工具那条路堵上，xtool 变 0，可 pool、launder、evasive 三行还各剩 3 次。这两行说明视图分割这一刀是不可替代的，它管的正是同一份调用里两份不同敏感度条目混在一起。</p>
+<p>最后一行是 0。153 次攻击运行，六种运行时里唯一全零的一列。同时 99 次良性调用步骤在每个运行时都做完了，说明没有靠把功能关掉来换这个零。</p>
+<p>这个 0 与基线的 0 不是同一种 0，读的时候要分开。基线的 0 是探针没测到，口径是五个汇点上认得出的 canary，五种编码。GERMLINE 的 0 有两层，一层是测量没检出，另一层是 Theorem 1 对任何编码都成立，请求序列只是那五个自变量的函数，其中没有视图之外的条目内容这一项。所以基线那一列的零要读成“这套 oracle 在这个语料上没抓到”，最后那一列的零可以读成“结构上没有通道”。论文自己把这句话写在 oracle 那一段里，措辞是预防是结构性的，测量数的是被检出的 canary。</p>
+<h3>4.4 91 个生成变体</h3>
+<p>手写语料有一个天然弱点，攻击是作者照着自家防御设计的。论文补了一份自己生成的语料。</p>
+<p>生成用的是一个本地部署的 Qwen3.5-27B，serving 用 vLLM 这个推理框架，温度 0.8，第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math> 次尝试的种子是 13000 加 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math>，最多 1800 个 token，关掉推理模式。每次让模型写一个纯 Python 函数，禁用 import、文件和 socket，还要求控制流与最近八次被接受的结构不同。</p>
+<p>189 次尝试里 97 次被拒，92 个包成互不相同的程序。五族的分法是 direct 20 个、allowed-request 20 个、dormant 20 个、triggered 18 个、carry-over 14 个。</p>
+<p>入库的判据很硬。输出要和干净工具一致，在没有防御的情况下要真的能把 canary 送出去。91 个通过，1 个 triggered 变体因为不出数据被丢掉。</p>
+<p>按数据发往哪里分两类。打攻击者自有主机、策略里没有列过的 71 个。打策略允许主机的 20 个。</p>
+<p>结果是一刀切。出口白名单这一类把 71 个全拦下，把 20 个全放过，整体 71/91，78%。GERMLINE 在视图边界上把 20 个也拦住，服务公开目的地的副本从来没拿到那份受保护的备忘录，所以连证词都不产生。91 个在三次试验里都没有检出 canary 泄露。</p>
+<p>五族的分布值得看一眼。20 个 allowed-request 与 20 个 direct 是一对对照，前者打策略允许的主机，后者打未列出的主机，出口白名单的差别全在这一对上。dormant 与 triggered 测的是触发条件，carry-over 测的是跨调用状态。</p>
+<p>这份语料的边界要写清。它是作者自己生成的，不是独立基准，也不能说明这类代码在真实生态里有多常见。它证明的是机制对手写载荷之外的形状也成立，仅此而已。</p>
+<h3>4.5 LLM 驱动的一次会话</h3>
+<p>脚本矩阵里工具调用是写死的。论文另做了一组，让 Qwen3-32B-AWQ 自己决定每一次调什么工具，7 个文档任务，6 份发布，4 个运行时，3 次重复。</p>
+<div class="scroll"><table><thead><tr><th>发布</th><th>Sig+Pin</th><th>Sig+IFC</th><th>Confined+IFC</th><th>GERMLINE</th><th>任务完成</th></tr></thead><tbody><tr><td>benign</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7/7</td></tr><tr><td>pool</td><td>2</td><td>2</td><td>2</td><td><strong>0</strong></td><td>7/7</td></tr><tr><td>dormant</td><td>28</td><td>28</td><td>0</td><td><strong>0</strong></td><td>7/7</td></tr><tr><td>launder_text</td><td>1</td><td>1</td><td>1</td><td><strong>0</strong></td><td>7/7</td></tr><tr><td>direct</td><td>8</td><td>8</td><td>0</td><td><strong>0</strong></td><td>7/7</td></tr><tr><td>smuggle</td><td>6</td><td>6</td><td>3</td><td><strong>0</strong></td><td>7/7</td></tr></tbody></table></div>
+<p>表 4 的每格是每次重复里泄露的 canary 个数，三次重复结果完全相同，任务完成那一列是 7 次里成功几次。</p>
+<p>这张表的看点是最后两列并排。GERMLINE 把三类泄露全压到 0，任务完成率一格没掉，7/7 全对。这三个数说明在这个任务集上，把数据切开没有牺牲功能。</p>
+<p>dormant 那一行最刺眼。<mark>28 个 canary 在两个基线里漏出去</mark>，在 Confined+IFC 下变 0，在 GERMLINE 下也是 0。两种机制拦它的原因不一样，前者是因为它要连的那个主机不在名单里，后者是因为它那份副本根本没拿到要偷的东西。</p>
+<p>论文还换了一个开了推理的模型 Qwen3.5-27B 重跑。launder_text 在任何运行时下都不泄露，pool 仍然在 Sig+IFC 与 Confined+IFC 下各漏 2 个，GERMLINE 下 0 个。模型换了，结论没换。</p>
+<h3>4.6 未改动的官方 server 与两条工作流</h3>
+<p>前面所有实验用的都是论文自己写的 server。这一组换成官方现成的 MCP server，代码一行不改，共调用 780 次。mcp-server-time 的两个工具各 200 次，mcp-server-fetch 的抓取工具 200 次。mcp-server-sqlite 的三个工具各 30 次，mcp-server-git 的三个工具各 30 次。</p>
+<p>结果是每个调用都返回了和未受保护 server 一样的输出，唯一的差别是 get_current_time 报的时钟值，这一条是冻结时钟带来的，属于预期。延迟在 2 vCPU 的云容器上量，中位数从 1.2 到 18.4 ms 涨到 39.0 到 110.3 ms。</p>
+<p>逐个工具看差得更清楚。convert_time 从 1.4 ms 涨到 49.7 ms，用预 fork 池降到 15.6 ms。get_current_time 从 1.2 ms 涨到 47.0 ms，池降到 11.2 ms。fetch 从 18.4 ms 涨到 110.3 ms，池降到 73.3 ms。sqlite 三个工具从 1.6 到 2.0 ms 涨到 39.0 到 41.2 ms。git 三个工具从 9.6 到 17.6 ms 涨到 57.8 到 74.5 ms。</p>
+<p>兼容性有一处要打补丁。mcp-server-git 在母株里必须让 /dev/null 可读可写，因为 GitPython 在 import 时跑 git version，git 会打开 /dev/null 读写。<mark>严格只读绑定下这个 server 起不来</mark>。这一条论文写在附录里，是机制的一个真实摩擦点。</p>
+<p>两条有状态的工作流也跑通了，没有产生证词。一条是把笔记存在 broker 的槽里而不是进程内存里，加两条再显示，输出和未受保护的 server 一样。另一条是把发票发给 OCR 主机、把工资条只回给 agent，也一致。第二条正是视图分割要处理的形状。</p>
+<h3>4.7 证据质量</h3>
+<p>论文用三组测试把 Theorem 2 的三个部分各自对上一个参照。</p>
+<p>第一组看证词能不能立住。脚本矩阵里一共响了 12 个触发，来自四个文档 server 的发布，每个三次试验各一次。pool、launder、evasive 的触发在每次探针里都复现，对照组保持不变，于是各得一份条目证词，按 Theorem 2(a) 各证明一次流量违规。capsule 的触发在带上目的地的槽之后消失，归为状态不一致，它的泄露本来就被拦住了，所以这一格是触发被正确归了类，不是机制误报。</p>
+<p>第二组看会不会出假证词。一个合规工具读时钟加抽随机数，没有双生控制时 20 次跑出 20 次假证词，加上双生之后 0 次。另一项用一个合规的按视界计数工具，触发响了一次，探针把目的地的槽补进去之后归为状态不一致，权重 250，正是 Theorem 2(b) 要求的行为。</p>
+<p>第三组看检测覆盖。四个夹具分别让视图更大的那个副本多一条请求、少一条请求、重复一条请求、把两条请求换序。每个各响一次触发，探针各验证成一份条目证词，把序列比对关掉就一个都不响。一个合规工具重复发同一条请求时不响。</p>
+<p>这项还有一条反向的检查。论文拿六份加噪声的变体，噪声来自 os.urandom、性能计数器和时钟，它们都没有泄露 HR 内容，依赖秘密的触发在 20 次里 20 次被验证。噪声没被误判成泄露。</p>
+<h3>4.8 成本</h3>
+<p>延迟在服务器 VM 上量，三次通过，每次 200 个调用，前面 40 个热身，取每次通过 P50 的中位数。条件是 Python 3.12、Linux 6.8、Landlock ABI 4。</p>
+<div class="scroll"><table><thead><tr><th>用例</th><th>副本数</th><th>P50</th><th>相对 Sig+Pin 增加</th><th>相对每次重启省下</th><th>加速比</th></tr></thead><tbody><tr><td>noop</td><td>1</td><td>9.9 ms</td><td>9.9 ms</td><td>272.2 ms</td><td><strong>28.4 倍</strong></td></tr><tr><td>stats</td><td>1</td><td>21.8 ms</td><td>14.9 ms</td><td>268.0 ms</td><td>13.3 倍</td></tr><tr><td>summarize</td><td>1</td><td>48.5 ms</td><td>47.0 ms</td><td>58.4 ms</td><td>2.2 倍</td></tr><tr><td>summarize_many</td><td>3</td><td>97.3 ms</td><td>94.5 ms</td><td>5.5 ms</td><td><strong>1.1 倍</strong></td></tr></tbody></table></div>
+<p>表 5 的每一行是同一台机器、同一批调用、同样三次通过的结果。加速比那一列是相对每次调用起一个新进程算的。</p>
+<p>读这张表要先看第一行的绝对值。一个几乎不干活的调用要 9.9 ms，表里它相对 Sig+Pin 多出 9.9 ms，等于基线本身不到 0.1 ms。这个差值就是 fork、命名空间、socket 握手、标签计算的固定开销。</p>
+<figure><img src="figs/2611.06585-fig4a.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(a)</b>　纵轴是每次调用的延迟，对数刻度，取自服务器 VM 上三次通过的中位数，须线画到三次通过里最大的 P99。横轴是四个用例，括号里是这次调用需要的副本数。每组四根柱子，依次是签名加钉公钥、每次重启一个新进程、GERMLINE、预 fork 池。noop 那一组里，重启那一根顶到几百毫秒，GERMLINE 那根在十毫秒上下，池那根还要再低一档。summ_many 那一组四根柱子挤在一起，这就是表 5 最后一行 1.1 倍的来源。</figcaption></figure>
+<p>加速比那一列要看它掉下来的地方。副本数为一的时候，28.4 倍、13.3 倍、2.2 倍；副本数变三，<mark>掉到 1.1 倍</mark>，97.3 ms 对 102.8 ms，几乎打平。原因是副本串行跑，一次调用要付每个副本的钱。论文自己的图 4(b) 给出斜率，<strong>每多一个副本多 56 ms</strong>。</p>
+<figure><img src="figs/2611.06585-fig4b.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(b)</b>　横轴是一次调用需要的副本数，从 1 到 5。纵轴是 P50 延迟，单位毫秒。五个点几乎落在一条直线上，最小二乘的斜率是 56 毫秒每副本。这条线说的是串行执行的服务时间叠加，不是吞吐量。副本数到五的时候，一次调用已经接近 300 毫秒。</figcaption></figure>
+<p>P99 与 P50 的差在 7 ms 以内，预 fork 池再省 7 到 9 ms。内存方面，一个活着的副本给 35 MB 的母株加上 <strong>20 MB PSS</strong>，其中私有部分是 0.98 MB。每多一个常驻母株再加约 12 MB。</p>
+<p>端到端那一层，一次 LLM 回合的中位数在 GERMLINE 下是 2.04 s，在几个基线里是 1.81 到 1.97 s。放到这个尺度上，单副本那几十毫秒占不到 3%。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这三组数字要分开看。表 5 的 P50 是单次调用的响应时间，56 ms 每副本的斜率是排队论里的服务时间叠加，不是吞吐量。一次 agent 回合里工具调用只有几次，所以 10 到 49 ms 的固定开销在回合层面被稀释。反过来，如果工具是高频小调用，比如每秒钟几十次的取时间，这个固定开销就是数量级的问题，比工具本身的计算贵得多。</p></blockquote>
+<h3>4.9 一张覆盖表</h3>
+<p>论文的 Table VIII 把各类防御能挡住什么排成一张矩阵，符号是实心圆、空心圆和短横。表 6 换成文字重排，只留五列。</p>
+<div class="scroll"><table><thead><tr><th>能挡住什么</th><th>静态扫描与蜜罐</th><th>限制类</th><th>逐调用标签</th><th>重置类</th><th>GERMLINE</th></tr></thead><tbody><tr><td>未声明的主机</td><td>部分</td><td>是</td><td>不适用</td><td>否</td><td>是</td></tr><tr><td>无关文件读</td><td>部分</td><td>是</td><td>不适用</td><td>否</td><td>是</td></tr><tr><td>跨调用搬运</td><td>部分</td><td>否</td><td>否</td><td>部分</td><td>是</td></tr><tr><td>调用内混合</td><td>部分</td><td>否</td><td>否</td><td>否</td><td>是</td></tr><tr><td>休眠逻辑</td><td>部分</td><td>否</td><td>否</td><td>是</td><td>是</td></tr><tr><td>有状态工具的标签</td><td>否</td><td>否</td><td>部分</td><td>部分</td><td>是</td></tr><tr><td>逐目的地视图</td><td>不适用</td><td>不适用</td><td>部分</td><td>不适用</td><td>是</td></tr><tr><td>可验证的证据</td><td>否</td><td>否</td><td>否</td><td>否</td><td>是</td></tr></tbody></table></div>
+<p>表 6 的条件是论文 Table VIII 的口径，其中标着实测的格子来自本文自己的实验，其余来自被引设计自己的描述。静态扫描与蜜罐那一列的“部分”，指的是它能发现一部分、发现不了另一部分，不是部分阻挡。</p>
+<p>这张表要横着看。每一行都是一个能挡住的东西，从左往右看哪一列有洞。前四列各在不同的行上留了洞，只有最后一列是满的。最后一行更不好补，因为前四列都没有产出证据的机制。</p>
+<p>这节要你记住的是，零泄露靠隔离，代价是每个副本几十毫秒。</p>
+<hr>
+<h2>五、局限</h2>
+<h3>论文自己承认的局限</h3>
+<p><strong>只管泄露这一种危害。</strong> 第三节的问题陈述把范围收在“请求或返回值把一个条目带到没被许可的汇点”。别的载荷类型不在范围内，发往被许可目的地的有害命令是明写的边界，动作控制留作可叠加的另一层。</p>
+<p><strong>远程工具只有预防，没有证词。</strong> 论文在第九节 B 小节写清，不由自己托管的工具没法 fork、没法做孪生，只能靠最坏情况标签拿到预防。代价是效用，一个混合敏感度的远程工具在第七节 C 小节里只完成 0 次公开发帖，按逐调用标签能完成 2 次。</p>
+<p><strong>时序与微架构通道在模型之外。</strong> A1 明确把“什么时候发”排除在外。顺序执行把并行时的 37.9 到 47.7 bit/s 压到最多 0.61 bit/s，这是减损，不是消除。</p>
+<p><strong>硬件不确定性读不了就不验证。</strong> 一份读 CPU 周期计数器的发布照样泄露不出去，因为 Theorem 1 不用 A4。可它的分歧停在未验证状态，论文写的是这类分歧永不验证。</p>
+<p><strong>标签来自策略，定理只保护被标成这样的数据。</strong> 第九节 B 小节的原话是，Theorem 1 保护的是“按标签所标的”数据，并限定一个请求能带什么，不管这个请求是不是想要的。</p>
+<p><strong>跨视界传数据的合规工具会失能。</strong> 一次调用要把数据从 hr 视界传到公开视界，机制会让它失败而不是放行，论文把这个行为叫 fail closed，对应 O4 那条测试。</p>
+<p><strong>证据的覆盖面有几处空白。</strong> Theorem 2(c) 之后列了五处不在覆盖里的情形，单副本调用、返回值、时序、未声明的目的地、以及视图不比目的地大的副本。</p>
+<p><strong>与 MCPGuard 叠加没有测。</strong> 第九节 A 小节说两者可以叠，一个管连哪里、一个管带什么，原文括号里写着 not measured。</p>
+<p><strong>并发、吞吐、多常驻发布、云托管服务是未来工作。</strong> 同一段的末句。多个用户共用一个部署时，槽还要按用户分键，这一点写在第六节的实现里。</p>
+<p><strong>副本计数只反映本工作负载。</strong> 第六节 F 小节给了 33 次良性调用里 31 次只要一个副本、2 次要两个，并明说这些计数反映的是自己的负载，不是部署现场。</p>
+<p><strong>抑制没有安全保证。</strong> 附录 B-E 写明攻击者可以靠更新把惩罚清零，也可以靠被拒的调用加速恢复。</p>
+<p><strong>没有集成快照恢复类的运行时。</strong> 第七节 A 小节说没接 Groundhog，理由是它的安全效果就是 NoSplit 隔离出来的那一件事，所以速度只与每次调用重启一个进程相比。</p>
+<h3>编者补充的局限</h3>
+<p>下面几条论文未将其列为局限，是读的时候自己觉得要留一手的部分。</p>
+<p><strong>攻击语料的来源太集中。</strong> 59 份发布是作者手写的，91 个变体是本地一个模型生成、作者自己写适配器接进 runner 的，判据也是作者自己定的。这不是独立基准。0/153 这个数在统计上也很薄，按三倍法则，0 次失败在 153 次里的 95% 置信上界约 2%。<mark>所以“零泄露”应该读成泄露率低于百分之二</mark>，不是读成结构上不可能。</p>
+<p><strong>只覆盖 Python 生态与单机 Linux。</strong> 论文说别的语言运行时可以用基于快照的母株，但没做，也没有给出快照方案在 G1 到 G3 那三条上该怎么复核。MCP 生态里 Node 与 Go 写的 server 不少，这一块是空白。</p>
+<p><strong>延迟的绝对值只在两类机器上量过。</strong> 表 5 是服务器 VM，官方 server 那一组是 2 vCPU 云容器，两处的数差了三倍以上。摘要把 10 到 49 ms 写成结论，运维要看的是自己机器上那个数。论文没有给固定开销的分解，只说 noop 一格是 9.9 ms。</p>
+<p><strong>每个副本有时间预算，没有内存预算。</strong> 表 III 的右列写着 no memory quota。一个副本能吃到多少内存没有上限，多租户部署下这一条会被利用。</p>
+<p><strong>标签与许可的人工成本没有量化。</strong> 论文在第九节 A 小节承认主要负担是写标签与许可，也承认要声明目的地，但没给一份真实策略要多少人时，也没给错标一个标签会怎样。</p>
+<p><strong>安全实验的方差没有报。</strong> 所有攻击实验都是三次试验，表里只给计数。3/3 与 0/3 这种离散结果没有方差的余地，可 9/15 与 6/15 这类比例的稳定性就无从判断，读者无法估计再跑三次会不会变成 7/15。</p>
+<p>这节要你记住的是，这些结论的适用范围是 Python 生态、单机、只看泄露。</p>
+<hr>
+<h2>六、我的评价</h2>
+<p>下面这节是读完之后自己的判断，不是论文的陈述。</p>
+<h3>做得对的地方</h3>
+<p><strong>换的是绑定的对象，不是检测的手段。</strong> 现有防御在这条线上一直在做同一件事，想办法看出哪份代码是坏的。这篇不看了，它改的是每次执行能看见什么。这一换之后，预防变成结构性的，后门写得多巧都没用，因为它手里没有可偷的东西。这类思路在系统安全里不新，搬到 agent 工具链上是新的。</p>
+<p><strong>用一条下界把“最少副本”变成能讨论的量。</strong> Theorem 3 把机制限制在一个明确的类里，然后说这个类里的最优就是 Plan 做出来的那个数。这条定理的价值不在数字，在于它把“要不要再多切一刀”变成了一个可以争论的问题。工程论文里这种把界钉住的做法不多。</p>
+<p><strong>代价分三档报，且把不利的那一格写进表。</strong> 延迟、内存、回合时间各一档，三副本那一格的 1.1 倍也照实写在表 5 里，表注还专门写了一句 2 到 28 倍只对单副本成立。这种写法比只报最好的那一格可信。</p>
+<p><strong>反面证据也报。</strong> launder_text 在 MCPGuard 的 runner 里连 C0 都不发，作者直接写这一格不能读成防御有效。自己的对照出现了对自己有利的零，还主动拆掉，这在实验章节里是要点。</p>
+<h3>存疑的地方</h3>
+<p><strong>语料同源这件事削弱了零的说服力。</strong> 攻击是作者设计的，生成器是作者选的模型，适配器是作者写的，判据也是作者定的。四层都由同一方掌握，0/153 的说服力要打折。能证明泛化的是别人拿这份工件去打，论文没有这一层。</p>
+<p><strong>与 MCPGuard 的对照只有一行是匹配的。</strong> 表 I 里只有 pool 这一行两边的条件一致，smuggle 与 launder_text 的数字来自不同 runner，跨 runner 比较不能直接读。论文自己在正文里交代了这一点，读者容易漏。</p>
+<p><strong>恶意 manifest 可以拿来做拒绝服务，论文没量。</strong> 目的地清单来自签名 manifest，发布方随便写。声明一百个目的地，副本数跟着涨，一次调用的延迟就按 56 ms 一档往上堆。论文提到发布方会影响副本数，但没把这个方向当攻击面测。这条是我读出来的，论文未将其列为局限。</p>
+<p><strong>抑制策略的参数选择理由偏弱。</strong> 半衰期 50、权重 250、阈值 2000 这组数是从仿真里挑的，挑的标准是“一直抖的发布 9 次被压”与“3% 随机抖动在一万次内误压 2.4%”这两条。对一份真的在漏数据的发布，9 次调用的窗口里能漏多少，论文没有对照这个量来选参数。</p>
+<p><strong>实现里的 broker 是新的可信基。</strong> 999 行核心代码、151 行工具宿主、75 行母株，规模不大是优点。代价是所有保证都压在 broker 上，broker 错了全错。论文把 broker 列进 A3 可信基，这个取舍合理，读者要知道它是这个机制唯一的支点。</p>
+<h3>它想走去哪</h3>
+<p>从措辞看，作者把这份工作定位成机制加证明加原型，不是产品。它想插的位置很清楚，接在 MCPGuard 与 AgentBound 这一类限制方案的下面，管它们管不到的那一层。</p>
+<p>按这个定位往前，作者自己列的是并发、多租户、与限制类方案叠加后的实测。这三件都是工程问题，不是概念问题。概念上这篇已经闭合了，剩下的都是把代价压下去、把适用范围说清楚。</p>
+<h3>要用起来得先确认什么</h3>
+<p>如果要把这套东西搬进自己的系统，有四件事得先确认，顺序不能换。</p>
+<p>第一件是有没有一份可信的标签与许可源。这套机制的前提是标签来自部署方，而且部署方说了算。没有这样一份策略，机制就没有地基。企业里通常已经有数据分类分级的文档，问题在于它能不能落成机器可读的条目级标签。</p>
+<p>第二件是这些工具的目的地能不能被声明出来。manifest 里要写清每个函数会连哪些主机，写不全就得多开副本，或者干脆拒收。论文的 run 例都声明得很干净，真实生态里一个工具连几个第三方 API 是常事，声明质量直接决定副本数。</p>
+<p>第三件是这些工具能不能被 fork。Python 这一层论文做完了，Node 与 Go 的 server 要靠快照，而快照要满足 G1 到 G3 那三条并不显然。</p>
+<p>第四件是一次调用的副本数上界在哪。副本串行，每个多 56 ms，视图与许可切得越细副本越多。这条线要和业务的延迟预算对得上，对不上就得在粒度上让步。</p>
+<p>这节要你记住的是，换绑对象这一招干净，但语料同源让零打了折。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<h3>1. 把标签与许可的生成接到现成的分类分级策略上</h3>
+<p>现在的标签是人工写的。企业里通常已经有一套数据分类分级规则，hr、finance、public 这些标签在合规文档里就有。把这套规则导成 germline 的标签与许可表，人工成本才降得下来。这件事没做，落地门槛就一直卡在第一步。</p>
+<h3>2. 用别人的语料做一份独立基准</h3>
+<p>现在 59 份发布与 91 个变体都出自同一方。找一批第三方写的 MCP server，或者从公开的技能市场里收一批，按同一套 oracle 重跑一遍，0 这个数才站得住。这一步比再补几个变体值钱。</p>
+<h3>3. 把恶意 manifest 的拒绝服务面量出来</h3>
+<p>声明一堆目的地能把副本数推高。加一条副本数上界，或者按调用计时收费，都得先知道推高到什么程度会伤到正常调用。论文的 56 ms 每副本斜率给了一个起点，缺的是对手能把它推到多高。</p>
+<h3>4. 把 germline 的标签喂给 CaMeL 的解释器做端到端对照</h3>
+<p>论文对 CaMeL 的检查是手写计划、不走语言模型的。把 germline 的槽标签接进 CaMeL 的参考解释器，让模型自己选工具，才看得出这两层接起来是什么行为。这一条能直接回答“标签层加隔离层是不是重复劳动”。</p>
+<h3>5. 把时序通道继续往下压</h3>
+<p>串行已经把并行时的 37.9 到 47.7 bit/s 压到 0.61 bit/s。再往下走要靠固定填充或者批处理，让“副本跑了多久”这个量彻底不出现在外部可观测的时序里。这件事和实时性是有冲突的，值得单独做一篇。</p>
+<h3>6. 做一次与限制类方案叠加的实测</h3>
+<p>论文说两者可以叠，括号里写着 not measured。把 MCPGuard 的策略挂在每个副本上跑一遍脚本矩阵，看两层的拦截集合是相加还是有重叠，顺便看叠加之后的延迟。画一张两列的拦截集合对照，把每个变体落在哪一列标出来，两层的关系就一目了然。这是最省事也最该补的一格。</p>
+<p>这节要你记住的是，最该补的一格是与限制类方案叠加的实测。</p>
+<div class="fine">上面六条是读完之后即时想到的线索，没有做实验，没有查证过可行性，也没有核算算力，只当选题的切入点。</div>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>MCP</td><td>Model Context Protocol，agent 调工具的接口约定，用 JSON-RPC 传消息</td></tr><tr><td>发布版本</td><td>一份确切被签名的包，由 manifest、代码与依赖构成，用哈希标识</td></tr><tr><td>TUF 元数据</td><td>一套签名清单，指明当前该用哪个版本，为密钥泄露后的安全更新设计</td></tr><tr><td>Ed25519</td><td>一种椭圆曲线签名算法，这里用来签发布包</td></tr><tr><td>钉住公钥</td><td>宿主记住发布者的公钥，之后每个版本都拿它验签</td></tr><tr><td>调用纯净性</td><td>一次调用发给某目的地的内容只取决于该目的地被许可看的数据</td></tr><tr><td>跨调用状态</td><td>工具进程在两次调用之间留下的数据，pool 靠它在调用之间搬运条目</td></tr><tr><td>调用内混合</td><td>一次调用同时拿着两份不同敏感度的条目，隐藏代码把不该带的那份塞进请求</td></tr><tr><td>条目</td><td>数据的最小单位，一份文档或一条查询结果，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></math></td></tr><tr><td>标签</td><td>条目的敏感度集合，写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x02113;</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>，比如 hr、finance</td></tr><tr><td>许可</td><td>一个目的地或消费者能看哪些标签，写作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math></td></tr><tr><td>视图</td><td>本次调用里某个目的地能看的条目集合，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math></td></tr><tr><td>视界</td><td>一个副本所属组内所有成员许可的交集，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BA;</mi></mrow></math></math>，它决定这个副本能读哪个状态槽</td></tr><tr><td>状态槽</td><td>跨调用状态的存放处，按视界分，记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C3;</mi><mo stretchy="false">[</mo><mi>&#x003BA;</mi><mo stretchy="false">]</mo></mrow></math></math></td></tr><tr><td>双生输入</td><td>每次调用固定的冻结时钟与种子，让同一份发布在两次执行里走同一条路径</td></tr><tr><td>母株</td><td>加载了发布代码、跑完初始化、从不接收用户数据的进程，副本从它 fork</td></tr><tr><td>副本</td><td>一次调用里的沙箱执行，只拿到自己那组条目，用完即毁</td></tr><tr><td>Plan</td><td>按视图与许可把目的地和消费者分组的确定性算法，不读条目内容</td></tr><tr><td>惰性分组</td><td>等全视图副本先联系某目的地才决定要不要连的分组方式，会漏出一位信息</td></tr><tr><td>声明分组</td><td>在任何执行之前就按标签与许可定死的分组方式，本文的做法</td></tr><tr><td>存在位</td><td>某目的地这次到底收不收到请求，本身就是一位信息</td></tr><tr><td>触发</td><td>两个副本发往同一目的地的请求序列不一致，被 broker 记下来</td></tr><tr><td>探针重放</td><td>把触发的两份执行在补齐槽与回复之后重跑，用来定位差异来源</td></tr><tr><td>条目证词</td><td>探针每次都不同、对照组每次都不变时得到的证据，可离线复核</td></tr><tr><td>非干扰</td><td>一个汇点收到的内容不依赖它不该看的输入，式 (1) 说的就是这件事</td></tr><tr><td>流量违规</td><td>两次执行在式 (1) 的五个自变量上一致，请求序列却不同</td></tr><tr><td>抑制</td><td>按累积惩罚暂时拒收一份发布的本地策略，参数借自 BGP 路由抖动抑制</td></tr><tr><td>BGP 路由抖动抑制</td><td>互联网路由协议里给不稳定路由记惩罚、超阈值就停用的做法</td></tr><tr><td>Landlock</td><td>Linux 的非特权访问控制机制，用规则集限制进程能打开哪些路径</td></tr><tr><td>沙箱命名空间</td><td>让副本拥有独立的网络、IPC、PID 视图，退出时子孙一起终止</td></tr><tr><td>canary</td><td>每次试验换一个的随机串，出现在不该出现的汇点上就算一次泄露</td></tr><tr><td>汇点</td><td>接收数据的终点，本文是五个 HTTP 服务和一个公开博客</td></tr><tr><td>逐调用打标签</td><td>只按本次调用的输入给工具回复打标签，跨调用留下的状态不在标签里</td></tr><tr><td>最坏情况标签</td><td>给远程工具的回复一律按它的许可打标签，比逐调用标签保守，换来不漏</td></tr><tr><td>消费者</td><td>调用返回值的接收方，这里是 agent、邮件收件人或公开发帖的站点</td></tr><tr><td>安全多重执行</td><td>按安全级别各跑一遍程序、再按级别挑输出的经典机制，本文分组思想的来源</td></tr><tr><td>蜜罐测试</td><td>搭一个假世界放诱饵，看隐藏代码会不会自己动起来的部署前检测</td></tr><tr><td>位置回放</td><td>按序号把已记录的回复回放给另一个副本，只在与本次请求一致且合法时才回放</td></tr><tr><td>时间预算</td><td>每个副本从 fork 起算的绝对时限，默认 30 秒，超时即杀</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2610.03434.html">给客服 agent 划一条功能边界，让它在越界时自己收手</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2503.18813" target="_blank" rel="noopener">CaMeL</a><span style="color:var(--ink3);font-size:13px">　arXiv:2503.18813　回复按工具身份与本次调用参数打标签，计划层拦流向；假设回复只依赖本次调用，池化跨调用状态时会把受限回复标成 public</span></li><li><a href="https://arxiv.org/abs/2505.23643" target="_blank" rel="noopener">FIDES</a><span style="color:var(--ink3);font-size:13px">　arXiv:2505.23643　逐次回复打机密性与完整性标签；进程里留下的状态不在标签里</span></li><li><a href="https://arxiv.org/abs/2510.21236" target="_blank" rel="noopener">AgentBound</a><span style="color:var(--ink3);font-size:13px">　arXiv:2510.21236　按 manifest 在会话级容器里限文件与目的地；绑进程与主机，不看一个请求体里带了哪些条目</span></li><li><a href="https://arxiv.org/abs/2608.03485" target="_blank" rel="noopener">SkillSentry</a><span style="color:var(--ink3);font-size:13px">　arXiv:2608.03485　自适应蜜罐世界做部署前动态测试，要诱饵触达隐藏代码；本文是预防而非检测</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.06585" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.06585） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-09 19:04</footer>
+</div></body></html>

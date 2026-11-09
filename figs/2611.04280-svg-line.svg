@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" width="940" height="470" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:16px;font-weight:700}
+    .sm{fill:#5f6068;font-size:13px}
+    .blk{font-size:14px;font-weight:650;fill:#1b1b1f}
+    .arr{stroke:#8a8a96;stroke-width:1.8;fill:none;marker-end:url(#ah)}
+    .arrd{stroke:#c98b84;stroke-width:1.8;fill:none;stroke-dasharray:7 5;marker-end:url(#ah2)}
+    .old{fill:#eef1f5;stroke:#a9b2bf;stroke-width:1.6}
+    .new{fill:#eaf2f8;stroke:#5c8fb5;stroke-width:1.8}
+    .out{fill:#f1f6f1;stroke:#a8c9b0;stroke-width:1.6}
+    .gap{fill:#fdf3f2;stroke:#c98b84;stroke-width:1.6;stroke-dasharray:6 4}
+    .tag{fill:#2f6f9e;font-size:11px;font-weight:700}
+    .tag2{fill:#a8453c;font-size:11px;font-weight:700}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8a96"/>
+    </marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c98b84"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="26" y="32">这套方法在产线上只动软件，两头都挂在已经有的节点上</text>
+  <text class="sm" x="26" y="56">改造面一共三处。两处是本文实现的，一处还空着，谁也没接</text>
+
+  <rect class="old" x="26" y="104" width="182" height="96" rx="8"/>
+  <text class="blk" x="42" y="130">晶圆级形貌量测</text>
+  <text class="sm" x="42" y="154">干涉 或 激光扫描</text>
+  <text class="sm" x="42" y="176">或 3D 相机加位移台</text>
+  <text class="sm" x="42" y="194">产线上已有</text>
+
+  <rect class="old" x="234" y="104" width="160" height="96" rx="8"/>
+  <text class="blk" x="250" y="130">点云 (x, y, z)</text>
+  <text class="sm" x="250" y="154">按 recipe 落点</text>
+  <text class="sm" x="250" y="176">本文用的是每片</text>
+  <text class="sm" x="250" y="194">6972 个点</text>
+
+  <rect class="new" x="422" y="104" width="196" height="96" rx="8"/>
+  <text class="tag" x="438" y="126">① 新增</text>
+  <text class="blk" x="438" y="150">倾斜校正与落格</text>
+  <text class="sm" x="438" y="172">拟合平面，转到 z 轴</text>
+  <text class="sm" x="438" y="192">再按 pitch 换成面片坐标</text>
+
+  <rect class="new" x="646" y="104" width="196" height="96" rx="8"/>
+  <text class="tag" x="662" y="126">② 新增</text>
+  <text class="blk" x="662" y="150">贝塞尔-GP 拟合</text>
+  <text class="sm" x="662" y="172">面片加 C1 耦合成整片</text>
+  <text class="sm" x="662" y="192">再用 GP 学批间波动</text>
+
+  <path class="arr" d="M210,152 L230,152"/>
+  <path class="arr" d="M396,152 L418,152"/>
+  <path class="arr" d="M620,152 L642,152"/>
+
+  <rect class="old" x="422" y="252" width="196" height="92" rx="8"/>
+  <text class="blk" x="438" y="278">输入侧已有的东西</text>
+  <text class="sm" x="438" y="300">ASC 晶圆图、对准与切口</text>
+  <text class="sm" x="438" y="320">pitch、3 mm 边排除</text>
+
+  <rect class="out" x="646" y="252" width="196" height="92" rx="8"/>
+  <text class="blk" x="662" y="278">结果长什么样</text>
+  <text class="sm" x="662" y="300">片级形貌图</text>
+  <text class="sm" x="662" y="320">逐点标准差图</text>
+
+  <rect class="gap" x="234" y="252" width="160" height="92" rx="8"/>
+  <text class="tag2" x="250" y="276">③ 还没有接</text>
+  <text class="sm" x="250" y="298">判定阈值谁定</text>
+  <text class="sm" x="250" y="318">MES 怎么落库</text>
+  <text class="sm" x="250" y="336">键合机怎么用</text>
+
+  <path class="arr" d="M520,204 L520,248"/>
+  <path class="arr" d="M744,204 L744,248"/>
+  <path class="arrd" d="M744,348 L744,372 L314,372 L314,352"/>
+
+  <text class="sm" x="26" y="404">硬件零改动。新增的只有 ① 与 ② 两段软件，输入侧沿用已经存在的晶圆图与对准结果，配套的坐标与 pitch 都是版图里现成的量。</text>
+  <text class="sm" x="26" y="426">③ 这一格是空的。模型输出的是连续的高度面与标准差，不是 OK 或 NG，从这张图到键合工位之间还差一套判据。</text>
+  <text class="sm" x="26" y="450">图里没有画节拍。量测与搬运的秒数论文按每片 30 到 600 秒假设，不是实测。</text>
+</svg>

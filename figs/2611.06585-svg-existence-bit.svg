@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="486" viewBox="0 0 940 486" font-family="'Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#546e7a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="940" height="486" fill="#ffffff"/>
+
+  <text x="40" y="32" font-size="16" font-weight="bold" fill="#263238">惰性分组　fork 规则依赖数据</text>
+  <text x="500" y="32" font-size="16" font-weight="bold" fill="#263238">声明分组　fork 规则与数据无关</text>
+  <line x1="470" y1="20" x2="470" y2="470" stroke="#cfd8dc" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <!-- left column -->
+  <rect x="40" y="52" width="390" height="40" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="60" y="78" font-size="14" fill="#263238">秘密第 i 位（0 或 1）</text>
+  <line x1="235" y1="92" x2="235" y2="118" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="40" y="118" width="390" height="46" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="60" y="139" font-size="14" fill="#263238">B 拿全部条目，先决定这次连不连</text>
+  <text x="60" y="157" font-size="14" fill="#455a64">看不见秘密的副本跟着它走</text>
+  <line x1="235" y1="164" x2="235" y2="190" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="40" y="190" width="390" height="46" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="60" y="211" font-size="14" fill="#263238">A 只拿发票，照 B 的动作决定</text>
+  <text x="60" y="229" font-size="14" fill="#455a64">连 或 不连，都是数据说了算</text>
+  <line x1="235" y1="236" x2="235" y2="262" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="40" y="262" width="390" height="58" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="60" y="284" font-size="14" fill="#263238">ocr.example 这一侧只看得到</text>
+  <text x="60" y="303" font-size="14" font-weight="bold" fill="#c0392b">有请求 或 没有请求</text>
+  <line x1="235" y1="320" x2="235" y2="346" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="40" y="346" width="390" height="46" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="60" y="367" font-size="14" fill="#263238">64 次调用全读出来</text>
+  <text x="60" y="385" font-size="14" font-weight="bold" fill="#c0392b">每次漏 0.942 位，比对不响</text>
+
+  <!-- right column -->
+  <rect x="500" y="52" width="390" height="40" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="520" y="78" font-size="14" fill="#263238">秘密第 i 位（0 或 1）</text>
+  <line x1="695" y1="92" x2="695" y2="118" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="500" y="118" width="390" height="46" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="520" y="139" font-size="14" fill="#263238">分组在任何执行之前就定死</text>
+  <text x="520" y="157" font-size="14" fill="#455a64">只看标签、许可、声明的目的地</text>
+  <line x1="695" y1="164" x2="695" y2="190" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="500" y="190" width="390" height="46" rx="6" fill="#f5f7fa" stroke="#90a4ae"/>
+  <text x="520" y="211" font-size="14" fill="#263238">A 与 B 都按计划发请求</text>
+  <text x="520" y="229" font-size="14" fill="#455a64">有没有请求与秘密无关</text>
+  <line x1="695" y1="236" x2="695" y2="262" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="500" y="262" width="390" height="58" rx="6" fill="#eaf4ea" stroke="#2e7d32"/>
+  <text x="520" y="284" font-size="14" fill="#263238">ocr.example 每次都收到请求</text>
+  <text x="520" y="303" font-size="14" font-weight="bold" fill="#2e7d32">这一次没有位可读</text>
+  <line x1="695" y1="320" x2="695" y2="346" stroke="#546e7a" stroke-width="1.4" marker-end="url(#ar)"/>
+
+  <rect x="500" y="346" width="390" height="46" rx="6" fill="#eaf4ea" stroke="#2e7d32"/>
+  <text x="520" y="367" font-size="14" fill="#263238">两份请求的差异进比对</text>
+  <text x="520" y="385" font-size="14" font-weight="bold" fill="#2e7d32">每次漏 0.000 位，触发会响</text>
+
+  <text x="40" y="436" font-size="13" fill="#455a64">红色是漏出去的那一位，绿色是已经堵住的通道。两边差的只是谁有权决定“连不连”。</text>
+  <text x="40" y="460" font-size="13" fill="#455a64">数字取自论文 64 次调用的存在位实验，两种兜底都各跑一遍。</text>
+</svg>

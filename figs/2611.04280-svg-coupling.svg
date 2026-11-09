@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 552" width="900" height="552" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:16px;font-weight:700}
+    .sm{fill:#5f6068;font-size:13px}
+    .blk{font-size:14px;font-weight:650;fill:#1b1b1f}
+    .lat{stroke:#c9ccd4;stroke-width:1.2;fill:none}
+    .axis{stroke:#8a8a96;stroke-width:1.4;fill:none}
+    .free{fill:#2f6f9e}
+    .edge{fill:#c98a2e}
+    .corner{fill:#9aa3b0}
+    .frt{fill:#2f6f9e;font-size:13px;font-weight:650}
+    .edt{fill:#b3771f;font-size:13px;font-weight:650}
+    .crt{fill:#6b7280;font-size:13px;font-weight:650}
+  </style>
+
+  <text class="tb" x="28" y="32">一块双三次面片的 16 个控制点里只有 4 个能自由取</text>
+  <text class="sm" x="28" y="56">边界上的点由相邻面片定死，中间 2 × 2 那四个才是待估的量。三类点的平均权重不同</text>
+
+  <g class="lat">
+    <path d="M70,130 L370,130 M70,230 L370,230 M70,330 L370,330 M70,430 L370,430"/>
+    <path d="M70,130 L70,430 M170,130 L170,430 M270,130 L270,430 M370,130 L370,430"/>
+  </g>
+
+  <circle class="corner" cx="70" cy="130" r="7"/>
+  <circle class="edge" cx="170" cy="130" r="7"/>
+  <circle class="edge" cx="270" cy="130" r="7"/>
+  <circle class="corner" cx="370" cy="130" r="7"/>
+
+  <circle class="edge" cx="70" cy="230" r="7"/>
+  <circle class="free" cx="170" cy="230" r="7"/>
+  <circle class="free" cx="270" cy="230" r="7"/>
+  <circle class="edge" cx="370" cy="230" r="7"/>
+
+  <circle class="edge" cx="70" cy="330" r="7"/>
+  <circle class="free" cx="170" cy="330" r="7"/>
+  <circle class="free" cx="270" cy="330" r="7"/>
+  <circle class="edge" cx="370" cy="330" r="7"/>
+
+  <circle class="corner" cx="70" cy="430" r="7"/>
+  <circle class="edge" cx="170" cy="430" r="7"/>
+  <circle class="edge" cx="270" cy="430" r="7"/>
+  <circle class="corner" cx="370" cy="430" r="7"/>
+
+  <path class="axis" d="M70,470 L370,470"/>
+  <path class="axis" d="M40,430 L40,130"/>
+  <text class="sm" x="374" y="474">u</text>
+  <text class="sm" x="30" y="124">v</text>
+  <text class="sm" x="120" y="490">面片内归一化坐标，两端分别是 0 与 1</text>
+
+  <circle class="free" cx="436" cy="140" r="7"/>
+  <text class="frt" x="452" y="145">内部 4 个，权重 1，原样保留</text>
+
+  <circle class="edge" cx="436" cy="176" r="7"/>
+  <text class="edt" x="452" y="181">边共享 8 个，各取 1/2 加 1/2</text>
+
+  <circle class="corner" cx="436" cy="212" r="7"/>
+  <text class="crt" x="452" y="217">角共享 4 个，各取 1/4 乘 4</text>
+
+  <text class="sm" x="436" y="252">三类点合起来就是那个稀疏算子 A</text>
+  <text class="sm" x="436" y="274">边和角不进未知数，由邻片算出来</text>
+
+  <text class="blk" x="436" y="312">整片的账，全部来自表 1</text>
+  <text class="sm" x="436" y="338">32 × 26 = 832 块面片，含空位</text>
+  <text class="sm" x="436" y="362">832 × 16 = 13312 个全控制点</text>
+  <text class="sm" x="436" y="386">扣掉被约束的，剩 3564 个自由点</text>
+  <text class="sm" x="436" y="410">每片 6972 个观测，每点给 1 个方程</text>
+  <text class="sm" x="436" y="434">6972 ÷ 3564 约等于 1.96 倍</text>
+  <text class="sm" x="436" y="458">不加 C1 时 13312 大于 6972，单片解不唯一</text>
+
+  <text class="sm" x="28" y="530">空位面片没有观测，它们的控制点完全靠邻片的平均关系撑住，所以论文把拟合面限制回真实芯片域再评估。</text>
+</svg>

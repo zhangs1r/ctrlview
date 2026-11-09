@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="340" viewBox="0 0 980 340" font-family="Microsoft YaHei, Noto Sans SC, sans-serif">
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#b3541e"/>
+    </marker>
+    <marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#7a8b99"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="340" fill="#ffffff"/>
+
+  <!-- panel 1 -->
+  <rect x="16" y="16" width="300" height="300" rx="8" fill="#fbfbfc" stroke="#dcdcdc"/>
+  <text x="166" y="42" text-anchor="middle" font-size="14" fill="#22303c">非边点（曲面内部）</text>
+  <line x1="46" y1="210" x2="290" y2="210" stroke="#7a8b99" stroke-width="2"/>
+  <circle cx="70" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="95" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="120" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="145" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="195" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="220" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="245" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="270" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="170" cy="210" r="6" fill="#1b1b1b"/>
+  <circle cx="170" cy="210" r="45" fill="none" stroke="#c9a227" stroke-dasharray="5 4"/>
+  <line x1="166" y1="210" x2="124" y2="210" stroke="#b3541e" stroke-width="1.6" marker-end="url(#ah)"/>
+  <line x1="174" y1="210" x2="216" y2="210" stroke="#b3541e" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="166" y="150" text-anchor="middle" font-size="12" fill="#4a5a66">左右各有反向的点</text>
+  <text x="166" y="256" text-anchor="middle" font-size="12" fill="#4a5a66">每条切线都能配上反向伙伴</text>
+  <text x="166" y="288" text-anchor="middle" font-size="13" fill="#1f6b3a">票数 0，E 接近 0</text>
+
+  <!-- panel 2 -->
+  <rect x="340" y="16" width="300" height="300" rx="8" fill="#fbfbfc" stroke="#dcdcdc"/>
+  <text x="490" y="42" text-anchor="middle" font-size="14" fill="#22303c">闭边点（两个面相交）</text>
+  <line x1="372" y1="128" x2="478" y2="248" stroke="#7a8b99" stroke-width="2"/>
+  <line x1="478" y1="248" x2="600" y2="118" stroke="#7a8b99" stroke-width="2"/>
+  <circle cx="392" cy="150" r="4" fill="#9fb3c2"/>
+  <circle cx="412" cy="172" r="4" fill="#9fb3c2"/>
+  <circle cx="432" cy="194" r="4" fill="#9fb3c2"/>
+  <circle cx="452" cy="216" r="4" fill="#9fb3c2"/>
+  <circle cx="512" cy="216" r="4" fill="#9fb3c2"/>
+  <circle cx="534" cy="194" r="4" fill="#9fb3c2"/>
+  <circle cx="556" cy="172" r="4" fill="#9fb3c2"/>
+  <circle cx="578" cy="150" r="4" fill="#9fb3c2"/>
+  <circle cx="478" cy="248" r="6" fill="#1b1b1b"/>
+  <circle cx="478" cy="248" r="45" fill="none" stroke="#c9a227" stroke-dasharray="5 4"/>
+  <line x1="474" y1="244" x2="436" y2="200" stroke="#b3541e" stroke-width="1.6" marker-end="url(#ah)"/>
+  <line x1="482" y1="244" x2="520" y2="200" stroke="#b3541e" stroke-width="1.6" marker-end="url(#ah)"/>
+  <text x="490" y="96" text-anchor="middle" font-size="12" fill="#4a5a66">两条臂不在同一条直线上</text>
+  <text x="490" y="306" text-anchor="middle" font-size="13" fill="#a33a1e">跨过棱的邻居缺伙伴，E 高</text>
+
+  <!-- panel 3 -->
+  <rect x="664" y="16" width="300" height="300" rx="8" fill="#fbfbfc" stroke="#dcdcdc"/>
+  <text x="814" y="42" text-anchor="middle" font-size="14" fill="#22303c">开边点（面与空白交界）</text>
+  <line x1="694" y1="210" x2="860" y2="210" stroke="#7a8b99" stroke-width="2"/>
+  <circle cx="706" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="731" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="756" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="781" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="806" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="831" cy="210" r="4" fill="#9fb3c2"/>
+  <circle cx="860" cy="210" r="6" fill="#1b1b1b"/>
+  <circle cx="860" cy="210" r="45" fill="none" stroke="#c9a227" stroke-dasharray="5 4"/>
+  <line x1="856" y1="210" x2="812" y2="210" stroke="#b3541e" stroke-width="1.6" marker-end="url(#ah)"/>
+  <line x1="864" y1="210" x2="900" y2="210" stroke="#7a8b99" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#ah2)"/>
+  <text x="906" y="196" font-size="13" fill="#7a8b99">空白</text>
+  <text x="814" y="256" text-anchor="middle" font-size="12" fill="#4a5a66">朝外一侧一个点都没有</text>
+  <text x="814" y="288" text-anchor="middle" font-size="13" fill="#a33a1e">伙伴找不到，E 高</text>
+
+  <text x="490" y="332" text-anchor="middle" font-size="11" fill="#8a8a8a">虚线圆是邻域半径，黑色点是待判点，红箭头指向逐个配对的邻居</text>
+</svg>

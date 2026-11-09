@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570" width="1000" height="570" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5568"/>
+    </marker>
+    <marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f855a"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="570" fill="#ffffff"/>
+
+  <!-- 分区标签 -->
+  <text x="24" y="34" font-size="12" fill="#718096">对象</text>
+  <text x="24" y="292" font-size="12" fill="#718096">控制器</text>
+
+  <!-- 薄板 -->
+  <rect x="130" y="50" width="280" height="118" rx="8" fill="#ebf4ff" stroke="#2b6cb0" stroke-width="1.6"/>
+  <text x="270" y="76" font-size="15" font-weight="600" fill="#1a365d" text-anchor="middle">薄板 Ω，纯扩散</text>
+  <text x="270" y="106" font-size="12.5" fill="#2d3748" text-anchor="middle">w<tspan baseline-shift="sub" font-size="9">t</tspan> = κΔw − μ₀w + F + d</text>
+  <text x="270" y="128" font-size="12.5" fill="#2d3748" text-anchor="middle">−κ w<tspan baseline-shift="sub" font-size="9">s1</tspan>(0,s<tspan baseline-shift="sub" font-size="9">2</tspan>) = b q(s<tspan baseline-shift="sub" font-size="9">2</tspan>) u</text>
+  <text x="270" y="153" font-size="12" fill="#c05621" text-anchor="middle">κ  μ₀  b 的符号  d  全部未知</text>
+
+  <!-- 点观测与代价 -->
+  <rect x="490" y="62" width="76" height="50" rx="8" fill="#ffffff" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="528" y="94" font-size="16" fill="#1a202c" text-anchor="middle">φ(·)</text>
+
+  <rect x="606" y="62" width="96" height="50" rx="8" fill="#f0fff4" stroke="#2f855a" stroke-width="1.8"/>
+  <text x="654" y="86" font-size="16" font-weight="600" fill="#22543d" text-anchor="middle">J</text>
+  <text x="654" y="103" font-size="11" fill="#2f855a" text-anchor="middle">唯一可测</text>
+
+  <line x1="412" y1="87" x2="486" y2="87" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="449" y="79" font-size="11.5" fill="#4a5568" text-anchor="middle">C_b w</text>
+  <line x1="568" y1="87" x2="602" y2="87" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- J 下到乘法器 -->
+  <line x1="654" y1="112" x2="654" y2="178" stroke="#4a5568" stroke-width="1.6"/>
+  <circle cx="654" cy="196" r="15" fill="#ffffff" stroke="#4a5568" stroke-width="1.6"/>
+  <text x="654" y="202" font-size="15" fill="#1a202c" text-anchor="middle">×</text>
+
+  <!-- 解调器 -->
+  <rect x="800" y="168" width="180" height="58" rx="8" fill="#f0fff4" stroke="#2f855a" stroke-width="1.8"/>
+  <text x="890" y="192" font-size="14" font-weight="600" fill="#22543d" text-anchor="middle">解调信号 m</text>
+  <text x="890" y="212" font-size="12" fill="#2f855a" text-anchor="middle">m ∝ sin(θ + π/4)</text>
+  <line x1="798" y1="197" x2="672" y2="197" stroke="#2f855a" stroke-width="1.6" marker-end="url(#arG)"/>
+  <text x="890" y="245" font-size="11.5" fill="#2f855a" text-anchor="middle">相位超前抖动四分之一周期</text>
+
+  <!-- 低通 -->
+  <line x1="654" y1="212" x2="654" y2="246" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="569" y="250" width="170" height="56" rx="8" fill="#ffffff" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="654" y="274" font-size="13.5" fill="#1a202c" text-anchor="middle">一阶低通，带宽 λ</text>
+  <text x="654" y="294" font-size="11.5" fill="#4a5568" text-anchor="middle">ṗ = −λp − (λm + ṁ)J</text>
+
+  <!-- ĝ 节点 -->
+  <line x1="654" y1="306" x2="654" y2="332" stroke="#4a5568" stroke-width="1.6"/>
+  <circle cx="654" cy="332" r="4.5" fill="#4a5568"/>
+  <text x="670" y="337" font-size="14" fill="#1a202c">ĝ</text>
+
+  <!-- 比例通路 -->
+  <line x1="648" y1="332" x2="598" y2="332" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="490" y="308" width="104" height="48" rx="8" fill="#ffffff" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="542" y="339" font-size="15" fill="#1a202c" text-anchor="middle">× k_P</text>
+
+  <!-- 积分通路 -->
+  <line x1="654" y1="338" x2="654" y2="410" stroke="#4a5568" stroke-width="1.6"/>
+  <line x1="652" y1="410" x2="598" y2="410" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+  <rect x="490" y="386" width="104" height="48" rx="8" fill="#ffffff" stroke="#4a5568" stroke-width="1.4"/>
+  <text x="542" y="408" font-size="15" fill="#1a202c" text-anchor="middle">∫ k_I</text>
+  <text x="542" y="425" font-size="11" fill="#718096" text-anchor="middle">状态 v</text>
+
+  <!-- 抖动源 -->
+  <rect x="490" y="452" width="104" height="46" rx="8" fill="#f0fff4" stroke="#2f855a" stroke-width="1.8"/>
+  <text x="542" y="481" font-size="14" fill="#22543d" text-anchor="middle">a sin θ</text>
+
+  <!-- 汇流总线 -->
+  <line x1="490" y1="332" x2="440" y2="332" stroke="#4a5568" stroke-width="1.6"/>
+  <line x1="490" y1="410" x2="440" y2="410" stroke="#4a5568" stroke-width="1.6"/>
+  <line x1="490" y1="475" x2="440" y2="475" stroke="#2f855a" stroke-width="1.6"/>
+  <line x1="440" y1="332" x2="440" y2="475" stroke="#4a5568" stroke-width="1.6"/>
+  <line x1="440" y1="370" x2="392" y2="370" stroke="#4a5568" stroke-width="1.6" marker-end="url(#ar)"/>
+
+  <!-- 求和 -->
+  <circle cx="372" cy="370" r="17" fill="#ffffff" stroke="#4a5568" stroke-width="1.6"/>
+  <text x="372" y="376" font-size="15" fill="#1a202c" text-anchor="middle">+</text>
+
+  <!-- 回到输入 -->
+  <line x1="355" y1="370" x2="100" y2="370" stroke="#2b6cb0" stroke-width="1.8"/>
+  <line x1="100" y1="370" x2="100" y2="109" stroke="#2b6cb0" stroke-width="1.8"/>
+  <line x1="100" y1="109" x2="126" y2="109" stroke="#2b6cb0" stroke-width="1.8" marker-end="url(#ar)"/>
+  <text x="112" y="250" font-size="15" font-weight="600" fill="#2b6cb0">u</text>
+  <text x="132" y="250" font-size="11.5" fill="#2b6cb0">u = v − k_P ĝ + a sin θ</text>
+
+  <!-- 图例 -->
+  <rect x="700" y="486" width="16" height="16" rx="3" fill="#f0fff4" stroke="#2f855a" stroke-width="1.6"/>
+  <text x="726" y="499" font-size="12" fill="#2f855a">实现必须知道  a、ω、λ、k_P、k_I、θ</text>
+  <rect x="700" y="516" width="16" height="16" rx="3" fill="#fffaf0" stroke="#c05621" stroke-width="1.6"/>
+  <text x="726" y="529" font-size="12" fill="#c05621">实现不需要知道  κ、μ₀、b 的符号、d、φ</text>
+  <text x="726" y="549" font-size="12" fill="#c05621">以及最优温度</text>
+</svg>

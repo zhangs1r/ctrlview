@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 470" width="780" height="470" font-family="Noto Sans SC, Source Han Sans SC, Microsoft YaHei, sans-serif">
+  <rect x="0" y="0" width="780" height="470" fill="#ffffff"/>
+  <text x="24" y="32" font-size="15" font-weight="600" fill="#1f2937">八个参数只走七个系数，所以一个响应挂着一整族参数</text>
+
+  <!-- parameter row -->
+  <text x="24" y="66" font-size="12" fill="#6b7280">连续域五个</text>
+  <text x="470" y="66" font-size="12" fill="#6b7280">离散域两个</text>
+  <text x="656" y="66" font-size="12" fill="#6b7280">硬件固定</text>
+  <g font-size="12" fill="#1e3a8a" text-anchor="middle">
+    <rect x="39" y="72" width="80" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/><text x="79" y="92">Kp</text>
+    <rect x="125" y="72" width="80" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/><text x="165" y="92">τi</text>
+    <rect x="211" y="72" width="80" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/><text x="251" y="92">Kr</text>
+    <rect x="297" y="72" width="80" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/><text x="337" y="92">ωb</text>
+    <rect x="383" y="72" width="80" height="30" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/><text x="423" y="92">ωn</text>
+    <rect x="469" y="72" width="80" height="30" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/><text x="509" y="92" fill="#92400e">α</text>
+    <rect x="555" y="72" width="80" height="30" rx="5" fill="#fde68a" stroke="#b45309" stroke-width="1.2"/><text x="595" y="92" fill="#92400e">β</text>
+    <rect x="641" y="72" width="80" height="30" rx="5" fill="#e5e7eb" stroke="#6b7280" stroke-width="1.2"/><text x="681" y="92" fill="#374151">Ts</text>
+  </g>
+
+  <!-- funnel -->
+  <g stroke="#6b7280" stroke-width="1.2" fill="none">
+    <path d="M79 102 L120 126"/><path d="M165 102 L228 126"/><path d="M251 102 L336 126"/>
+    <path d="M337 102 L444 126"/><path d="M423 102 L552 126"/><path d="M509 102 L660 126"/>
+    <path d="M595 102 L680 126"/><path d="M681 102 L700 126"/>
+  </g>
+  <text x="390" y="146" font-size="12" fill="#374151" text-anchor="middle">系数映射 C，式 (5) 到式 (7)，把八个参数压成七个离散系数</text>
+
+  <!-- coefficient row -->
+  <g font-size="12" fill="#065f46" text-anchor="middle">
+    <rect x="48" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="92" y="178">A₀</text>
+    <rect x="144" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="188" y="178">A₁</text>
+    <rect x="240" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="284" y="178">C₀</text>
+    <rect x="336" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="380" y="178">C₁</text>
+    <rect x="432" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="476" y="178">C₂</text>
+    <rect x="528" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="572" y="178">D₁</text>
+    <rect x="624" y="158" width="88" height="30" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/><text x="668" y="178">D₂</text>
+  </g>
+
+  <!-- dimension note -->
+  <rect x="48" y="204" width="664" height="30" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
+  <text x="380" y="224" font-size="12.5" fill="#78350f" text-anchor="middle">未知数八个，独立系数七个，解集维数至少 8 − 7 = 1</text>
+
+  <!-- arrow to response -->
+  <g stroke="#6b7280" stroke-width="1.4" fill="none">
+    <path d="M380 234 L380 264"/>
+    <path d="M380 264 L375 256"/><path d="M380 264 L385 256"/>
+  </g>
+
+  <!-- response curve -->
+  <rect x="48" y="270" width="420" height="170" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="58" y="288" font-size="11" fill="#6b7280">开环幅值 L(ω)，示意</text>
+  <line x1="80" y1="420" x2="450" y2="420" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="80" y1="300" x2="80" y2="420" stroke="#9ca3af" stroke-width="1"/>
+  <text x="255" y="438" font-size="11" fill="#6b7280" text-anchor="middle">频率（对数，10 Hz 到 10 kHz）</text>
+  <text x="46" y="366" font-size="11" fill="#6b7280" text-anchor="middle" transform="rotate(-90 46 366)">幅值</text>
+  <path d="M80 312 L200 372 L300 384 L318 384 L326 340 L334 384 L360 392 L450 406"
+        fill="none" stroke="#059669" stroke-width="2"/>
+  <line x1="318" y1="326" x2="318" y2="420" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="322" y="322" font-size="10.5" fill="#dc2626">950 Hz 的窄峰</text>
+
+  <!-- family list -->
+  <text x="492" y="288" font-size="12" font-weight="600" fill="#111827">同一个响应，三组参数</text>
+  <g font-size="11.5" fill="#374151">
+    <text x="492" y="312">k = 2 　τi 减半，β 减半</text>
+    <text x="492" y="334">k = 1 　表 II 设计点</text>
+    <text x="492" y="356">k = 0.5 　τi 加倍，β 加倍</text>
+    <text x="492" y="382">七个系数逐个相等</text>
+    <text x="492" y="402">相位裕度与谐振峰位置不变</text>
+    <text x="492" y="422">J 也不变</text>
+  </g>
+  <line x1="478" y1="270" x2="478" y2="440" stroke="#e5e7eb" stroke-width="1"/>
+</svg>

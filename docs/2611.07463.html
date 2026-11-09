@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>雷达和相机各走各的，外参与时间同步都不进状态，平均 ATE 0.45 米 · CtrlView</title>
+<meta name="description" content="雷达和相机各走各的，外参与时间同步都不进状态，平均 ATE 0.45 米">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261109190453"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.07463.html?force=20261109190453" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">SLAM 与状态估计 · 论文精读</div>
+<h1>雷达和相机各走各的，外参与时间同步都不进状态，平均 ATE 0.45 米</h1>
+<div class="meta"><b>Reon Tabata, Kenji Koide, Shuji Oishi 等</b><br>
+arXiv:2611.07463 · 2026-11-09 · 精读约 32 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-激光惯性视觉里程计">激光惯性视觉里程计</a><a class="tag" href="topics.html#t-免外参融合">免外参融合</a><a class="tag" href="topics.html#t-跨模态特征匹配">跨模态特征匹配</a><a class="tag" href="topics.html#t-强度图上采样">强度图上采样</a><a class="tag" href="topics.html#t-固定滞后平滑">固定滞后平滑</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>一只手握着 Livox AVIA，另一只手握着 RealSense D435i，绕着楼外走一圈再走进室内。两台设备之间没有支架，没有共用的时钟，人走起来之后它们的相对位姿一直在变。图 1(a) 拍的正是这个姿势，作者在旁边打了两个词，unsynchronized 与 physically decoupled。</p>
+<figure><img src="figs/2611.07463-fig1.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　(a) 雷达与相机分别握在两只手里，两者不同步。(b) 用估出来的位姿给点云上色之后的场景。(c) 两条独立运动的传感器轨迹，细线是跨模态重投影因子。</figcaption></figure>
+<p>常规的激光惯性视觉里程计把三个传感器当成一个刚体。外参在系统里是一个常量，标定一次用到退役；时间同步是一根对好的线，一帧点云只与同一时刻的那张图配对。这两个前提在台架上很自然。到了模块化机器人身上它们开始松动，相机可以装在一台会动的机械臂末端，雷达装在另一台车上，两边只有软件层面的近似对齐。FREE-LIVO 的做法是把跨模态对应本身写成一个因子。一张相机图与一帧雷达点云的匹配点对，被写成式 3 那样的重投影残差，残差里只有两个位姿，雷达在 i 时刻的与相机在 j 时刻的。i 与 j 什么时候采集的，两边不需要对齐。外参也不作为状态进图，它等于这两个位姿相除。</p>
+<p><u>把稠密强度图与相机图的匹配点写成跨时刻的重投影因子</u> 就是这篇的核心机制。剩下的功夫都在让这句话跑得起来。单帧雷达强度图太稀，直接与 RGB 图匹配很难对上，所以先用一个生成模型把它补成稠密图（图 3(c)）。补出来的图并非处处带深度，于是只留深度落在匹配像素 5 像素以内的那些点。一组匹配合成一个因子，点级加一道 Huber，因子级加一道 DCS，分别挡单点错配与整帧错配。</p>
+<p>免外参在这里不等于免标定。相机内参仍然要已知，式 3 里的投影函数靠它；虚拟相机参数也要给，稀疏强度图靠它投出来。省掉的是雷达与相机之间的那一个变换，以及两台设备之间的那一段时钟对齐。这个区分在第四节很要紧，因为基线拿到的恰好是这篇省掉的那两样。读者会先想到一个替代方案，把外参也当成状态估出来。R3LIVE 就是这么做的，它把相对位姿与时间偏移放进估计，代价是必须假定两者恒定。物理分开的配置里这条假定不成立，位姿在变，时间偏移也在变，估出来的量没有意义。这篇的答案是干脆不估，让因子每一帧现算一次相对位姿。</p>
+<p>六条 M3DGR 序列上不给外参，平均 ATE 是 <strong>0.45 米</strong>。同一批序列上只跑雷达惯性的 GLIM 是 <strong>0.71 米</strong>。给相机数据加 0.5 秒延迟之后，户外两条序列的平均误差是 0.29 米，Dynamic03 与 Dynamic04 是 0.31 米。室内两条窄序列上它输给纯视觉惯性的 VINS-Mono，<strong>0.98</strong> 与 <strong>0.56</strong> 对 <strong>0.33</strong> 与 <strong>0.34</strong>。</p>
+<p>这条机制有两个能验的后果。把强度图上采样换成最近邻插值，六条序列的平均 ATE 从 0.45 米变到 0.52 米。把紧耦合改成松耦合，同一个平均 ATE 从 0.45 米变到 2.10 米。前一格差 0.07 米，后一格差 1.65 米，两组数都取自表 I，条件相同。它在室内窄场景叠加动态物体的组合上会失效，这一点写在第四节与第五节。</p>
+<p>这节要你记住的是，外参不进状态，两条轨迹靠因子互相拉住。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 两个前提坏在两处</h3>
+<p>外参与时间同步在数学上是两件不同的事。外参错，是把点云投到相机时用的那条变换链错了。时间错，是点与像素根本不是同一场景里的同一个点。论文把它们并成一句，两个参数上的小误差都会让雷达测量与图像像素错位，跨模态约束因此变弱，状态估计跟着变差，原文在这里引的是 FAST-LIVO2 与 CLIC 两处。</p>
+<p>先看式 3 长什么样。点 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 从雷达坐标系出发，左乘 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub></mrow></math></math> 进世界系，再左乘 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mo stretchy="false">&#x00028;</mo><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></math> 进相机系，最后用内参投影成像素，与观测到的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>z</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow></math></math> 相减。</p>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="bold-italic">r</mi></mrow><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub><mo>&#x0003D;</mo><mi>&#x003C0;</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mrow /><mrow><mi>W</mi></mrow></msup><msub><mrow><mi mathvariant="bold-italic">T</mi></mrow><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mrow /><mrow><mi>W</mi></mrow></msup><msub><mrow><mi mathvariant="bold-italic">T</mi></mrow><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub><msup><mrow /><mrow><mi>L</mi></mrow></msup><msub><mrow><mi mathvariant="bold-italic">p</mi></mrow><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x02212;</mo><msub><mrow><mi mathvariant="bold-italic">z</mi></mrow><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow></math></math></div>
+<p>常规做法里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mo stretchy="false">&#x00028;</mo><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mrow /><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub></mrow></math></math> 这个乘积不是从状态算出来的，它是标定表里的一个常量。标定表错一点，这个常量就错一点，所有残差带着同一个方向的偏置，跨模态约束再也不是无偏的观测。时间对不齐是另一种坏法，点云是 t 时刻的场景，图像是 t+Δ 时刻的场景，位姿即使全对，像素也对不上。</p>
+<p>数一下这件事的自由度。一个匹配像素给两个标量方程，横坐标与纵坐标各一。两个位姿合起来 12 个自由度，若其中一个已经由各自的里程计给出，剩下要解的是 6 个相对自由度。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>K</mi><mo>&#x02265;</mo><mn>6</mn></mrow></math></math> 推出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x02265;</mo><mn>3</mn></mrow></math></math>，三个匹配点就够定解。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　两种误差在残差里长得不一样。外参误差给的是常量方向的偏置，走与不走都在；时间误差给的是与速度成正比的偏置，站着不动时为零，走得越快越大。这一条差别决定了它们的诊断方式不同，前者靠标定板，后者靠不同速度下的重复实验。原文没有利用这个差别，它对两种误差的处理都是绕过。</p></blockquote>
+<p>这条账后面还要反复用，因为它同时是这篇方法站得住的理由与它脆弱的地方。三个点在数学上够，在噪声里远远不够，所以工程上要几十个点，还要挡住错配。</p>
+<h3>1.2 把外参标到很准，然后紧耦合</h3>
+<p>单模态里程计先划出了各自的边界。滤波式的一侧有 FAST-LIO2 与 OpenVINS，前者是直接法的雷达惯性里程计，后者是视觉惯性的研究平台；优化式的一侧有 FORM 与 GLIM 做雷达惯性，VINS-Mono 与 Kimera 做视觉惯性。FORM 面向会旋转的雷达做固定滞后里程计，GLIM 把扫描匹配代价做成 GPU 加速的因子，VINS-Mono 是单目视觉惯性估计器，Kimera 是开源的度量语义定位建图库。</p>
+<p>这些系统的共同点是约束只从主传感器来。雷达在长走廊与隧道里几何条件变差，视觉在暗、弱纹理、光照突变与运动模糊下不稳，主传感器给不出约束时系统就掉。融合三个传感器的动机写在这一层。</p>
+<p>融合这一路按耦合方式分。LIC-Fusion 2.0 在滑动窗口里跟踪雷达平面特征，再与相机、IMU 一起用；LVI-SAM 让 LIO 与 VIO 两个子系统各跑一套，在因子图上把两边连起来；FAST-LIVO2 是直接法的激光惯性视觉里程计；R3LIVE 把雷达与相机的相对位姿和时间偏移也放进估计，但假定两者恒定；LVIO-Fusion 面向退化环境做紧耦合。拿高斯泼溅做地图的一支有 LVI-GS 与 GS-LIVO，按环境调整传感器权重的一支有 Hulchuk 等人的工作与面向地下环境的 LIVER。</p>
+<p>差异落在同一个地方。这一路的连接处用的是标定出来的外参，时间上默认对齐。<mark>R3LIVE 把相对位姿与时间偏移也估出来，代价是必须假定两者恒定</mark>。传感器一旦真的分开运动，这个假定就与事实相反，估出来的量跟着失效。CLIC 用连续时间轨迹处理不同采样率的传感器，外参与时间上的小误差仍然会削弱跨模态约束，原文把它与 FAST-LIVO2 并列为例。</p>
+<p>时间同步在工程上有两种做法。一种是硬件同步，用同一根触发线或同一个时钟源把两台设备的采样时刻钉在一起；另一种是软件同步，两台设备各记各的时间戳，事后按主机时间对齐。前者的残差里误差在微秒级，后者的误差取决于驱动与传输的抖动。M3DGR 提供的是后者，原文的说法是软件级而不是严格的硬件时间同步。原文把 FAST-LIVO2 在室内两条序列上的失败归到这一层，语气是可能。</p>
+<h3>1.3 只用来找地方</h3>
+<p>跨模态匹配另有一条用法，全局定位与地点识别。Cattaneo 等人用两个网络分别编码图像与点云，学一个共享嵌入，让同一地点的两种特征靠近。(LC)² 从相机图生成视差图，把雷达帧转成距离图，两边各提描述子，最佳匹配作为回环因子加进位姿图。LIP-Loc 用对比学习训图像与雷达编码器，从雷达地图里检索出相机看到的地点。C2L-PR 用相机图生成语义点云，先把模态差压小，再去雷达库里检索。</p>
+<p>这一路比对的是全局特征，回答的是这是哪个地方。<mark>全局特征给的是地点候选，不是逐特征的点级对应</mark>，所以它接不上连续的位姿估计。本文要的恰好是点级对应，还要它每一帧都成立。</p>
+<h3>1.4 学一个图像到点云的配准器</h3>
+<p>DeepI2P、CorrI2P 与 2D3D-MATR 走的是学习路线，用深度网络在图像与点云之间建对应。这一路的成本在数据上，训练需要带真值雷达相机对应的大规模数据集。</p>
+<p>跨模态的点级对应本身不好做。雷达的强度是反射率，相机的像素是可见光，同一块墙面在两种图里的灰度分布完全不同，纹理也不共享。原文承认这一点，它说两张图的外观模式不同，但共享边缘与角点这类几何结构。匹配器能用的是这部分共享结构，补图那一步因此必须保住几何。</p>
+<p>Tabata 等人的前作换了一个思路。它先用一个生成模型把单帧雷达的稀疏强度图补成稠密图，再用预训练的图像特征匹配器与相机图匹配。匹配器本身是在相机图像上自监督预训练出来的，这条路线不需要大规模雷达训练数据。</p>
+<p>差异在用法上。前作求的是一次性的图像到点云配准，输出一个相对位姿。本文把这个对应接进因子图，与点云配准、视觉跟踪、两套 IMU 预积分一起解，于是对应变成逐帧、逐时刻的约束，还能反过来帮两条轨迹各自收敛。</p>
+<h3>1.5 这篇的做法</h3>
+<p>物理解耦指传感器的安装与时钟都不绑在一起，紧耦合指原始观测在同一张因子图里联合优化。这两件事在别的系统里通常是对立的，这篇把它们放进同一个框架。</p>
+<p>名字里的 FREE 指免于固定支架。原文把动机写成面向模块化与异构的机器人系统，方向是让传感器分散到不同的执行机构上，甚至分散到不同的机器人上。这句话在实验里有对应，图 9 那两台机器人就是它的极端情形。</p>
+<p>三条贡献照原文说。一条是免外参、免时间同步的紧耦合激光惯性视觉里程计。一条是因子图结构，跨模态对应由单帧强度图上采样后的稠密图与 RGB 图匹配得到。一条是实验，公开数据集上精度可比，时延下退化小，两台独立机器人上也能估轨迹。</p>
+<p>前两条是机制，第三条要分开看。公开数据集那部分有真值、有基线、有表，两台机器人那部分是定性演示，两组证据的强度不同，第四节会分开讲。</p>
+<p>证据分两级，这件事要早点说清。M3DGR 有真值、有五个基线、有表 I 与表 II，这一级是定量的。FAST-LIVO2 数据集与自采数据没有真值，图 7 到图 9 是定性的。前一级能支撑精度结论，后一级只能支撑可行性结论。</p>
+<p>这节要你记住的是，外参与同步是两条独立的假设，各自都会坏。</p>
+<hr>
+<h2>二、总体结构</h2>
+<p>图 2 是整条链路。左边两路输入，上面是雷达点云与雷达侧 IMU，下面是相机图与相机侧 IMU，各自过一个预处理。雷达那一路分出两样东西，稀疏强度图与深度。稀疏图进强度图上采样模块，用 Conditional Rectified Flow 补成稠密图。稠密图与 RGB 图进特征匹配模块，用 SuperPoint 与 LightGlue 出 2D-2D 匹配。深度回到匹配模块，把 2D-2D 变成 2D-3D。三路对应一起进右边的滑动窗口因子图优化。图的右下角写着两行字，不要求固定的雷达相机变换，不要求雷达相机时间同步。</p>
+<figure><img src="figs/2611.07463-fig2.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　上下两路是雷达与相机的预处理。中间两格是强度图上采样与跨模态特征匹配。最右边是滑动窗口因子图，点云配准、视觉跟踪、跨模态对应与两套 IMU 的约束在同一张图里汇合。</figcaption></figure>
+<p>图 2 里有两条支路值得盯住。一条是深度的走向，它不进上采样模块，只进匹配模块，因为上采样补的是亮度不是几何。另一条是强度图与 RGB 图在匹配模块里对等的地位，两张图都当成图像处理，模态差被压在这一层里。</p>
+<p>图上三条箭头各有一个名字，值得按原文的写法记住。最上面那条是 LiDAR-to-LiDAR 的 3D-3D 对应，从雷达预处理直接连到因子图，走的是点云配准这条路。中间那条是 LiDAR-to-Camera 的 3D-2D 对应，由匹配模块给出，是本文新增的那一路。最下面那条是 Camera-to-Camera 的 2D-2D 对应，从相机预处理连到因子图，走的是视觉重投影这条路。三条对应在因子图里汇合，各自变成一类因子。</p>
+<p>把图上的环节与论文章节对上，排成一张表。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>雷达惯性预处理</td><td>§III-A</td><td>单帧点云与强度、雷达侧 IMU</td><td>降采样去畸变的点云、稀疏强度图、雷达位姿初值</td></tr><tr><td>相机惯性预处理</td><td>§III-A</td><td>相机图、相机侧 IMU</td><td>光流跟踪的特征轨迹、相机位姿初值</td></tr><tr><td>强度图上采样</td><td>§III-B</td><td>稀疏强度图、虚拟相机内参</td><td>稠密强度图</td></tr><tr><td>跨模态特征匹配</td><td>§III-B</td><td>稠密强度图、RGB 图、深度</td><td>2D-2D 匹配与 2D-3D 对应</td></tr><tr><td>雷达惯性里程计</td><td>§III-C2</td><td>点云、IMU 预积分</td><td>点云配准因子、预积分因子、零偏随机游走因子</td></tr><tr><td>视觉惯性里程计</td><td>§III-C3</td><td>光流轨迹、IMU 预积分</td><td>smart factor、预积分因子、零偏因子</td></tr><tr><td>跨模态重投影因子</td><td>§III-C4</td><td>对应集、两个位姿、相机内参</td><td>式 3 的残差，Huber 与 DCS 加权</td></tr><tr><td>联合优化与边缘化</td><td>§III-C5</td><td>全部因子与先验</td><td>式 4 的解，5 秒窗口，越窗状态边缘化</td></tr><tr><td>评测</td><td>§IV</td><td>M3DGR 六条序列、FAST-LIVO2 数据集、自采数据</td><td>ATE、彩色点云、双机器人轨迹</td></tr></tbody></table></div>
+<p>表里有一条隐含的依赖关系。雷达帧与相机帧各自按自己的节奏进处理，上采样只用雷达那一侧，匹配要等两侧都到齐。因子图那一行是唯一一处两侧必须同时在场的地方，也是整条链上唯一的汇合点。原文没有给各模块的耗时，这张表只能读出依赖关系，读不出节拍。</p>
+<p>图 4 是窗口内的因子图，形状比流水线更能说明这篇的结构。上排是雷达状态，下排是相机状态，两排各自有一条时间线，帧号不对齐。黑色短线是 IMU 预积分，绿弧是点云配准因子，它可以从当前帧连到窗口里更早的帧；蓝弧是 smart factor，一次连起多个相机位姿；红弧是跨模态重投影因子，从上排连到下排。左侧的灰圆是被边缘化的状态，虚线左边已经不在优化里。</p>
+<figure><img src="figs/2611.07463-fig4.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　上排雷达状态、下排相机状态各自成链。绿弧是点云配准因子，蓝弧是 smart factor，黑短线是 IMU 预积分，红弧是跨模态重投影因子。虚线左侧的状态已被边缘化。为了看清，图中只画了与最新状态有关的因子。</figcaption></figure>
+<p>这张图里有三件事要看清。第一，两排状态是各自建起来的，图上没有任何一根线把第 i 个雷达状态与第 j 个相机状态绑成一对。第二，红弧的数量不固定，一个位姿可以引出去好几条，连到哪个相机帧由匹配结果决定。第三，左侧灰圆一旦越窗，红弧也跟着消失，两条链在那里就只剩各自的先验。</p>
+<p>图 5 是运行时的同一张图。上方括号标出 5 秒窗口，黄色与红色是窗口内活跃的跨模态因子，灰色是已经边缘化的，左边一小块是参与因子的重投影点，右下是相机图与点云匹配的样子。</p>
+<p>图 4 画结构，图 5 画状态，两张图要分开看。窗口的位置随时间滑，红弧的密度随场景变，左边那堆重投影点说明参与约束的只是匹配上的那一小部分点，不是整帧点云。</p>
+<figure><img src="figs/2611.07463-fig5.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　绿线是雷达轨迹，蓝线是相机轨迹。黄色与红色是窗口内活跃的跨模态因子，灰色是随窗口滑出被边缘化的部分。左上的散点是这些因子用到的重投影点。</figcaption></figure>
+<blockquote><p>📌 <strong>控制视角</strong>　把这张图当成两个并联的估计器来看更省力。上排的状态由点云配准与雷达侧 IMU 主导，下排的状态由视觉重投影与相机侧 IMU 主导，中间的红弧是唯一的耦合通道。耦合通道一旦断掉，两边仍然各自可解，只是解在两个不同的坐标系里慢慢分开。系统没有为这种分开准备检测，也没有为它准备补救，这一点在第五节展开。</p></blockquote>
+<p>这节要你记住的是，两排状态各自成链，红弧是唯一的桥。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 两套预处理各出各的对应</h3>
+<p>雷达这一路先把一帧扫描写成集合 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4AB;</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msup><mo stretchy="false">&#x00028;</mo><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><msub><mi>&#x02113;</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><msubsup><mo stretchy="false">&#x0007D;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>N</mi><mi>i</mi></msub></mrow></msubsup></mrow></math></math>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 是雷达坐标系 L 下的三维点，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02113;</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 是它的反射强度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>N</mi><mi>i</mi></msub></mrow></math></math> 是这一帧的点数。集合先降采样，再用雷达侧 IMU 去畸变。</p>
+<p>去畸变这件事在方法里只占一句，但它决定了后面的匹配能不能成立。一帧扫描不是在某一瞬间拍下来的，雷达转一圈期间传感器已经动过，同一帧里不同方位角的点其实是在不同位姿下测到的。用 IMU 把每个点按它自己的采集时刻搬到帧末位姿上，这一帧才有一个统一的参考。</p>
+<p>相机这一路用光流跟踪上一帧的特征。IMU 预测出来的旋转被拿来做 KLT 的初值，相机转得猛的时候这个初值让跟踪不至于丢。跟丢的轨迹用前后向校验剔掉，RANSAC 也有 IMU 旋转先验可用。</p>
+<p>关键帧按三个量挑，图像视差、经过的时间、还在跟踪的特征数。这三个量都在原文里点名，但阈值没有给。</p>
+<p>两套预处理各出各的对应，雷达出的是点到点，视觉出的是像素到像素，跨模态那一路单独走一条。这是全文的结构性安排，后面每一节都在这个安排上展开。</p>
+<p>去畸变的精度取决于两件事，一是 IMU 在那一段的姿态估计，二是每个点的采集时刻。姿态有偏，整帧点会被系统性地扭一下；时刻有偏，帧内的点会被分到错误的位姿上。两种误差都不会在式 2 里显式出现，它们只是让点云本身变得不干净。原文没有讨论这一层的影响，把去畸变当成预处理里一个既定步骤。</p>
+<h3>3.2 稠密强度图是补出来的</h3>
+<p>稀疏强度图的来法要说清。点云按一组虚拟相机参数投影成灰度图，强度当亮度用。这组虚拟参数是投影用的，与真实相机的位姿无关，这张图是一张合成的相机视图。原文用的词是 virtual camera parameters。虚拟参数与真实相机内参是两套数，前者只用来把点云投成一张图，后者只出现在式 3 的投影函数里。原文没有给虚拟参数怎么选，也没有讨论两套参数不一致时匹配会怎样。</p>
+<p>图 3(a) 里这张图稀得厉害，一帧雷达只有那么多点，投影之后是一片亮点散在黑底上。<mark>稀到角点检测都过不了，匹配无从谈起</mark>。图 3(b) 是补完的样子，同一栋楼的立面轮廓清楚了。图 3(c) 是它与真实相机图匹配的结果。</p>
+<p>补图用的是 Conditional Rectified Flow，原文标为条件整流流。它把从高斯噪声到稠密强度图的过程写成一个速度场，场由神经网络产生。网络 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mi>&#x003B8;</mi></msub></mrow></math></math> 的参数是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B8;</mi></mrow></math></math>，输入有三个，当前图像状态 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>k</mi></msub></mrow></math></math>、稀疏条件图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x02110;</mi><mi>i</mi><mi>L</mi></msubsup></mrow></math></math>、时间 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub></mrow></math></math>。每一步按式 1 积分。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="bold-italic">X</mi></mrow><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mrow><mi mathvariant="bold-italic">X</mi></mrow><mi>k</mi></msub><mo>&#x0002B;</mo><msub><mrow><mi mathvariant="bold-italic">V</mi></mrow><mrow><mi>&#x003B8;</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mrow><mi mathvariant="bold-italic">X</mi></mrow><mi>k</mi></msub><mo>&#x0002C;</mo><msubsup><mi>&#x02110;</mi><mi>i</mi><mi>L</mi></msubsup><mo>&#x0002C;</mo><msub><mi>t</mi><mi>k</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mi>&#x00394;</mi><mi>t</mi><mo>&#x0002C;</mo><mspace width="1em" /><msub><mi>t</mi><mi>k</mi></msub><mo>&#x0003D;</mo><mi>k</mi><mi>&#x00394;</mi><mi>t</mi></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>t</mi></mrow></math></math> 是步长，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></math> 是步数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>k</mi></msub></mrow></math></math> 是从噪声出发第 k 步的图像状态，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub></mrow></math></math> 是走一步之后的样子。整段积分走完，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi></mrow></math></math> 不再依赖时间下标，它就是稠密强度图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mover accent="true"><mrow><mi>&#x02110;</mi></mrow><mo>&#x0005E;</mo></mover><mi>i</mi><mi>L</mi></msubsup></mrow></math></math>。稀疏图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x02110;</mi><mi>i</mi><mi>L</mi></msubsup></mrow></math></math> 全程作为条件输入，于是生成的内容被钉在雷达实际看到的结构上。</p>
+<p>网络是训出来的，训练分两段。预训练用在线掩码遮掉大规模 RGB 图像数据集里的一部分，让网络把原图恢复出来，这一步给它从稀疏输入里补全内容的通用能力。用的是 GSV-Cities、Places365 与 MIT Indoor67 三个来源，共 <strong>240 万张</strong>图像。</p>
+<p>微调用一小批成对的稀疏与稠密强度图，量是 <strong>80 个</strong>室外与室内的点云，用 Livox AVIA 自采。原文给的理由很直白，这种成对数据在大规模上很难收，所以只能先预训练再微调。</p>
+<p>两段训练的分工值得单独说一句。预训练教的是补全，微调教的是雷达强度图的纹理长相。原文的说法是，这样训练之后，即使真实雷达数据很少，网络也不会过拟合。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这是整条链路上唯一一个学出来的模块，它的输出是图像，不是状态。它错了不会直接变成残差里的一项，而是把错误传给匹配器，再由错配变成残差。所以这一环的贡献要用匹配内点数来衡量，原文用的是端到端 ATE，两种口径的差别在第四节能看到。</p></blockquote>
+<h3>3.3 匹配、深度与两道门槛</h3>
+<p>匹配器是 SuperPoint 加 LightGlue。SuperPoint 提关键点并给描述子，LightGlue 在两组描述子之间做匹配，权重用的是 MINIMA 那一套，后者是针对多模态匹配微调过的。两个网络都是在图像数据上训出来的，MINIMA 权重补的是跨模态这一层，补到什么程度，原文没有量化。</p>
+<p>原文说这套方法对匹配算法不敏感，任何匹配算法都能接。实际试过的还有三个设置，LightGlue 的通用权重、SuperGlue、XoFTR。SuperGlue 是图神经网络匹配器，XoFTR 是跨模态匹配 transformer，两者都在图像对之间出点级匹配。原文只给结论，说这套 MINIMA 权重与 RGB 图对强度图的效果比另外三个好，没有给逐项数字。</p>
+<p>2D-2D 变成 2D-3D 要靠深度。这里有一个容易漏掉的细节，上采样只补了强度图，深度图没有被一起补，所以并非每个匹配像素都有深度可用。<mark>只保留深度落在匹配像素 5 像素以内的点</mark>，其余丢掉。</p>
+<figure><img src="figs/2611.07463-fig3c.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3(c)</b>　左边是相机图，右边是同一场景补出来的稠密强度图，绿线是匹配上的特征对。稀疏强度图与稠密强度图在原文图 3 的 (a) 与 (b) 两格。</figcaption></figure>
+<p>图 3(c) 里能看出跨模态匹配靠的是什么。两张图的灰度完全对不上，能对上的只有窗框、墙角、门洞边缘这类结构。绿线基本都落在这些地方，平坦的墙面上极少。</p>
+<p>两道门槛把弱匹配挡在外面。LightGlue 置信度低于 <strong>0.01</strong> 的匹配直接删。一对帧之间有效 2D-3D 对应剩不到 <strong>50 个</strong>的时候，这一对帧就不产生因子。</p>
+<p>50 这个数换算成方程数看一眼。每个对应给两个标量方程，50 个对应是 100 个方程，要解的相对自由度是 6 个，冗余十几倍。按 1.1 节那条账，三个点就够定解，工程上要五十个点，多出来的部分买的是抗噪与抗错配。</p>
+<h3>3.4 三块因子图拼在一起</h3>
+<p>雷达惯性这一块用 GLIM 的里程计模块。每一帧估位姿、速度、零偏三样东西。两帧之间的 IMU 测量先积分成预积分因子，零偏各自带一个随机游走因子，点云配准因子直接把 VGICP 的匹配代价写成位姿的函数，式 2 就是它。</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>E</mi><mrow><mi>i</mi><msup><mi>i</mi><mi>&#x02032;</mi></msup></mrow><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">c</mi></mrow></mrow></msubsup><mo>&#x0003D;</mo><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">P</mi></mrow></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x1D4AB;</mi><mrow><msup><mi>i</mi><mi>&#x02032;</mi></msup></mrow></msub><mo>&#x0002C;</mo><msub><mi>&#x1D4AB;</mi><mrow><mi>i</mi></mrow></msub><mo>&#x0002C;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msup><mrow /><mrow><mi>W</mi></mrow></msup><msub><mrow><mi mathvariant="bold-italic">T</mi></mrow><mrow><msub><mi>L</mi><mrow><msup><mi>i</mi><mi>&#x02032;</mi></msup></mrow></msub></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mrow /><mrow><mi>W</mi></mrow></msup><msub><mrow><mi mathvariant="bold-italic">T</mi></mrow><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">G</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">P</mi></mrow></mrow></msub></mrow></math></math> 是体素化 GICP 的匹配代价，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4AB;</mi><mrow><mi>i</mi><mi>&</mi><mi>#</mi><mi>x</mi><mn>27</mn><mi>;</mi></mrow></msub></mrow></math></math> 是窗口里更早的一帧，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4AB;</mi><mi>i</mi></msub></mrow></math></math> 是当前帧，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mo stretchy="false">&#x00028;</mo><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>L</mi><mrow><mi>i</mi><mi>&</mi><mi>#</mi><mi>x</mi><mn>27</mn><mi>;</mi></mrow></msub></mrow></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mrow /><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub></mrow></math></math> 是两帧之间的相对位姿。代价写成相对位姿的函数，取最小值就把当前帧对齐到历史帧上。</p>
+<p>VGICP 是 GICP 的体素化版本。GICP 把每个点看成一个局部高斯，配准代价是两团分布之间的马氏距离；VGICP 把这些高斯先聚合到体素里，用体素级的分布代替逐点分布，代价的形式不变，计算量降下来。原文引的两个来源分别是 GICP 匹配代价因子与 VGICP 本身，式 2 用的是后者。</p>
+<p>视觉惯性这一块跟着 VINS-Mono 与 Kimera 的总体设计走。每一帧相机图估位姿、速度、零偏。同一个特征在多帧里被观测到时，观测之间用 smart factor 连起来。</p>
+<p>smart factor 是结构无关的视觉重投影因子。普通写法会把每个特征的三维位置也放进状态向量，smart factor 把那个位置解析地消掉，只留下多个相机位姿之间的约束。<mark>特征点因此不进状态向量，图规模不随特征数涨</mark>。图 4 里的蓝弧一次跨过好几个相机状态，画的就是这个意思。</p>
+<p>视觉这一块的调参比雷达那块多。关键帧按视差、时间、特征数三个量挑，三个量都影响 smart factor 能连起多少个相机状态。挑得密，约束多，计算重；挑得疏，约束少，漂移快。原文给了这三个量的名字，没有给阈值，也没有给挑帧策略的对照实验。</p>
+<p>两排状态各建各的，这条前面提过，这里是它的实现后果。雷达帧与相机帧的采集时刻本来就不一样，若硬把两排对齐成一对，时间差要么被忽略，要么得进状态。两种做法都回到被这篇嫌弃的那条老路上。</p>
+<p>唯一的例外在红弧上。跨模态因子可以连任意一对帧，这句话的意思是配对关系由匹配结果决定，不由时间戳决定。</p>
+<h3>3.5 跨模态因子把两条链接起来</h3>
+<p>式 3 在前面出现过，这里把每个符号交代清楚。对应集是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02133;</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msup><mo stretchy="false">&#x00028;</mo><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><msub><mi>z</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><msubsup><mo stretchy="false">&#x0007D;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></msubsup></mrow></math></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></math> 是这一对帧之间保留下来的对应数。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>z</mi><mrow><mi>j</mi><mi>k</mi></mrow></msub></mrow></math></math> 是相机图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4AF;</mi><mi>j</mi></msub></mrow></math></math> 里的一个像素，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 是雷达帧 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4AB;</mi><mi>i</mi></msub></mrow></math></math> 里的一个三维点，两者由匹配器认定是同一个物理点。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C0;</mi><mo stretchy="false">&#x00028;</mo><mo>&#x000B7;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></math> 是相机投影函数，内参已知。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi><mi>k</mi></mrow></msub></mrow></math></math> 是二维残差，横纵各一分量。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mo stretchy="false">&#x00028;</mo><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>C</mi><mi>j</mi></msub></mrow></msub><msup><mo stretchy="false">&#x00029;</mo><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><msup><mrow /><mi>W</mi></msup><msub><mi>T</mi><mrow><msub><mi>L</mi><mi>i</mi></msub></mrow></msub></mrow></math></math> 这个乘积就是雷达在 i 时刻到相机在 j 时刻的相对变换，它由两个待估位姿算出来，不出自任何标定表。<mark>外参不出现，是因为它被两个位姿的乘积替掉了</mark>，这一点是整篇的枢纽。</p>
+<figure><img src="figs/2611.07463-fig6.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　左边是雷达在前后三帧的位姿与当前帧里的一个三维点，右边是相机先后三帧的位姿与那一帧图像。三维点经两个位姿的乘积投到图像上得到预测像素，与观测像素之间的差就是式 3 的残差。</figcaption></figure>
+<p>时刻的独立性也在这里。i 与 j 是两个独立的编号，取什么值只取决于这一对帧有没有匹配上。式 3 的四步乘法链对任何一对 (i, j) 都成立，所以因子能跨时刻连接。原文的说法更直接，这个因子可以在没有时间同步的情况下连接任意一对帧。</p>
+<figure><img src="figs/2611.07463-svg-pairing.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）上排是雷达帧状态，下排是相机帧状态，两条链的帧号与采集时刻都不对齐。绿弧是点云配准因子，蓝弧是 smart factor，黑短线是各自的 IMU 预积分。红弧是跨模态重投影因子，从一个雷达位姿连到一个相机位姿，不要求两端同时刻。横轴是时间，刻度是帧号，Δt 是第四节扫的相机延迟。</figcaption></figure>
+<p>一组对应只产生一个因子。原文给的理由是计算效率，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></math></math> 个对应若各写一个因子，图里的边数会随匹配数涨，增量求解吃不消。合成一个之后，一次求值就把整组残差算完。</p>
+<p>稳健性分两层做。点级用 Huber 损失，单个对应错得离谱时它的权重被压下来，不影响同组其他点。因子级用 Dynamic Covariance Scaling，多数对应都错的时候，这一整个因子的权重被平滑地压小。两层各管一类错，单点错配与整帧错配。</p>
+<p>这一层的失效方式也就定了。一个帧对里对应全错，DCS 会把因子压到近乎为零，等价于这一对帧不参与优化。此时两条链各自靠自己的里程计走，谁也不知道对方在哪。</p>
+<p>一条红弧同时拉动两个位姿，这一层值得展开。若雷达位姿已经由点云配准定得比较准，红弧主要是在给相机位姿提供观测，作用相当于一次带公制深度的 PnP；若相机位姿由视觉惯性定得比较准，红弧反过来给雷达位姿提供视觉约束。式 4 里这两种情形没有区别，两种贡献都是同一批残差在两侧的梯度。原文没有区分它们，也没有分别给出贡献。</p>
+<h3>3.6 一起解，然后滑窗</h3>
+<p>式 4 是总目标。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D4B3;</mi></mrow></math></math> 是窗口内全部雷达与相机的位姿、速度、零偏。</p>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x1D4B3;</mi><mrow><mo>&#x0002A;</mo></mrow></msup><mo>&#x0003D;</mo><mi>\arg</mi><msub><mo>min</mo><mrow><mi>&#x1D4B3;</mi></mrow></msub><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">c</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></mrow></msubsup><mo>&#x0002B;</mo><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></mrow></msubsup><mo>&#x0002B;</mo><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">C</mi></mrow></mrow></msub><mo>&#x0002B;</mo><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub><mo>&#x0002B;</mo><munder><mo>&#x02211;</mo><mrow><mi>s</mi><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow><mo>&#x0002C;</mo><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow><mo stretchy="false">&#x0007D;</mo></mrow></munder><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">u</mi></mrow></mrow><mrow><mi>s</mi></mrow></msubsup><mo>&#x0002B;</mo><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow></mrow><mrow><mi>s</mi></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">c</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></mrow></msubsup></mrow></math></math> 是窗口内所有点云配准误差之和，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">v</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi></mrow></mrow><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">I</mi><mi mathvariant="normal">O</mi></mrow></mrow></msubsup></mrow></math></math> 是所有视觉重投影误差之和，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">C</mi></mrow></mrow></msub></mrow></math></math> 是所有跨模态重投影误差之和，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub></mrow></math></math> 收集初始化先验、边缘化先验与数值正则项。求和号里两项，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">u</mi></mrow></mrow><mrow><mi>s</mi></mrow></msubsup></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>E</mi><mrow><mrow><mi mathvariant="normal">b</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow></mrow><mrow><mi>s</mi></mrow></msubsup></mrow></math></math> 分别是 LIO 与 VIO 两个子系统自己的 IMU 预积分误差与零偏随机游走误差。</p>
+<p>四个单独的误差项加求和号里的两项，一次解完，求和号展开之后是两套 IMU 的预积分与零偏四项。这就是紧耦合在本文里的具体含义，三路观测的残差都写进同一个目标函数，没有先后级联。</p>
+<p>式 4 里每一项都是不带显式系数的求和，权重藏在各自的噪声模型里。按因子图的标准写法，每一项都带自己的协方差，噪声小的项在解里说话更响。原文没有给这些噪声参数，也没有给各项之间的相对权重。</p>
+<p>求解器是 iSAM2，实现用 GTSAM。它是增量式求解器，原文引的来源是贝叶斯树那一套做法。窗口长度 5 秒，固定滞后平滑，越窗的状态边缘化。原文没有给窗口内具体保留多少帧，没有给重线性化的频率，也没有给边缘化时的近似方式。</p>
+<p>把被优化的量按三件套摆一遍。初值有三个来源，雷达链靠 LIO 递推，相机链的旋转靠 IMU 预测，平移靠视觉重投影。驱动残差是式 2、式 3 与两个预积分项。兜底的是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub></mrow></math></math> 里的初始化先验与边缘化先验，加上每帧的零偏随机游走，后者保证零偏不会在两帧之间乱跳。</p>
+<p>边缘化带来一个结构性后果。越窗的位姿被消掉之后，与它相连的红弧也一起消失，两条链在那一段的联系只剩先验里留下的一点信息。窗口长度因此是一个设计参数，5 秒是原文给的唯一取值，没有做敏感性分析。</p>
+<h3>3.7 状态向量里有什么，没有什么</h3>
+<p>状态向量的成分按原文列。每个雷达帧是一位姿、一速度、一组 IMU 零偏。每个相机帧也是位姿、速度、零偏。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D4B3;</mi></mrow></math></math> 是窗口内所有这些量的集合。</p>
+<p>刻意排除的东西有四类，它们比包含的东西更能说明这篇的设计。</p>
+<p>第一类是雷达与相机的相对位姿。原文写得很明确，这个方法不需要把固定的雷达相机相对位姿作为状态。常规做法把它当一个待标定量，标不好就进状态一起估，R3LIVE 就是后者。这篇直接不要。</p>
+<p>第二类是时间偏移。常数时间偏移同样不进状态。原文的对照是 R3LIVE，后者估相对位姿与时间偏移但假定两者恒定。</p>
+<p>第三类是特征点的三维坐标。smart factor 把它们消掉了，所以不在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D4B3;</mi></mrow></math></math> 里。</p>
+<p>第四类是匹配的权重或置信度。置信度只作为删匹配的门槛用，不作为状态估。</p>
+<p>排除前两类的代价要写清楚。系统不输出一个外参估计，读者拿不到传感器之间的标定结果，只能拿到两条轨迹。要外参得自己从轨迹里反算。这是设计选择，不是遗漏。</p>
+<p>维数账按常规定义数一遍。位姿 6 个自由度，速度 3 个，零偏 6 个，加速度计三轴加陀螺三轴。单帧状态是 15 维。窗口内的帧数原文没给，所以总维数算不出来，只能给单帧这一格。原文没有把状态向量的维数写出来，这里的 15 是按上面这套定义数出来的。</p>
+<p>把状态清单排成一张表，谁在里面谁不在里面一目了然。</p>
+<div class="scroll"><table><thead><tr><th>量</th><th>是否进状态</th><th>由什么约束</th><th>原文位置</th></tr></thead><tbody><tr><td>雷达位姿</td><td>是</td><td>点云配准、IMU 预积分、跨模态因子</td><td>§III-C2</td></tr><tr><td>雷达速度</td><td>是</td><td>IMU 预积分</td><td>§III-C2</td></tr><tr><td>雷达侧 IMU 零偏</td><td>是</td><td>预积分与随机游走</td><td>§III-C2</td></tr><tr><td>相机位姿</td><td>是</td><td>smart factor、IMU 预积分、跨模态因子</td><td>§III-C3</td></tr><tr><td>相机速度</td><td>是</td><td>IMU 预积分</td><td>§III-C3</td></tr><tr><td>相机侧 IMU 零偏</td><td>是</td><td>预积分与随机游走</td><td>§III-C3</td></tr><tr><td>特征点三维坐标</td><td>否</td><td>被 smart factor 消掉</td><td>§III-C3</td></tr><tr><td>雷达相机相对位姿</td><td>否</td><td>由两个位姿现算</td><td>§III-C1</td></tr><tr><td>雷达相机时间偏移</td><td>否</td><td>不建模</td><td>§III-C1</td></tr></tbody></table></div>
+<h3>3.8 初始化在原文里只有一句</h3>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub></mrow></math></math> 收集初始化先验、边缘化先验与数值正则项。关于初始化，全文就这一句。</p>
+<p>尺度谁给，可以推出来。雷达深度是公制的，跨模态因子把带公制深度的三维点投到相机图上，相机链的尺度由此被钉在米上。式 3 里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 带着米，残差对尺度的敏感性来自这里。</p>
+<p>重力谁给，原文没写。两套 IMU 各自的外参从哪来，原文也没写。世界系 W 由谁定义，原文还是没有写。</p>
+<p>初值从哪来，这一项有交代。雷达链的初值靠 LIO 递推，相机链的旋转初值靠 IMU 预测，光流跟踪与 RANSAC 都用这个旋转当先验。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　初始化是 SLAM 论文最容易藏问题的地方，这篇把它整体留白了。读者若要在自己的平台上复现，需要自己决定三件事，两套 IMU 与各自传感器之间的外参怎么标，重力方向在哪个时刻对齐，世界系原点放在第一帧还是第一段静止。原文的实验中这三件事显然被处理过，只是没有写进论文。这一条在第五节列为编者补充。</p></blockquote>
+<h3>3.9 可观性的账</h3>
+<p>哪个量在什么条件下解不出来，可以从式 3 与式 4 直接读，但原文没有做这套分析，所以下面每一条都标注它来自原文还是来自式子。</p>
+<p>单目尺度这一条来自式子。视觉重投影因子是结构无关的，它自己定不出尺度，尺度必须由外部带进来。本文的外部就是雷达深度。若某一段没有跨模态对应，相机链的尺度只能靠 IMU 的加速度量级撑着，这一段在原文里没有讨论。</p>
+<p>跨模态相对位姿这一条也来自式子。式 3 要定 6 个相对自由度，匹配点的空间分布决定这 6 个方向能不能分开解。点都聚在一小块平面上时，某些方向的约束极弱。原文没有给条件数或秩的分析，只用 50 这个数量门槛兜着。</p>
+<p>秩的账可以分两种情形算。若两个位姿都未知，未知数是 12，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>K</mi><mo>&#x02265;</mo><mn>12</mn></mrow></math></math> 给出 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x02265;</mo><mn>6</mn></mrow></math></math>；若一侧已被自己的里程计定住，剩下 6 个未知数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x02265;</mo><mn>3</mn></mrow></math></math>。两种情形都只数方程不看分布，真正的秩还要看匹配点在三个方向上的铺开程度。</p>
+<p>雷达几何退化这一条来自原文。长走廊与隧道里雷达约束不足，这是 LIO 的已知边界，本文的雷达链继承了这个边界。</p>
+<p>视觉退化这一条同样来自原文。暗、弱纹理、光照变化、运动模糊，这些条件下 VIO 不稳，本文的相机链继承了这个边界。</p>
+<p>全局规范这一条来自式子。把式 4 里所有位姿同时左乘一个刚体变换，每一项都不变，因为所有因子都是相对的。于是整体位姿的 6 个自由度只能靠初始化先验钉住。这与常规的因子图系统一样，不算缺陷，但读者要知道 ATE 是在对齐之后算的，见 4.1 节。</p>
+<p>处理方式上，这篇靠的是拒绝，不是分析。置信度 0.01、对应数 50、深度 5 像素，三道门槛把可疑的观测挡在外面；Huber 与 DCS 把漏进来的错误降权。全文没有可观性矩阵，没有秩的讨论，没有退化检测，也没有失败检测。</p>
+<p>由此可以写出两条可检验的推论。把 50 提高到 200，室内两条窄序列应该先掉，因为那里的匹配本来就少。把 0.01 放宽到 0.001，户外错配应该变多，ATE 应该涨。两条都是能做的实验，原文都没做。</p>
+<h3>3.10 一次运行的时序</h3>
+<p>把前面几节按时间串一遍，看模块之间什么时候交接。下面这段是按 §III-A 到 §III-C5 的叙述排出来的执行顺序，原文没有给伪代码，每一行都能指回原文某句。</p>
+<pre class="flow"><code>收到一帧雷达扫描
+    降采样，用雷达侧 IMU 去畸变
+    投影成稀疏强度图，用条件整流流补成稠密图
+    与相机图做特征匹配，配对规则原文未给
+    删置信度低于 0.01 的匹配，只留深度在 5 像素内的对应
+    剩余对应满 50 个才加一个跨模态因子
+    加点云配准因子与 IMU 预积分因子
+    解式 4，窗口滑一格，越窗状态边缘化
+
+收到一帧相机图
+    用 IMU 预测的旋转当 KLT 初值，跟踪上一帧特征
+    前后向校验，用 IMU 旋转做 RANSAC 剔错
+    按视差、时间、跟踪特征数决定要不要当关键帧
+    加 smart factor 与 IMU 预积分因子
+    解式 4，窗口滑一格，越窗状态边缘化</code></pre>
+<p>三处交接要说清。第一处是稠密图进匹配模块，这一处只走雷达侧的数据，相机图在里面是查询对象。第二处是对应集进因子图，门槛就在这一处，满 50 个才让进。第三处是两条链进同一个求解器，这一处没有先后，两边的残差一起进式 4。</p>
+<p>两条处理链互不等待，这是能跑起来的前提。雷达帧不必等相机帧到齐才做上采样与匹配，相机帧也不必等雷达帧。原文没有给缓冲策略，也没有给两路数据在时间上允许错开多少。</p>
+<h3>3.11 物理解耦的三种程度</h3>
+<p>把这件事按程度排一排，能看清这篇站在哪一格。</p>
+<p>第一格是刚体连接加硬件同步，绝大多数 LIVO 在这一格，外参与时间偏移都是常量。</p>
+<p>第二格是刚体连接但允许相对位姿与时间偏移缓慢变化，R3LIVE 在这一格，两个量进了状态，代价是必须假定它们恒定。</p>
+<p>第三格是物理上完全分开，没有共同支架，只有软件级的时间对齐，本文在这一格。</p>
+<p>越往后，系统对先验的依赖越少，对匹配的依赖越多。第一格把可靠性押在标定与时钟上，第三格把可靠性押在每一帧的跨模态匹配上。哪一种更难，取决于场景，不取决于设计者的偏好。</p>
+<h3>3.12 误差从哪几处进来</h3>
+<p>式 3 的残差只对三样东西敏感，两个位姿与匹配到的像素。误差因此从四处进来。</p>
+<p>第一处是匹配。一个像素的偏差在深度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></math> 处折成横向位置误差，量级是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0002F;</mo><mi>f</mi></mrow></math></math> 乘这个像素偏差，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi></mrow></math></math> 是焦距。原文没有给焦距与深度，这个关系只能写成符号形式。</p>
+<p>第二处是深度。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi /><mi>L</mi></msup><msub><mi>p</mi><mrow><mi>i</mi><mi>k</mi></mrow></msub></mrow></math></math> 的深度来自雷达测距，只有落在 5 像素容差内的深度才被采用。容差宽一点，能用上的对应多一些，带进来的深度误差也大一些。</p>
+<p>第三处是时间。式 3 不要求 i 与 j 同时刻，它要求两次观测看的是同一个物理点。两帧隔得越久，同一个点在两个时刻都可见的条件越苛刻，匹配错的机会越多。</p>
+<p>第四处是点云本身。去畸变用的姿态有偏，整帧点被扭一下，这一层误差在式 2 与式 3 里都以点坐标偏移的形式出现。</p>
+<p>还有一处不在式 3 里，在窗口边界上。边缘化把越窗状态的位姿冻住，之后与它相连的约束都建立在一个不再更新的值上。窗口越短，被冻住的部分越多。</p>
+<p>原文对这些误差没有做分解，也没有给各项的贡献，只有端到端的 ATE。要判断哪一处最要紧，只能从消融里间接推。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　误差预算在这篇里是缺席的。读者拿到的只有两个数，0.45 米的平均 ATE 与 0.52 米的最近邻对照。前者是全部误差源的和，后者只隔离了上采样一项。要拆开其余四项，得分别做深度容差的扫描、帧间隔的扫描、去畸变偏差的注入，一篇六页的会议论文没有做这些，也在情理之中。</p></blockquote>
+<p>这节要你记住的是，耦合全压在一个跨模态因子上。</p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 先把口径摆清</h3>
+<p>用了三个数据集。M3DGR 有真值，六条序列，Outdoor01、Outdoor04、Dynamic03、Dynamic04 是室外，Dynamic01、Dynamic02 是室内。FAST-LIVO2 数据集与自采数据没有真值，只做定性展示。传感器是 Livox AVIA 与 Intel RealSense D435i，参数设置按 M3DGR 提供的那一套。</p>
+<p>基线五个，覆盖三种类型。GLIM 当雷达惯性里程计，VINS-Mono 当视觉惯性里程计，LVI-SAM、R3LIVE、FAST-LIVO2 当激光惯性视觉里程计。GLIM、VINS-Mono 与 LVI-SAM 本身带回环，实验里被关掉了，只当里程计用。这一条很重要，它把比较锁在里程计这一层，谁都没有额外的地方性约束可用。</p>
+<p>外参与同步的给法不对称。三个 LIVO 基线用的是数据集提供的外参与时间同步。本文不用外参。M3DGR 提供的是软件级同步，不是硬件时间同步，原文说这一点给准确融合带来了困难。</p>
+<p>基线选择的公平性还有一层要看。三个 LIVO 基线都沿用 M3DGR 提供的参数设置，原文把这句写在表 I 下面。GLIM 与 VINS-Mono 的参数是否也按同一套设置，原文没有逐项说。回环关掉之后，三个基线失去的恰好是本文本来就没有的东西，条件在这一点上是对齐的。</p>
+<p>ATE 的定义要抠字。工具是 evo，量是平移 ATE 的 RMSE，对齐方式是 SE(3)，对齐对象是真值轨迹。SE(3) 对齐只放开旋转与平移，尺度不进自由度。<u>ATE 是 SE(3) 对齐之后的平移误差，尺度没有被对齐吃掉</u>，所以 0.45 米是公制误差，不是归一化之后的数。</p>
+<p>RMSE 这个口径还要补一句。它取整条轨迹上平移误差的平方平均再开方，一条轨迹里最差的那一段会被高权重地计入，所以它对局部发散很敏感。evo 是一个开源的轨迹评测工具，原文只说用它算，没有给参数设置。</p>
+<p>成功率没有定义。失败用剑标标在数上，FAST-LIVO2 在室内两条序列上有剑标。除此之外没有跑多次、没有给成功次数，也没有给失败判据。</p>
+<p>有一处原文没写清，ATE 算的是哪条轨迹。对 GLIM 与 VINS-Mono 这种单传感器系统只有一条轨迹，对本文有两条。表 I 的数究竟取雷达链、相机链还是某条融合轨迹，原文没有交代。这一点在第五节列为编者补充。</p>
+<h3>4.2 表 I 的六行</h3>
+<p>表 I 是六条序列上的 ATE，单位米。下面把它重排一遍，最后一行是六条序列的算术平均，平均值由我按表里的数算出。</p>
+<div class="scroll"><table><thead><tr><th>序列</th><th>VINS-Mono</th><th>GLIM</th><th>LVI-SAM</th><th>R3LIVE</th><th>FAST-LIVO2</th><th>FREE-LIVO</th><th>松耦合</th><th>最近邻</th></tr></thead><tbody><tr><td>Outdoor01</td><td>3.23</td><td>0.21</td><td>4.94</td><td>0.85</td><td><strong>0.15</strong></td><td>0.18</td><td>1.28</td><td>0.20</td></tr><tr><td>Outdoor04</td><td>5.04</td><td><strong>0.39</strong></td><td>15.74</td><td>5.10</td><td>0.58</td><td>0.40</td><td>5.13</td><td>0.54</td></tr><tr><td>Dynamic01</td><td><strong>0.33</strong></td><td>1.72</td><td>0.50</td><td>4.43</td><td>7018.72†</td><td>0.98</td><td>1.21</td><td>1.19</td></tr><tr><td>Dynamic02</td><td><strong>0.34</strong></td><td>1.31</td><td><strong>0.27</strong></td><td>1.21</td><td>1746.95†</td><td>0.56</td><td>0.41</td><td>0.56</td></tr><tr><td>Dynamic03</td><td>1.34</td><td>0.26</td><td>4.94</td><td>0.39</td><td><strong>0.14</strong></td><td>0.25</td><td>2.22</td><td>0.33</td></tr><tr><td>Dynamic04</td><td>2.53</td><td>0.39</td><td>10.44</td><td>2.02</td><td><strong>0.22</strong></td><td>0.32</td><td>2.37</td><td>0.29</td></tr><tr><td>六条平均</td><td>2.14</td><td>0.71</td><td>6.14</td><td>2.33</td><td>不适用</td><td><strong>0.45</strong></td><td>2.10</td><td>0.52</td></tr></tbody></table></div>
+<p>平均那一行里，FAST-LIVO2 不适用，两条序列上的数是崩掉的，四条有效序列的算术平均是 0.27 米，但这个数不能与另外几列并列，因为它少了室内两条。</p>
+<p>先读平均行。<strong>0.45 米</strong>是本文在六条序列上的平均，<strong>0.71 米</strong>是 GLIM 的平均，多出来的相机信息把雷达惯性模块的精度抬了一档。松耦合是 2.10 米，最近邻是 0.52 米，两列分别对应两个消融。</p>
+<p>再读胜负。对 GLIM，本文在六条里赢五条，输的一条是 Outdoor04，0.40 对 0.39，差 0.01 米。对 VINS-Mono，本文赢四条输两条，输的两条都在室内。对 LVI-SAM，本文赢五条，输的一条是 Dynamic02，0.56 对 0.27。对 R3LIVE，本文六条全赢。对 FAST-LIVO2，户外三条里本文输三条，Outdoor01 是 0.18 对 0.15，Dynamic03 是 0.25 对 0.14，Dynamic04 是 0.32 对 0.22；Outdoor04 本文赢，0.40 对 0.58；室内两条 FAST-LIVO2 崩了。</p>
+<p>第一个反直觉的地方在 Dynamic01 与 Dynamic02。这两条是室内窄序列，带动态物体，本文 0.98 与 0.56，VINS-Mono 0.33 与 0.34。<mark>纯视觉惯性在这两条上明显更好</mark>。原因可以从场景读出来，室内窄空间里雷达的几何条件不差，但雷达与相机都看得见大量动态物体，跨模态匹配会把运动的车辆、行人当成静态结构。这条解释是编者的，原文没有给。</p>
+<p>第二个反直觉的地方在消融那一列。最近邻插值把生成模型整个换掉，六条平均只从 0.45 米变到 0.52 米，差 <strong>0.07 米</strong>。生成模型是这条链上唯一的网络部件，它在 ATE 上只值 0.07 米。</p>
+<p>第三个反直觉的地方在松耦合。平均 2.10 米是紧耦合的 4.7 倍，户外四条全差，差距最大的是 Outdoor04，5.13 对 0.40。室内 Dynamic02 上松耦合 0.41 反而比紧耦合 0.56 好，这一条与论文那句&quot;所有室外序列都更差&quot;不冲突，因为它说的只是室外。</p>
+<p>表 I 里的剑标只有两处，都在 FAST-LIVO2 的室内两格。剑标的意思是该次运行失败，那两个数是发散之后的值，不能当误差读，7018.72 与 1746.95 也不该与同列的 0.15、0.58 放在一个尺度上看。原文没有给失败判据，也没有说这两条序列跑了多久才发散。</p>
+<p>逐序列还有几个数可以单独拎出来。Outdoor04 是本文与 GLIM 咬得最紧的一格，0.40 对 0.39。同一格里 LVI-SAM 的 15.74 是整张表除两次发散之外的最大值，第二名是同列 Dynamic04 的 10.44。R3LIVE 在 Dynamic01 上的 4.43 也不小，与它在 Dynamic03 上的 0.39 差了一个数量级。FAST-LIVO2 在户外三条上最好，0.15、0.14、0.22，它在有准确外参与同步的场合确实强。</p>
+<p>Dynamic02 这一格值得单独看。松耦合 0.41 比紧耦合 0.56 好，差 0.15 米。这一条与全文主线方向相反，原文没有解释，也没有把它当成一个需要解释的现象。要用它，得先弄清这一格是偶然还是结构性的，六条序列里只有这一格反过来。</p>
+<h3>4.3 表 II 的时延扫</h3>
+<p>表 II 换了一个问题，时间同步错了会怎样。做法是给相机数据加延迟，取 0.1 秒、0.3 秒、0.5 秒三档，与 0.0 秒一起比。序列按组平均，户外两条一组，室内两条一组，Dynamic03 与 Dynamic04 一组。</p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>序列组</th><th>0.0 s</th><th>0.1 s</th><th>0.3 s</th><th>0.5 s</th></tr></thead><tbody><tr><td>LVI-SAM</td><td>Outdoor01+04</td><td>10.34</td><td>10.80</td><td>11.72</td><td>28.18</td></tr><tr><td>LVI-SAM</td><td>Dynamic01+02</td><td>0.38</td><td>1.06</td><td>2.04</td><td>2.53</td></tr><tr><td>LVI-SAM</td><td>Dynamic03+04</td><td>7.69</td><td>8.32</td><td>15.47</td><td>25.80</td></tr><tr><td>R3LIVE</td><td>Outdoor01+04</td><td>2.98</td><td>1.73</td><td>8.72</td><td>2.28</td></tr><tr><td>R3LIVE</td><td>Dynamic01+02</td><td>2.82</td><td>9.80</td><td>4.92</td><td>1.37</td></tr><tr><td>R3LIVE</td><td>Dynamic03+04</td><td>1.20</td><td>1.34</td><td>1.83</td><td>0.89</td></tr><tr><td>FAST-LIVO2</td><td>Outdoor01+04</td><td>0.36</td><td>0.39</td><td>0.36</td><td>0.40</td></tr><tr><td>FAST-LIVO2</td><td>Dynamic01+02</td><td>无</td><td>无</td><td>无</td><td>无</td></tr><tr><td>FAST-LIVO2</td><td>Dynamic03+04</td><td>0.18</td><td>0.17</td><td>0.20</td><td>0.28</td></tr><tr><td>FREE-LIVO</td><td>Outdoor01+04</td><td>0.29</td><td>0.24</td><td>0.29</td><td>0.29</td></tr><tr><td>FREE-LIVO</td><td>Dynamic01+02</td><td>0.77</td><td>1.23</td><td>1.39</td><td>1.83</td></tr><tr><td>FREE-LIVO</td><td>Dynamic03+04</td><td>0.29</td><td>0.29</td><td>0.29</td><td>0.31</td></tr></tbody></table></div>
+<p>先验一下这张表本身。0.0 秒那一列应该是表 I 的组内平均，我逐组算了一遍。本文户外组是 0.18 与 0.40 的均值 0.29，Dynamic03+04 是 0.25 与 0.32 的均值 0.29，室内组是 0.98 与 0.56 的均值 0.77，三格全对上。LVI-SAM 的 10.34、0.38、7.69 同样能由表 I 复算。FAST-LIVO2 的 0.36 与 0.18 也对得上。数字自洽，表 II 可以放心读。</p>
+<p>时延的做法是把延迟加在相机这一侧，雷达数据不动。按组平均把六条序列压成三行，组内两条序列权重相同，表 II 的每一格是两条序列 ATE 的均值，所以它不能与表 I 的单条序列数直接比大小。</p>
+<p>延迟只加在一个方向上，相机晚于雷达。相机早于雷达的情形，以及两侧时钟同时漂的情形，原文都没有测。</p>
+<p>LVI-SAM 那三行是这张表里最容易看懂的。户外组从 10.34 涨到 28.18，涨了 2.7 倍；室内组从 0.38 涨到 2.53，涨了 6.7 倍；Dynamic03+04 从 7.69 涨到 25.80，涨了 3.4 倍。三组都单调变差。</p>
+<p>R3LIVE 的数字不单调。户外组 2.98、1.73、8.72、2.28，0.1 秒比 0.0 秒还低，0.5 秒比 0.3 秒还低。原文对这个现象的解释是，它的雷达惯性部分在 M3DGR 上约束很强，可能把不准的相机数据遮住了。这个解释是原文给的，语气是可能。</p>
+<p>FAST-LIVO2 同样不单调，户外组 0.36、0.39、0.36、0.40，四个数几乎不动。室内组整行是空的，因为那两条序列它没跑通。原文对这两行的判断是，从表 II 单独看不出时延的影响。</p>
+<p>本文那三行分成两类。户外组 0.29、0.24、0.29、0.29，最大波动 0.05 米；Dynamic03+04 组 0.29、0.29、0.29、0.31，最大波动 0.02 米。室内组 0.77、1.23、1.39、1.83，0.5 秒时是 0.0 秒时的 2.4 倍，涨幅 <strong>1.06 米</strong>。</p>
+<p><mark>室内两条序列上加 0.5 秒延迟，ATE 从 0.77 涨到 1.83</mark>。这个数与摘要那句最小退化放在一起读，覆盖范围不一致。摘要说的是 0.5 秒以内退化很小，表里户外与 Dynamic03+04 两组确实很小，室内组不是。</p>
+<figure><img src="figs/2611.07463-fig7a.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(a)</b>　每格上方标的是加给相机的延迟。上面两格是室外场景，0.0 秒时颜色贴合边界，0.3 秒时颜色沿墙面糊开。下面两格是室内，0.3 秒时颜色几乎整体错位。</figcaption></figure>
+<figure><img src="figs/2611.07463-fig7c.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(c)</b>　同样四个格子，同样的延迟。室外与室内两段在 0.3 秒延迟下颜色仍然贴着结构边界，招牌上的字能读出来。这两排图是定性对比，没有对应的数字。</figcaption></figure>
+<p>图 7 是这一节的定性补充。彩色点云给点云上色的方式是，用相机图像的颜色去染雷达点，靠的就是跨模态对应。延迟一进来，对应错位，颜色就抹开。R3LIVE 那两排在 0.3 秒下明显糊了，本文的保持在边界上。原文用这个现象说明轨迹精度之外的一件事，跨模态对应本身是对的。</p>
+<p>彩色点云这个证据要单独说怎么读。它不给误差数字，给的是一个空间一致性检查。做法是用估出来的相机位姿把图像颜色投到雷达点上，对应若对，颜色在结构边界上闭合；对应若错，颜色沿运动方向抹开。这种错误在 ATE 上未必看得出来，轨迹可以仍然很准，错的是两条轨迹之间的相对位姿。</p>
+<p>图 7(a) 里 0.3 秒那一格，招牌上的字糊成一团，墙面上的颜色向一侧拖。图 7(c) 在同样条件上，字还能读，边界还闭合。原文用这组对比支撑一个论断，本文在时延下仍然把雷达与相机的观测正确接在了一起。</p>
+<h3>4.4 手持与双机器人</h3>
+<p>图 8 是双手手持的实验，雷达与相机分别握在两只手里，室内与室外各走一段。原文的结论是两条轨迹都被估出来，点云着色一致。没有数字，也没有真值与基线。</p>
+<p>图 9 是两台独立机器人，一台轮式底盘，一台四足，雷达装在底盘上，相机装在四足上，笔记本放在底盘上实时跑。</p>
+<figure><img src="figs/2611.07463-fig9a.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 9(a)</b>　左边是轮式底盘，顶上放着跑算法用的笔记本与雷达。右边是四足机器人，相机装在它的背部。两台机器人各自运动，相对位姿一直在变。</figcaption></figure>
+<figure><img src="figs/2611.07463-fig9c.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 9(c)</b>　绿线是雷达轨迹，蓝线是相机轨迹。两条线的形状不同，因为两台机器人走的路线不同。原文的说法是两条轨迹都被估出来，没有给误差。</figcaption></figure>
+<p>这一段是这篇最有说服力的场景，也是最薄的一段证据。它证明了方法在这个配置下能跑，没有证明跑得多准。原文自己也没有把它写成定量结果。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这个场景难的地方在一致性，不在精度。两台设备各有自己的 IMU、自己的零偏、自己的振动谱，跨模态因子要把它们拉进同一个世界系。因子失效时两条轨迹会各自漂，这种漂在图上不容易看出来，因为两条线的形状本来就不一样。原文没有给两条轨迹之间的相对位姿误差，读者也就没法判断一致性维持了多久。</p></blockquote>
+<h3>4.5 消融的读法</h3>
+<p>两个消融各改一处。松耦合版把 LIO 与 VIO 分成两张图各自优化，再用跨模态因子把两边算出来的位姿连起来，最后在一个滑窗图里估融合状态。最近邻版把 Conditional Rectified Flow 换成最近邻插值，其余不动。</p>
+<p>松耦合那一列的信息量最大。它在户外四条上全部更差，差距从 1.10 米到 4.73 米不等，最大的一格是 Outdoor04。原文给的原因可能是松耦合架构里累积的里程计漂移，并补了一句这个效应在更长的序列上可能更明显。</p>
+<p>最近邻那一列说明上采样的作用有限。<mark>0.52 与 0.45 之间只差 0.07 米</mark>。在六条序列上摊开看，这点差距主要来自 Outdoor01 的 0.20 对 0.18 与 Dynamic03 的 0.33 对 0.25，其余几格在 0.02 米以内。</p>
+<p>原文对消融的自我评价相当克制。它写的是，用 Conditional Rectified Flow 改善稠密强度图的质量，在传感器独立运动这类困难场景里可能更有好处，只是在 M3DGR 上的收益不大。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　两个消融的对比度差了一个数量级，这件事比数字本身更值得看。耦合方式的改动能把平均误差拉高四倍多，上采样方式的改动只拉高百分之十六。若按摘要的写法，生成模型是一个卖点；若按表 I 的写法，它是让匹配能发生的必要部件，不是精度的来源。两种说法都能成立，区别在于用哪个口径去量它。松耦合为什么差，也可以从结构上读。两张图各自优化时，各自的位姿不确定性没有被对方的观测看到，融合层拿到的两组位姿已经带着各自的漂移，跨模态因子只能在漂移之上再修一次。紧耦合里同一批残差同时作用在两个位姿上，漂移在产生的那一刻就被拉住。</p></blockquote>
+<h3>4.6 算力与实时</h3>
+<p>平台是一台笔记本，AMD Ryzen 9 7940HS，NVIDIA GeForce RTX 4080，32 GB 内存。Conditional Rectified Flow 与 SuperPoint 加 LightGlue 都用 TensorRT 以 FP16 精度加速。原文说所有实验都是在这台机器上实时跑的。</p>
+<p>没有耗时表。没有单帧总耗时，也没有拆开的上采样耗时、匹配耗时、帧率与显存占用。读者能确认的只有一句实时。</p>
+<p>实时的门槛还取决于数据率。Livox AVIA 与 D435i 的帧率原文没有给，所以实时这两个字到底对应每秒处理多少帧，读者算不出来。表 I 那六条序列各跑了多久也没有报。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　实时这两个字在这篇里是一句声明，不是一个测量。上采样与匹配都在 GPU 上，且都用了 FP16，这条链对算力的依赖比它的表观结构更重。要在机载计算平台上部署，第一件要问的事是这两块的耗时，而这件事论文没有回答。</p></blockquote>
+<p>这节要你记住的是，精度靠耦合，生成模型只负责让匹配发生。</p>
+<hr>
+<h2>五、局限</h2>
+<p>论文自己承认的有五条，逐条对着原文的句子说。</p>
+<ol><li>松耦合版更差的原因，原文写的是可能来自松耦合架构里累积的里程计漂移，并补了一句这个效应在更长的序列上可能更明显。两处都是可能，读的时候不能当成已经观察到的现象。</li><li>生成模型的收益，原文自己写用条件整流流改善稠密强度图的质量在 M3DGR 上收益不大，只是可能在传感器独立运动这类困难场景里更有好处。后半句没有对应实验。</li><li>FAST-LIVO2 数据集与自采数据不提供真值，所以图 7、图 8、图 9 三段都是定性评估。原文把这句写在实验设置里。</li><li>时延实验的解释力，原文承认 R3LIVE 与 FAST-LIVO2 的 ATE 随时延没有一致趋势，单看表 II 难以判断时延的影响。</li><li>未来工作写的是跨会话长期状态估计与多机器人 SLAM。反过来读，当前框架不做这两件事。</li></ol>
+<p>下面几条论文未将其列为局限，是编者读完之后补上的。上面五条承认都不重，写法也克制，读完会得到一个印象，这篇对自己的边界说得偏轻。</p>
+<p>第一条是摘要与表 II 的覆盖范围。摘要说 0.5 秒以内的退化很小，表 II 的室内组从 0.77 涨到 1.83，涨幅 1.06 米。户外组与 Dynamic03+04 组确实很小，室内组不小。</p>
+<p>第二条是初始化。重力方向怎么定、两套 IMU 与各自传感器的外参从哪来、世界系原点放在哪，全文没有交代，只有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow></mrow></msub></mrow></math></math> 那一句初始化先验。要在自己的平台上复现，这三件事必须自己补，原文的实验里它们显然被处理过，只是没写进论文。</p>
+<p>第三条是回环与长期漂移。系统没有回环检测，也没有地点识别，唯一的跨时刻约束是窗口内的点云配准与跨模态因子。<mark>5 秒窗口之外的状态被边缘化，漂移没有回收通道</mark>。六条序列的时长与里程原文都没有报，所以更长序列上会怎样无法从这份数据外推。</p>
+<p>第四条是算力。整套方法在 RTX 4080 上跑到实时，上采样与匹配都用 TensorRT 加 FP16。没有耗时分解，也没有帧率与更弱算力平台上的对照。</p>
+<p>第五条是双机器人实验只有定性。没有 ATE，没有两条轨迹之间的相对位姿误差，而这个场景最该量的正是后者。两台机器人的振动特性不同、相对位姿连续变化，这两点在原文里都只是叙述。</p>
+<p>第六条是帧对的配对规则。原文说因子可以连任意一对帧，运行时怎么选没有写。是取最近时刻的一对，按序号一一对应，还是窗口内两两都试，三种做法对图的结构影响很大。允许的最大时间间隔也没有给。</p>
+<p>第七条是两个门槛没有敏感性分析。置信度 0.01 与对应数 50 决定了因子加不加，前者删单点，后者删整对帧。这两个数在工程复现时是要调的第一组参数，论文没有扫过。</p>
+<p>第八条是视场不重叠与同时退化。两台传感器看得见不同的地方时，跨模态对应必然为零，因子不产生，系统退回两个独立里程计。两侧同时进入退化环境时也是同样的结果。这两种情形原文没有讨论。</p>
+<p>第九条是表 I 里 ATE 的归属。两条轨迹的情况下，ATE 取哪一条没有写清。这一条影响读者对 0.45 米的理解。</p>
+<p>第十条是动态物体。室内两条序列带动态物体，本文与基线在这种场景下都退化，本文还输给了纯视觉的 VINS-Mono。全文没有针对动态物体的处理，也没有分析跨模态匹配被动态物体污染的比例。</p>
+<p>这节要你记住的是，初始化与回环这两块原文没有交代。</p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做得对的地方有三处。</p>
+<p>第一处是删状态而不是补标定。外参不进状态，是从式 3 的乘法链里删掉的，不靠把标定做得更准。R3LIVE 走的是另一条路，把相对位姿与时间偏移放进估计但假定恒定。两条路的代价都清楚，前者拿不到外参估计，后者假定一变就全错。这篇选了前者，而且选得彻底，连时间偏移也不留。</p>
+<p>第二处是稳健性分两层，且层级与错误类型对得上。单点错配由 Huber 处理，整帧配错由 DCS 处理，一个在点级一个在因子级。很多系统只有一层，或者两层都作用在同一个尺度上。这里的结构是清楚的。</p>
+<p>第三处是消融对准了两个可分离的设计选择，一个改耦合方式，一个改上采样方式，其余不动。表 II 的 0.0 秒列还能由表 I 逐组复算出来，读者可以自己核一遍，数字是自洽的。</p>
+<p>存疑的地方有四处。</p>
+<p>第一处是摘要口径与表 II 的室内组。0.5 秒延迟下室内 ATE 涨到 2.4 倍，这不是最小退化。摘要那句话若加上户外两个字就与表一致，现在没有加。</p>
+<p>第二处是生成模型的定位。它在摘要里占一个分句，在表 I 里值 0.07 米。要给它一个准确的位置，需要匹配内点数或匹配成功率这类中间量，论文没有给。我的判断是它让匹配从不可行变成可行，精度增益是附带的，这个判断没有数据支撑，只能当疑问留着。</p>
+<p>第三处是两个门槛。0.01 与 50 是工程实现里最要紧的两个数，没有敏感性分析。读者复现时不知道这两个数是调出来的还是拍出来的。</p>
+<p>第四处是双机器人的措辞。摘要用 demonstrate，正文用 can jointly estimate，两句都成立。读的人容易把它读成定量结论，实际的证据是两张图。</p>
+<h3>四组基线的胜负各落在哪</h3>
+<p>把表 I 的几列放在一起，胜负能落到机制上。</p>
+<p>对 FAST-LIVO2，输的三格都在户外，0.18 对 0.15、0.25 对 0.14、0.32 对 0.22，差距 0.03 到 0.11 米。它拿到的是数据集给的准确外参与同步，在这个前提下它的约束比本文密。本文的跨模态因子靠特征匹配，一个帧对要满 50 个对应才加一条，密度上不去。赢的一格是 Outdoor04，0.40 对 0.58；室内两格它直接崩了，剑标在那里。</p>
+<p>对 VINS-Mono，赢的四格都在户外，输的两格在室内窄场景，0.98 对 0.33 与 0.56 对 0.34。视觉惯性在纹理足、雷达几何差的地方有优势，室内窄场景的墙面纹理恰好不算差，雷达在那里给不出额外信息，跨模态匹配又被动态物体干扰。</p>
+<p>对 LVI-SAM 与 R3LIVE，差距最大的两格是 Outdoor04 的 15.74 与 Dynamic01 的 4.43。本文在这两列上没有输过，六条序列全赢。</p>
+<p>三组对照放在一起，本文的位置清楚了。它用一部分精度换来了对先验的独立性，换掉的精度在 FAST-LIVO2 那三格上是 0.03 到 0.11 米。这个交换在室外是划算的，在室内两条窄序列上不划算，因为那里它输给了不要雷达的 VINS-Mono。</p>
+<p>回环这件事也要放进比较里看。五个基线里有三个本身带回环，分别是 GLIM、VINS-Mono 与 LVI-SAM，实验里全被关掉。本文没有回环，于是关掉之后失去的东西本文本来就没有，这一层条件是对齐的。代价是六条序列的误差都随距离累积，谁也拿不到全局修正。</p>
+<p>它想往哪走。原文一句，把这个框架扩到跨会话的长期状态估计与多机器人 SLAM。两个方向都指向同一个缺口，窗口外的信息没有地方存。跨会话要存的是一张地图，多机器人要存的是彼此之间的相对位姿，这篇目前只存 5 秒。</p>
+<p>这节要你记住的是，胆子在删状态，不在加模块。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<ul><li>给帧对配对加一个时间上限，从 0.1 秒扫到 2 秒，看 ATE 与因子条数怎么换。这件事能回答原文没写的那个问题，跨模态因子到底需要多近的时间邻域。</li><li>把 0.01 与 50 换成按内点率自适应的门槛。内点率高时放宽对应数要求，内点率低时整对帧不加因子，比两个常数更经得住换场景。</li><li>用 (LC)² 的做法加一层回环。跨模态匹配本身就能给出地点级的相似度，把它当一个回环因子加进图里，正好补上 5 秒窗口外的漂移。</li><li>在双机器人上做量化。量两条轨迹之间的相对位姿随时间的变化，与真值或动捕比，这是这个场景唯一有意义的指标。</li><li>用匹配内点率而不是 ATE 去评估上采样模块。同一个模块在两种口径下的贡献不同，换一个口径就能看出它到底在做什么。</li><li>做一次耗时分解，把上采样、匹配、因子图求解三块分开计时，看实时这两个字在哪个环节最紧。</li><li>用跨模态因子的内点数与匹配点的几何分布做一个退化指标，替代固定门槛，让系统在因子失效时自己知道。</li><li>把耦合强度做成可调的一档，按匹配内点数在紧耦合与松耦合之间插值，看精度与鲁棒性怎么换。松耦合在 Dynamic02 上反而更好，这一格值得当成线索而不是噪声。</li><li>用同一套系统跑一条有真值的长序列，把窗口从 5 秒拉长到 30 秒，看漂移是不是随窗口长度变短而变快。这条实验能直接回答边缘化留下的那个洞。</li></ul>
+<div class="fine">以上几条是即时联想，没有实验、没有查证，只当选题线索。</div>
+<p>这节要你记住的是，先把门槛与回环补上，再谈多机器人。</p>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>LIVO</td><td>激光惯性视觉里程计，同时用雷达、相机与 IMU 估位姿</td></tr><tr><td>LIO</td><td>激光惯性里程计，只用雷达与 IMU</td></tr><tr><td>VIO</td><td>视觉惯性里程计，只用相机与 IMU</td></tr><tr><td>外参</td><td>两个传感器坐标系之间的固定变换，本文不把它当状态</td></tr><tr><td>时间同步</td><td>两路数据的时间戳对齐到同一时钟，本文不要求</td></tr><tr><td>硬件时间同步</td><td>用同一根触发线或同一时钟源把采样时刻钉在一起</td></tr><tr><td>软件级同步</td><td>两台设备各记各的时间戳，事后按主机时间对齐</td></tr><tr><td>外参标定</td><td>用标定板或标定算法量出两个传感器之间的变换</td></tr><tr><td>物理去耦</td><td>传感器在安装上分开，可以各自运动</td></tr><tr><td>紧耦合</td><td>多路原始观测写进同一个目标函数一起解</td></tr><tr><td>松耦合</td><td>各子系统先各自解，再把结果融合</td></tr><tr><td>因子图</td><td>用变量节点与因子节点表示估计问题的图</td></tr><tr><td>因子</td><td>图里的一条约束，把一个残差写成变量的函数</td></tr><tr><td>信息矩阵</td><td>残差权重的矩阵形式，决定这条约束有多硬</td></tr><tr><td>马氏距离</td><td>用协方差归一化之后的距离，GICP 的代价就是它</td></tr><tr><td>里程计漂移</td><td>只有递推没有回环时，误差随时间慢慢累积的那部分</td></tr><tr><td>全局规范</td><td>整体位姿同时乘一个变换而目标函数不变，那六个自由度靠先验定</td></tr><tr><td>尺度</td><td>轨迹的长短单位，单目视觉定不出来，本文由雷达深度给</td></tr><tr><td>滑动窗口</td><td>只优化最近一段时间的状态，更早的移出</td></tr><tr><td>固定滞后平滑</td><td>窗口长度固定，每来新数据就滑一次</td></tr><tr><td>边缘化</td><td>把移出窗口的变量消掉，把它留下的信息压成先验</td></tr><tr><td>iSAM2</td><td>增量式平滑与建图算法，本文的求解器</td></tr><tr><td>IMU 预积分</td><td>把两帧之间的 IMU 测量先积成一个相对运动约束</td></tr><tr><td>零偏</td><td>IMU 测量的系统偏置，按加速度三轴与陀螺三轴共六个量</td></tr><tr><td>随机游走因子</td><td>约束相邻两帧零偏不要跳太远的因子</td></tr><tr><td>点云配准</td><td>求两帧点云之间相对位姿的过程</td></tr><tr><td>VGICP</td><td>体素化广义迭代最近点，本文点云配准的代价形式</td></tr><tr><td>smart factor</td><td>结构无关的视觉重投影因子，把特征三维位置消掉</td></tr><tr><td>重投影误差</td><td>三维点按位姿投到图像上，与观测像素之间的差</td></tr><tr><td>跨模态对应</td><td>雷达点与图像像素之间的匹配，本文的核心观测量</td></tr><tr><td>强度图</td><td>把雷达点的反射强度投影成灰度图得到的合成视图</td></tr><tr><td>稀疏强度图</td><td>一帧雷达直接投出来的图，点数少，纹理稀</td></tr><tr><td>稠密强度图</td><td>用生成模型把稀疏强度图补全之后的图</td></tr><tr><td>条件整流流</td><td>把噪声到图像的生成过程写成速度场的生成模型</td></tr><tr><td>速度场</td><td>生成模型输出的、指向下一张图的方向场</td></tr><tr><td>欧拉积分</td><td>按固定步长沿速度场往前推一步</td></tr><tr><td>预训练</td><td>在大规模通用数据上先训一遍，学通用能力</td></tr><tr><td>微调</td><td>在少量目标任务数据上接着训</td></tr><tr><td>在线掩码</td><td>训练时随机遮住图像的一块，让网络学着补回来</td></tr><tr><td>SuperPoint</td><td>提关键点并给描述子的网络</td></tr><tr><td>LightGlue</td><td>在两组描述子之间做匹配的网络</td></tr><tr><td>MINIMA</td><td>一套针对多模态匹配微调过的权重</td></tr><tr><td>Huber 损失</td><td>误差大时把权重从二次降成线性的稳健核</td></tr><tr><td>DCS</td><td>动态协方差缩放，按整组残差的大小压整个因子的权重</td></tr><tr><td>置信度</td><td>匹配器对某一对匹配的把握分数，本文低于 0.01 就删</td></tr><tr><td>内点</td><td>被认为是正确的那部分匹配</td></tr><tr><td>关键帧</td><td>按视差、时间与跟踪特征数挑出来的相机帧</td></tr><tr><td>KLT</td><td>一种光流跟踪算法，本文用它跟特征</td></tr><tr><td>前后向校验</td><td>正向跟踪再反向跟回来，回不到原点就判为跟丢</td></tr><tr><td>RANSAC</td><td>随机采样一致估计，用来剔掉错匹配</td></tr><tr><td>视差</td><td>同一特征在不同视角下的像素位移，衡量几何好坏</td></tr><tr><td>虚拟相机参数</td><td>把点云投成强度图时用的那组投影参数</td></tr><tr><td>SE(3) 对齐</td><td>只放开旋转与平移的轨迹对齐，尺度不放开</td></tr><tr><td>ATE</td><td>绝对轨迹误差，本文取平移部分的 RMSE</td></tr><tr><td>回环</td><td>回到走过的地方时加一条约束，本文没有</td></tr><tr><td>里程计</td><td>只靠相邻帧递推估位姿、不做全局优化的那一层</td></tr><tr><td>视觉重投影因子</td><td>同一特征在多帧上的观测之间构成的约束</td></tr><tr><td>点级稳健核</td><td>只压单个残差权重的做法，本文用 Huber</td></tr><tr><td>因子级稳健核</td><td>压整组残差权重的做法，本文用 DCS</td></tr><tr><td>窗口长度</td><td>每次优化保留多长时间的状态，本文 5 秒</td></tr><tr><td>初值</td><td>优化开始时的第一个猜测，本文由递推与 IMU 预测给</td></tr><tr><td>剑标</td><td>表里标在数上的符号，表示该次运行失败</td></tr><tr><td>TensorRT</td><td>推理加速库，本文用 FP16 精度跑两个网络</td></tr><tr><td>M3DGR</td><td>本文主要评测用的公开数据集，六条序列有真值</td></tr><tr><td>Livox AVIA</td><td>本文实验用的雷达型号</td></tr><tr><td>RealSense D435i</td><td>本文实验用的相机型号</td></tr><tr><td>FAST-LIVO2 数据集</td><td>本文做定性对比用的公开数据集，无真值</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2510.09966" target="_blank" rel="noopener">FORM</a><span style="color:var(--ink3);font-size:13px">　arXiv:2510.09966　固定滞后加旋转雷达的 LIO，没有相机、不涉及跨模态；本文把图像与点云的对应接进因子图，与点云配准、视觉跟踪、两套 IMU 预积分联合优化</span></li><li>R3LIVE<span style="color:var(--ink3);font-size:13px">　把雷达-相机外参与时间偏移也放进估计，但假定它们恒定；本文两者都不进状态</span></li><li>FAST-LIVO2<span style="color:var(--ink3);font-size:13px">　直接法 LIVO，依赖准确外参与同步，户外精度最高；本文免外参，户外三条都输它 0.03 到 0.11 米</span></li><li>CLIC<span style="color:var(--ink3);font-size:13px">　用连续时间轨迹处理不同采样率，仍受外参与时间误差影响</span></li><li>Tabata et al., IROS 2026<span style="color:var(--ink3);font-size:13px">　前作只做一次性 image-to-point-cloud 配准求相对位姿，本文把同一批对应接进因子图</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.07463" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.07463） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-09 19:04</footer>
+</div></body></html>

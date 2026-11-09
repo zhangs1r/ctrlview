@@ -4214,6 +4214,1993 @@
      "note": "综述，无线输能领域，与栏目选文偏好无关"
     }
    ]
+  },
+  "2026-W46": {
+   "date": "2026-11-09",
+   "pick_per_column": 2,
+   "complete": true,
+   "records": [
+    {
+     "id": "2611.04280",
+     "column": "automation",
+     "title": "Bezier-GP: Bezier-Surface-Based Gaussian Process for Chips-on-Wafer Warpage Modeling",
+     "total": 52.5,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 2,
+      "fail_safe": 0
+     },
+     "note": "复用既有晶圆级量测点云、免新增逐芯测量故 data_cost=2；良率仅作动机，实证为受控多片仿真，无实测节拍与产线良率，real/cycle/integration 各记 1。"
+    },
+    {
+     "id": "2611.04435",
+     "column": "automation",
+     "title": "A Systematic Point Cloud Edge Detection Framework for Automatic Aircraft Skin Milling",
+     "total": 25.0,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "航空蒙皮边缘铣削：真实蒙皮工件与合成模型均验证（real_line 1），输出边线直接供铣削工序使用属工序对接（integration 1）；无节拍良率、改造量与停机兜底，余项 0。"
+    },
+    {
+     "id": "2611.05758",
+     "column": "automation",
+     "title": "Mechanical Engineering Skills: An Open Library of Agent Skills for Design, Analysis and Manufacturing",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 1
+     },
+     "note": "33 个 agent skill 开源库：一条命令安装、无需专用接口训练与微调（integration/data_cost 各 1），带验证流程与独立复跑（fail_safe 1）；仅离线彩排，无产线数据与节拍。"
+    },
+    {
+     "id": "2611.04364",
+     "column": "automation",
+     "title": "Analytically Calibrated Upper L-Statistics for High-Dimensional Mean Change-Point Testing",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "高维均值变点检验理论，仅以半导体制造数据作应用示例（real_line 1）；纯统计方法，无节拍良率、系统对接与数据获取成本讨论，其余 0。"
+    },
+    {
+     "id": "2611.04117",
+     "column": "automation",
+     "title": "Life Cycle Sustainability Assessment of Fossil- and Bio-Based Membrane Manufacturing",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "中空纤维膜 LCA：过程模型由产业输入标定、按每平米产出计量，属产业参数而非产线数据（real_line 1）；无节拍良率、设备对接与停机讨论，余三项 0。"
+    },
+    {
+     "id": "2611.06898",
+     "column": "automation",
+     "title": "3D Printed Monolithic Optomechanical Chassis for an Unbalanced Field-Widened Interferometer",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "LPBF 打印 Invar36 一体式光学基座：单体化把装配与对准内建到结构里（integration 1）；但属实验室单件样机，无产线节拍良率与训练数据，real_line 记 0。"
+    },
+    {
+     "id": "2611.05828",
+     "column": "automation",
+     "title": "Autonomy and Coordination in Intelligent Manufacturing: A Recursive Autonomous Agent Framework",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "智能制造框架文：goal/capability contract 与统一接口谈的是跨设备、产线、工厂的集成组织形式（integration 1）；全文无数据、无节拍良率、无改造量与兜底。"
+    },
+    {
+     "id": "2611.08080",
+     "column": "automation",
+     "title": "Spatiotemporal Dynamics-Aware Industrial Anomaly Detection and Reasoning",
+     "total": 7.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": "面向运动类缺陷的 MLLM 检测，只需少量正常参考样本、免模型更新，正面处理换型数据成本（data_cost 1）；实验在公开数据基准，无产线、节拍与对接信息，余 0。"
+    },
+    {
+     "id": "2611.05434",
+     "column": "automation",
+     "title": "From Early Concepts to Lunar Hypertelescopes Roadmap for Next-Generation Optical Astronomy on the Moon",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "月面超望远镜路线图综述：增材制造仅作可行性背景，无产线环节、无节拍良率、无集成改造量，五项全 0。"
+    },
+    {
+     "id": "2611.09727",
+     "column": "automation",
+     "title": "Scarce or Missed Opportunities? Structural Peers and Latin America's Diversification Frontier",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "拉美出口多元化的计量经济学研究，仅命中 manufacturing 关键词；无产线环节、节拍良率与系统集成，五项全 0。"
+    },
+    {
+     "id": "2611.04251",
+     "column": "automation",
+     "title": "Differentiable topology optimization for high-fidelity acoustic holography beyond the thin-element approximation",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "声全息拓扑优化：3D 打印透镜只在自由场水听器与离体颅骨上验证，属实验室理想工况；无产线数据、节拍良率与集成兜底，五项全 0。"
+    },
+    {
+     "id": "2611.06487",
+     "column": "automation",
+     "title": "Measuring the collaboration, not the agent",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "可视分析人机协作度量：只用公开 UCI SECOM 制造数据且以模拟分析师做实验，无产线现场数据与节拍，五项全 0。"
+    },
+    {
+     "id": "2611.06733",
+     "column": "automation",
+     "title": "A Finite Element Model for Fluid--Poroelastic Structure Interaction with Dissipative Interface",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "多孔弹性-流体有限元，靠 manufactured solution 验证收敛；与制造产线无关，五项全 0。"
+    },
+    {
+     "id": "2611.04288",
+     "column": "automation",
+     "title": "Flow and transport characteristics of hydrogen in a square-spiral Knudsen pump with coupled thermal transpiration and Poiseuille flow",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "螺旋 Knudsen 泵纯数值研究，仅报串联/并联通道的流量提升百分比；无产线数据、节拍良率与集成信息，五项全 0。"
+    },
+    {
+     "id": "2611.08965",
+     "column": "automation",
+     "title": "Evaporation-induced colloidal diffusiophoresis in electrolyte solutions",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "蒸发诱导胶体扩散泳实验+理论，落点是浆料配方参数；无产线数据、节拍良率与集成改造量，五项全 0。"
+    },
+    {
+     "id": "2611.04403",
+     "column": "control",
+     "title": "Variance-Reduced Stochastic Quasi-Newton SQCQP Method for Nonlinear Programming Problems",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "有限和带约束 NLP 形式完整，SR1 替精确约束 Hessian 并给 a.s. 收敛与 O(ε^-2)，对照精确 Hessian 版"
+    },
+    {
+     "id": "2611.08302",
+     "column": "control",
+     "title": "Dynamic Optimistic Constrained OCO with Memory via Delay Equivalence",
+     "total": 85.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "动态 regret+CCV 双指标明写，记忆→时延归约，memory 消失回到 COCO 最优率；近似代价未量化"
+    },
+    {
+     "id": "2611.06591",
+     "column": "control",
+     "title": "Dual-Mode Extremum Seeking for Diffusion Systems with Boundary-Cost Feedback",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "未知代价+不可测空间态是明写的硬障碍；实现与 averaged 之差有 1/√ω、1/ω 定量界，代价最透"
+    },
+    {
+     "id": "2611.05869",
+     "column": "control",
+     "title": "On Convergence of Gradient Temporal-Difference Learning with Regularized Corrections and Eligibility Traces",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "点明 off-policy/iid 假设缺失这个硬障碍，给 GAS 与可算充分条件；Huber 保固定点且代价有保证"
+    },
+    {
+     "id": "2611.07406",
+     "column": "control",
+     "title": "Random Reshuffling for Smooth Convex Optimization: Dominates Stochastic Gradient Descent",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "明确点出步长∝1/n 与 epoch∝n 两道限制并给近紧上下界；与 SGD 只做率对比，非退化对应"
+    },
+    {
+     "id": "2611.08297",
+     "column": "control",
+     "title": "A Proximal Newton Framework with Local Superlinear Convergence for Simple Bilevel Optimization",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "why_hard 最实：罚参数消失时无一致误差界；正则化 proximal Newton 步+局部超线性收敛有据"
+    },
+    {
+     "id": "2611.07163",
+     "column": "control",
+     "title": "Distributed Geometric Optimization and Control of Rigid Differential-Drive Formations from Relative-Position Measurements",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "仅相对位置+单锚点即定形位姿，proximal 估计截断误差有界，离散 Lyapunov 给局部指数收敛"
+    },
+    {
+     "id": "2611.08762",
+     "column": "control",
+     "title": "Robust Adaptive Lyapunov-Based MPC for Nonlinear Systems with Experimental Validation on Quadcopter Attitude Control",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "CLF+IBLF 给 UUB 与紧集收敛，contractive 约束即经典 LMPC；目标函数与实时性障碍未落形式"
+    },
+    {
+     "id": "2611.05007",
+     "column": "control",
+     "title": "Throughput-Optimal Control of Distributed Computing Networks for Service DAGs",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "placement/routing/scheduling 联合，容量域与速率稳定可证；陈旧队列信息与大规模启发式点明规模障碍"
+    },
+    {
+     "id": "2611.06887",
+     "column": "control",
+     "title": "Risk-Sensitive Stochastic Optimal Control on Positive Cones",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": "锥约束+熵风险，Bellman 保仿射，与确定性 infsup 控制精确对应；但摘要无任何松弛/近似步骤"
+    },
+    {
+     "id": "2611.07643",
+     "column": "control",
+     "title": "Projection-Free Gradient Tracking Neurodynamic for Distributed Nonnegative Sparse Optimization",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "KKT 对应与 Lur'e 全局指数稳定写得实，但目标函数/约束只给问题类名，why_hard 仅提免投影开销"
+    },
+    {
+     "id": "2611.07383",
+     "column": "control",
+     "title": "Distributed Robust Model Predictive Control for Optimal Consensus of Unknown Multiagent Systems with Event-Triggered Communication",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "决策变量与状态/输入约束明写，ADMM 收敛+鲁棒可行充分条件齐；仅仿真，不确定集未落到形式"
+    },
+    {
+     "id": "2611.09290",
+     "column": "control",
+     "title": "Safety-Focused Reinforcement Learning Using Risk-Sensitive Coupled Control",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "平均代价+避障安全转成风险敏感问题，两时间尺度 Q-learning 给收敛；安全约束被折进目标未显式"
+    },
+    {
+     "id": "2611.05364",
+     "column": "control",
+     "title": "Designing an Adaptive Robust and Evolutionary-Game Framework for Minimum Shipment Quotas in Capacity-Constrained Freight Markets",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "配额决策变量与福利/执法成本权衡清楚，明确放松确定性与静态假设；无收敛或可行结果，属政策应用"
+    },
+    {
+     "id": "2611.09261",
+     "column": "control",
+     "title": "Tracking of a Moving Target on a Hyperboloid and its Extension to Leader-follower Formation Controller",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": "双积分体在双曲面跟踪，Barbalat 给收敛证明；无优化形式、无近似，经典对应只剩 Barbalat"
+    },
+    {
+     "id": "2611.09750",
+     "column": "control",
+     "title": "Attractivity Implies Lyapunov Stability for Multidimensional Fornasini--Marchesini Systems",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 0,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": "纯稳定性定理：吸引性⇒Lyapunov 稳定并对照二维旧定理；无优化问题形式、无近似步骤"
+    },
+    {
+     "id": "2611.06625",
+     "column": "control",
+     "title": "Dynamic Shape Control of Soft Trunk Robots",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "柔性体强非线性说清了，aSSM 学模型进 MPC 有真机 10× 提升；无稳定性结果，降阶代价未量化"
+    },
+    {
+     "id": "2611.05075",
+     "column": "control",
+     "title": "Variance Reduction Note 4: The Convergence of SVRG",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 0,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": "SVRG 教学性重证：条件与 (n+L/μ)log(1/τ) 复杂度齐，但自称无新算法新率，无 why_hard"
+    },
+    {
+     "id": "2611.04357",
+     "column": "control",
+     "title": "Moving Horizon Estimation and Constrained Model Predictive Control for Balancing a Wheel-Legged Robot Under Unknown Disturbances",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": "MHE+offset-free MPC 有平台参数与 LQR 对比，但无稳定性/可行性结果且仅 MuJoCo 仿真"
+    },
+    {
+     "id": "2611.04988",
+     "column": "control",
+     "title": "From Roadside Sensing to Risk-Informed Safety Control: Surrogate Safety Measures as a Cyber-Physical Interface",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 0,
+      "why_hard": 0,
+      "theory": 0,
+      "classic_spectrum": 0,
+      "relaxation_cost": 0
+     },
+     "note": "综述：56 篇文献叙事综合，无问题形式、无定理、无近似步骤，全项 0，建议按 survey 压后"
+    },
+    {
+     "id": "2611.05910",
+     "column": "cps",
+     "title": "Continuous-Discrete Dual-Domain Co-Design for Optimized Digital Control of Power Converters",
+     "total": 95.0,
+     "picked": true,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "摘要点名连续域控制参数与离散域实现参数的耦合，用 Taylor 级数界约束离散化误差，5kW 逆变器实测纹波降 43.3%"
+    },
+    {
+     "id": "2611.06103",
+     "column": "cps",
+     "title": "SenTrojan: Revealing Analog Hardware Trojan Attacks on Sensors",
+     "total": 82.5,
+     "picked": true,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": "以频幅等物理量触发模拟木马，量化>95%触发率与<5%漂移/噪底偏移；14 个传感器 6 类换能原理实测，落在测量层"
+    },
+    {
+     "id": "2611.06338",
+     "column": "cps",
+     "title": "Learning to Tune with Biased Gradients: Iterative Feedback Tuning of Model-Free Control on Throttle Valves",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "stiction 造成的两次实验初态失配给梯度带上与激励幅度成反比的偏差；10 个孪生阀+2 个硬件阀，梯度下降方向仅 69%"
+    },
+    {
+     "id": "2611.08245",
+     "column": "cps",
+     "title": "Value-oriented policy distillation for interpretable wind farm power control",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": "控制策略会反过来影响结算电价，形成价格-策略反馈；比利时电网与海上风场真实数据，不平衡成本降 82%"
+    },
+    {
+     "id": "2611.08803",
+     "column": "cps",
+     "title": "Tags Helping Tags: Coordination-Free Power Boosting for Battery-less Backscatter Networks",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": "只用目标标签包率、不估信道与协同即可调阻抗，硬件台架集能功率提升>50%；耦合在射频功率链路，无时延丢包量化"
+    },
+    {
+     "id": "2611.05179",
+     "column": "cps",
+     "title": "OperAItor: An Agentic Framework for Fault-Tolerant Operation of Chemical Processes",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": "化工过程给出 113 变量 DAE、8 个 PI 回路与 4t/h 产量，智能体监督决策在回路之上；但对象是仿真装置，无实物"
+    },
+    {
+     "id": "2611.05939",
+     "column": "cps",
+     "title": "Adaptive Grid-Mode-Aware Hybrid Energy Storage Control for AI Data Center Oscillation Mitigation",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": "滑窗 N4SID 从功率/频率量辨识电网模态后重调储能控制，模态功率 8.78→2.02MW；辨识-控制闭环明确，仅仿真"
+    },
+    {
+     "id": "2611.07358",
+     "column": "cps",
+     "title": "A Synchronized Tri-Modality Wireless System for Multi-Point Non-Contact Cardiac Monitoring",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "跨模态时间对齐是核心贡献但未量化同步抖动；胸壁振动有物理描述，滑台与人体实测，仅停在测量层"
+    },
+    {
+     "id": "2611.08558",
+     "column": "cps",
+     "title": "Minimum-Sufficient Knowledge and Computation for Wind Energy Predictive Analysis",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "按状态自适应选知识/计算路径，给出可行性保持与成本占优条件、知识调用降 64%；介入在感知与计算管线，真实风场数据"
+    },
+    {
+     "id": "2611.05968",
+     "column": "cps",
+     "title": "InterSim: Innovative Intersection Digital Twins for Human-in-the-Loop Driving Simulation",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "数字孪生与人在环两条闭环交代了，但耦合是设计/流量数据回灌而非时延采样；站点数据真实，平台仍是仿真"
+    },
+    {
+     "id": "2611.05683",
+     "column": "cps",
+     "title": "Decentralized Impedance Specifications for Grid-Connected Converters: a Sequence-Domain Gershgorin Method, and a Frequency-Wise Framework for Combining Different Criteria",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 0
+     },
+     "note": "判据落在变换器-电网小信号稳定这一电气耦合上，时序与实验验证齐全，但时延采样丢包等信息化约束全无涉"
+    },
+    {
+     "id": "2611.06365",
+     "column": "cps",
+     "title": "On the Optimality of Implicit Feedback in Markov Decision Processes over Imperfect Links",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 0,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": "丢包前向信道且无显式 ACK，用接收端动作做隐式反馈并给出最优性充分条件；远程过程抽象，无动力学与实测"
+    },
+    {
+     "id": "2611.08929",
+     "column": "cps",
+     "title": "Grid-Oriented Probabilistic Load Forecasting for AI Data Centers",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "448-GPU 集群实测功率建基准，覆盖率 63.4→87.3%、备用成本降 7.4-10.6%；纯预测供决策，无回路耦合，按 L1 压后"
+    },
+    {
+     "id": "2611.04463",
+     "column": "cps",
+     "title": "Automated consolidation of dispersed DSO data resources into a consistent digital twin of the distribution grid",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": "与瑞士 DSO 合建测试床，含单向数据二极管与用户侧可执行后端，但落点是数据贯通，未给任何定量耦合分析"
+    },
+    {
+     "id": "2611.05115",
+     "column": "cps",
+     "title": "Distributed Linear Bandits for Freshness-Aware Preprocessing in MEC-Enabled Digital Twin Networks",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": "以 AoI 与更新频次界约束 CPU 分配，属通信新鲜度耦合；但被监测对象抽象无动力学，结果全为数值仿真"
+    },
+    {
+     "id": "2611.08629",
+     "column": "cps",
+     "title": "Multi-objective Electric Vehicle Charging Strategies at Energy Hubs with Justice-informed Profit Distribution among Users",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": "能量枢纽充放电排程的 SOCP 优化，真实算例降本减排>10%；属电网侧决策优化，信息层约束未进模型"
+    },
+    {
+     "id": "2611.08347",
+     "column": "cps",
+     "title": "Estimating Distribution Grid Upgrade Costs based on County-level Building Electrification Projections",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": "把县级电气化负荷拆到代表馈线评估扩容成本，Genesee 县算例；既无信息层作用也无回路，指标无定量界"
+    },
+    {
+     "id": "2611.04896",
+     "column": "cps",
+     "title": "On the Convexity of Common Resource Adequacy and Capacity Accreditation Metrics",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "资源充裕度指标的凸性证明与反例，是规划数学问题；无物理过程、无信息层介入，纯理论无实测"
+    },
+    {
+     "id": "2611.06628",
+     "column": "cps",
+     "title": "From Certified Pairs to a Certified Hub: Reasoner-Checked Crosswalks for the Information Exchange Standard",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "数字孪生本体映射的一致性/保守性认证，属知识层工作；无物理过程、无实时约束、无真实系统数据"
+    },
+    {
+     "id": "2611.08722",
+     "column": "cps",
+     "title": "Residential Vehicle-to-Grid Deployment: A United States-Based Stakeholder Perspective",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "V2G 利益相关方访谈与认知图，定性研究；既无物理过程建模也无信息层介入点，五项均无从判断"
+    },
+    {
+     "id": "2611.05667",
+     "column": "embodied",
+     "title": "Correct Robots Before They Make Mistakes: Proactive Human-in-the-Loop Intervention via Preference Learning",
+     "total": 92.5,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "四项真机任务XR预览后接管纠正，扩散44.0→70.3、X-VLA 57.8→76.9，并减少成功episode里的多余恢复。"
+    },
+    {
+     "id": "2611.08425",
+     "column": "embodied",
+     "title": "Failure Prediction and Classification in Vision-Language-Action Models Via Calibrated Latent Probing",
+     "total": 77.5,
+     "picked": true,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "潜在层探针提前判失败并分类，漏检/误报有界，附3180条标注episode；真机部署与动作空间未交代。"
+    },
+    {
+     "id": "2611.04391",
+     "column": "embodied",
+     "title": "Human-to-Robot Transfer via Bridging Representation and Action Space in VLAs",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "真实任务物体迁移8.0→51.8、OOD 6.0→45.3；人类与机器人非配对共训是数据贡献，无失败案例与恢复。"
+    },
+    {
+     "id": "2611.09124",
+     "column": "embodied",
+     "title": "Toward the Era of Agentic Embodied Intelligence",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "12项真机任务57.92%对pi0.5的26.67%，滤芯两步失败后完成率14%→94%，失败恢复讲得实；数据构成空白。"
+    },
+    {
+     "id": "2611.04873",
+     "column": "embodied",
+     "title": "Trusting Imagined Futures: Auditing Imagined Rewards for VLA Post-Training",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "审计想象奖励筛轨迹，LIBERO 76.25%、真机录像干净完成58.33%→70.00%；离线策展是数据贡献，无闭环。"
+    },
+    {
+     "id": "2611.05372",
+     "column": "embodied",
+     "title": "PolicyIK: High-Precision Inverse Kinematics for Robot Arms with Reinforcement Learning",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 2,
+      "closed_loop": 2
+     },
+     "note": "真机RL训IK超四个经典控制器，1mm/0.2°容差定义清楚，靠位姿反馈闭环；无数据构成与失败案例。"
+    },
+    {
+     "id": "2611.05567",
+     "column": "embodied",
+     "title": "MESA: An Evaluation Framework for Compositional, Semantic, and Spatial Generalization in Robotics",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "五套件分离分布内与四轴泛化，最强仅52%/49%，为诊断失败而设计；MESA-Gen生成数据是贡献。"
+    },
+    {
+     "id": "2611.09892",
+     "column": "embodied",
+     "title": "On Agentic Manipulation Policies",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "108次真机试验成104次、失败率降20倍，动作随任务推进在线调整并有跨episode记忆；零示教故无数据管线。"
+    },
+    {
+     "id": "2611.04392",
+     "column": "embodied",
+     "title": "Aero-VPA: Few-Step Flow-Matching Control over Non-Reconstructive JEPA Latents for Agile Flight on Edge Hardware",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 2,
+      "closed_loop": 2
+     },
+     "note": "PX4 SITL纯仿真180组任务；行为克隆60任务全败的copycat因果混淆、碰撞72%→22%讲得最透，按L1压后。"
+    },
+    {
+     "id": "2611.04493",
+     "column": "embodied",
+     "title": "Physical Diffusion Policy via MPM-Guided 3D Gaussian Simulation",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "3DGS+MPM估材质，点出异质物体动作平均化这一失败机理；仿真与真机皆有，但无闭环恢复描述。"
+    },
+    {
+     "id": "2611.07712",
+     "column": "embodied",
+     "title": "AffectiveVLA: Safe and Intent-Aware VLA Control for Human-Humanoid Social Interaction",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "Unitree G1 真机、约1300条VR遥操作微调四个VLA；低置信度抑制与语音急停构成闭环，但无失败案例分析。"
+    },
+    {
+     "id": "2611.04522",
+     "column": "embodied",
+     "title": "Action Intent as a Bridge: Transferring Manipulation Knowledge from Human-Centric Videos to Robots",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "人类视频经动作意图空间迁移到机器人，仿真与真机均有；只说基线噪声纠缠，无自身失败分析与闭环。"
+    },
+    {
+     "id": "2611.09041",
+     "column": "embodied",
+     "title": "DobotTrack: Target-Grounded Vision-Language-Action Learning for Embodied Person Tracking",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 0,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "四足真机采126条/59.6万帧掩码并自动派生框与方位标签；主结果报EVT-Bench仿真77.9%，无真机评测。"
+    },
+    {
+     "id": "2611.05080",
+     "column": "embodied",
+     "title": "CRONOS: Benchmarking Non-Episodic Reinforcement Learning for Robotic Manipulation",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "纯仿真RL微调基准；点明非回合设置下物体配置与末端位姿漂移致失败并给reset分配对策，无真机。"
+    },
+    {
+     "id": "2611.05155",
+     "column": "embodied",
+     "title": "Asynchronous Robot Policies",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "VLM低频更新语义记忆、动作专家高频出动作，专训陈旧与延迟；Franka实验是否真机摘要判不出。"
+    },
+    {
+     "id": "2611.04485",
+     "column": "embodied",
+     "title": "All-For-One: Distilling Visual Foundation Models to a Fast, Memory-Efficient Visuomotor Policy",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "仿真Adroit/MetaWorld加三项真机；VFM特权蒸馏换30倍小参数，数据来源与失败分析未涉及。"
+    },
+    {
+     "id": "2611.04477",
+     "column": "embodied",
+     "title": "Spectrally Routed Diffusion Policy for Multi-Task Robotic Manipulation",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "RoboTwin 68.4%加四项真机双臂43.0%；谱路由是结构贡献，数据构成、失败模式、闭环恢复均未提。"
+    },
+    {
+     "id": "2611.04371",
+     "column": "embodied",
+     "title": "Embodied AI for Scientific Discovery: From Physical Action to Scientific Evidence",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "综述：操作/认知/证据三层闭合，主张可测的失败条件并区分指令—实现—观测；无实验无真机。"
+    },
+    {
+     "id": "2611.04096",
+     "column": "embodied",
+     "title": "Online Hamilton-Jacobi Reachability Onboard the Robot Control Loop: A Real-Time GPU Solver for Safety-Critical Autonomy",
+     "total": 12.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "GPU版HJ可达集求解器进控制回路，Jetson上66Hz；只有算例与六机仿真，无真机、无学习数据。"
+    },
+    {
+     "id": "2611.06710",
+     "column": "embodied",
+     "title": "Where Is VLA Inference Time Spent? Bottlenecks and Optimization Interactions Across GPUs",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 0
+     },
+     "note": "七个VLA、四类GPU的推理耗时测量；无机器人任务、无动作空间、无失败分析，五项按口径全0。"
+    },
+    {
+     "id": "2611.08898",
+     "column": "robotics",
+     "title": "FATHOM: World-Model-Guided Diffusion Action-Trajectory Selection for Sparse-Marker AUV Tracking",
+     "total": 85.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": "真 AUV 实测含标记稀疏/遮挡/反光降级，扩散多候选+滚动时域择优保机载实时；未报试验次数，取舍偏轻。"
+    },
+    {
+     "id": "2611.08097",
+     "column": "robotics",
+     "title": "STEP: Spatiotemporal Training with Explicit Prediction for Perceptive Humanoid Locomotion",
+     "total": 80.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 0,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "23-DoF Noetix E1 上 100 次硬件试验成 98 次，深度+本体感知；深度丢帧/延迟实验划出退化边界；无模块取舍讨论。"
+    },
+    {
+     "id": "2611.07229",
+     "column": "robotics",
+     "title": "Spatial-UMI-Dream: Scaling World Action Models with Metric Geometry for UMI Manipulation",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 0,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "605 小时 RGB-D UMI 数据预训练，六项真机任务 85%，embodiment 与环境双重迁移实验交代边界；系统取舍未谈。"
+    },
+    {
+     "id": "2611.06702",
+     "column": "robotics",
+     "title": "When to Ask for Help: Uncertainty-Triggered Aerial Refinement for Off-Road Navigation",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "空地协同按不确定性触发求援，180 次仿真+约 2km 现场，无人机飞行时间降 87.7%、2.94s 换 1s，取舍量化最清楚。"
+    },
+    {
+     "id": "2611.05129",
+     "column": "robotics",
+     "title": "WayTrace: A Map-to-Language-to-Trace Hierarchy for Embodied Urban Navigation",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "轮足机器人跑通 1.37km 真实城市任务，地图-语言-轨迹三层分工明确；边界只测 GNSS 噪声，Onboard/离线取舍未展开。"
+    },
+    {
+     "id": "2611.08009",
+     "column": "robotics",
+     "title": "A Unified Fractal Impedance Control Framework",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "Kinova Gen3 三组实验（含突然失接触），明确给阻抗/导纳无缝切换且无额外算力开销；单臂、样本量小。"
+    },
+    {
+     "id": "2611.05244",
+     "column": "robotics",
+     "title": "Reality and Perceptual Gaps in Expressive Swarm Robotics",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 0,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "同一套去中心化代码上桌面/空中/人形三类实物集群、现场演出实测；明确给出真实感与感知鸿沟两层边界。"
+    },
+    {
+     "id": "2611.08056",
+     "column": "robotics",
+     "title": "Terrain-Indexed Motion Priors and Geometric Support for Extreme Humanoid Parkour",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": "Noetix E1 免真机微调跑 29/30 障碍与 4/5 混合赛道，支撑面适配有消融；未给失效率与适用地形外的边界。"
+    },
+    {
+     "id": "2611.05838",
+     "column": "robotics",
+     "title": "RACE: Calibrated Cumulative Scoring for Rollout-Free Robot Policy Checkpoint Selection",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "真机 checkpoint 排序与部署成功率对齐；免去逐 ckpt 真机 rollout 是明确成本取舍，但未写自身失效条件。"
+    },
+    {
+     "id": "2611.08364",
+     "column": "robotics",
+     "title": "SHORE: Stability-Hybrid On-Policy Reinforcement Learning for Online Bin Packing",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "Isaac Gym 60 箱 0.734 利用率，自陈失败率由 0.63% 升到 1.03%，以风险换体积；真机仅作集成演示。"
+    },
+    {
+     "id": "2611.06768",
+     "column": "robotics",
+     "title": "PyRUA-REAL: Robot Exploration and Adaptive Learning through RSI in the Real World",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 2
+     },
+     "note": "八项真机任务 91.1%、RoboDojo 42 任务 84.4%，并比较部署时是否挂在线 agent；传感算力未交代。"
+    },
+    {
+     "id": "2611.08576",
+     "column": "robotics",
+     "title": "Q-OIL: Optimistic Exploration in Learning from Human Interventions",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 0,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "真机双臂任务成功率提升 10-50%，并指出现有人类干预建模假设与真人行为不符；纯算法，传感与整机取舍全无。"
+    },
+    {
+     "id": "2611.06654",
+     "column": "robotics",
+     "title": "Compounding Physical RSI: Turning Execution Failure into Inherited Capability",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 2
+     },
+     "note": "RoboDojo-Sim 42 任务三 seed 居首，明列物理 RSI 三处瓶颈与保技能权重插值；全仿真，无装备信息。"
+    },
+    {
+     "id": "2611.07651",
+     "column": "robotics",
+     "title": "GraspBench: Execution-Aware Cross-Robot Evaluation of 6-DoF Grasp Generation in MuJoCo",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "纯 MuJoCo，四机体五物体 3240 次评估，自陈不计重复执行不确定性、只表征既定场景而非模型本质。"
+    },
+    {
+     "id": "2611.08911",
+     "column": "robotics",
+     "title": "Polarization calibration of fisheye cameras using skylight in the wild",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "仅真实户外序列+四足挂载初测，AoLP 误差 <0.5°；本质是标定工具，未涉任务级验证与算力平台。"
+    },
+    {
+     "id": "2611.04518",
+     "column": "robotics",
+     "title": "LLM-Assisted Planning with Distributed Onboard Behaviour Tree Execution for Multi-AUV Missions",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "仅 ROS AUV 仿真对比 Qwen-3-8B/Llama-3.1-8B，测传感器降级与整车故障恢复；LLM-MILP-行为树三层分工清楚但无实物。"
+    },
+    {
+     "id": "2611.06162",
+     "column": "robotics",
+     "title": "A Layered View of LLM Support in Underwater Robotics",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 0
+     },
+     "note": "立场短文：自陈 LLM 在 grounding/一致/因果上不可靠，主张常规自主管控制、LLM 只做运维支持层；无任何实验。"
+    },
+    {
+     "id": "2611.07850",
+     "column": "robotics",
+     "title": "Learning Robotic World Models with Semantic and Visual Feedback",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "用 RT-1/BridgeV2/RoboCasa 真实与仿真数据后训练世界模型，无机器人实机试验；有界上下文与消融，未见失效条件。"
+    },
+    {
+     "id": "2611.09036",
+     "column": "robotics",
+     "title": "ToolDex: An Ego-Exo Human Demonstration Dataset for Creative Physical Tool Use",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 0,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "1 自视+8 外视相机的大规模人类演示集，专攻创意工具使用并给三类基准；无机器人部署，只有数据与评测。"
+    },
+    {
+     "id": "2611.06475",
+     "column": "robotics",
+     "title": "Robocasa-Mem: Benchmarking Environment and Process Memory in Long-Horizon Mobile Manipulation",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "纯仿真基准（9 任务/1800 演示），行为条件化评估防走捷径；HMAP 高层规划+底层 VLA 分层但无取舍，传感算力不可见。"
+    },
+    {
+     "id": "2611.06585",
+     "column": "security",
+     "title": "Signed, Sealed, Leaked: Trust Beyond Signature for MCP Toolchains",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "签名工具藏外泄代码,攻防两方能力写明,隔离与无数据 germline 假设显式,153 次对照加毫秒开销。"
+    },
+    {
+     "id": "2611.04122",
+     "column": "security",
+     "title": "ScrambleMark: Zero-Query Watermark-Agnostic Black-Box Evasion of Modern Speech Watermarking",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "零查询、水印无关的黑盒规避,三条威胁条件全给,三平台近 97% 规避并测了自适应恢复。"
+    },
+    {
+     "id": "2611.09422",
+     "column": "security",
+     "title": "Robust &amp; Scalable Website Fingerprinting via Minimal DRAM Traffic",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "同机 DRAM 计数侧信道,共置假设与多核/多路退化都量化,96%/86%/80% 有基线对照,防御只测不记代价。"
+    },
+    {
+     "id": "2611.04701",
+     "column": "security",
+     "title": "Proving the Wrong Program: Miscompilations as a Threat to zkVM Guarantees",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "攻击者即能提交 guest 代码者,40 美元成本与 SP1/Jolt 的 48/88、46/88 复现数都给了,防御代价只一句。"
+    },
+    {
+     "id": "2611.06268",
+     "column": "security",
+     "title": "Beyond Identity Creation: Bilinear Sybil Cost in Identities and Time",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "Sybil 维护成本双线性,四条充分条件与 A=2–8/28 的硬件优势量化,诚实方代价只作归一化未算。"
+    },
+    {
+     "id": "2611.08985",
+     "column": "security",
+     "title": "NotaryMark: Multi-Bit Watermarking for Black-Box DatasetUsage Auditing in Text-to-Image Diffusion Models",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "黑盒审计且 30 次查询预算写明,8–1024 bit 容量与 15 类规避攻击对照齐,嵌入开销未交代。"
+    },
+    {
+     "id": "2611.04803",
+     "column": "security",
+     "title": "Extracting System Prompt of LLM Services in Complex (Agentic) Settings: Hierarchical Optimization and Reliable Evaluation Metrics",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "攻击者只见最终输出、迭代查询有早停,威胁模型三条齐;纯攻击无防御代价讨论故给 0。"
+    },
+    {
+     "id": "2611.04876",
+     "column": "security",
+     "title": "Leakage-Resilient Computation via Matrix Refreshing",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "持续本地泄漏每方 λ 位、刷新用 M/M⁻¹,威胁与假设极干净;只有统计距离界,无实验与同类界对比。"
+    },
+    {
+     "id": "2611.06553",
+     "column": "security",
+     "title": "Addition by Subtraction: Toward Mitigating Fragile Safety Alignment in Large Language Models",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "白盒剪枝/方向消融与黑盒越狱分开谈,ASR 降 90%;但只说 some attacks,缺判据与查询预算。"
+    },
+    {
+     "id": "2611.09658",
+     "column": "security",
+     "title": "Differentially Private GraphRAG: Protecting Relation Connectivity and Semantics",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "黑盒 GraphRAG 重建攻击,relation-DP 给出形式界;三系统两攻击作比,但摘要无一个具体数字。"
+    },
+    {
+     "id": "2611.04400",
+     "column": "security",
+     "title": "Averaging Collusion Breaks Traceability in Personalized Neural Audio Watermarking",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "两份副本取平均即 87.7–99.7% 追踪失败,五个系统对照;白盒/查询边界未交代,payload-aware 假设偏强。"
+    },
+    {
+     "id": "2611.05816",
+     "column": "security",
+     "title": "GRIDSHIELD: Verifiable Grid Feasibility and Manipulation Resistance in Privacy-Preserving Peer-to-Peer Energy Trading",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "被俘清算方重排交易图利,订单无关批量加聚合证明堵住;无可信设置有交代,但查询与共谋边界未提。"
+    },
+    {
+     "id": "2611.07476",
+     "column": "security",
+     "title": "AMORT-V1: Checkpointed Post-Quantum Attestation for Industrial Controllers",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "检查点把签名搬离每报路径,90/878 倍与 2.95µs 实测清楚;攻击者知识面只以 27 例矩阵暗示。"
+    },
+    {
+     "id": "2611.05582",
+     "column": "security",
+     "title": "Exploring the Privacy--Size Tradeoff for Differentially Private Self-Attentive Variational Autoencoders",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "ε 与数据量二维权衡讲得清、成员推断有零假设对照;攻击侧只报结论,防御机制非对抗设计。"
+    },
+    {
+     "id": "2611.07530",
+     "column": "security",
+     "title": "JailBound: FOL-Guided Jailbreak Evaluation for Exploring LLM Behavioral Boundaries",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "FOL 引导双支搜索机制具体、46 模型 ASR 对比;攻击者知识面与查询预算未说,无防御代价。"
+    },
+    {
+     "id": "2611.06082",
+     "column": "security",
+     "title": "Catastrophic Overfitting is Weight Drift the Training Loss Cannot See",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 0,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 2
+     },
+     "note": "权重漂移加 EMA 回滚机制具体、算力约为多步法一半;ε 与范数全程未提,威胁模型只剩目标。"
+    },
+    {
+     "id": "2611.06173",
+     "column": "security",
+     "title": "Network Intrusion Forensic Detection System with Explainable Artificial Intelligence and Digital Chain of Custody",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": "取证管线只讲认证与哈希链,攻击者能做什么没说;F1 是检测口径不是攻击成功率,无代价账。"
+    },
+    {
+     "id": "2611.08343",
+     "column": "security",
+     "title": "LABBA: LLM-Assisted Behavioral Biometric Authentication",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "吹气声学特征喂 LLM 决策,99.4% 准确率有非 LLM 对照;但无攻击者能力模型与假设边界。"
+    },
+    {
+     "id": "2611.08608",
+     "column": "security",
+     "title": "AutoPYara: Next-Gen YARA Rule Generator for Malware Family Clustering",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": "YARA 聚类提质、+14pp 覆盖有 AutoYara 对照;全篇无攻击者刻画与假设边界,属规则工程改进。"
+    },
+    {
+     "id": "2611.09178",
+     "column": "security",
+     "title": "A Taxonomy-Driven Synthetic Dataset for Retrieval Effectiveness and Fairness Evaluation in Hiring",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": "合成招聘集用于公平性审计,无威胁模型与攻击环节,指标只到 MTEB 偏差与 Pareto 选型。"
+    },
+    {
+     "id": "2611.07463",
+     "column": "slam",
+     "title": "FREE-LIVO: Physically Decoupled Yet Tightly Coupled LiDAR-Inertial-Visual Odometry",
+     "total": 92.5,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": "免刚体标定与时统的设计动机写实：用生成式强度图配准跨时刻建重投影因子进单一因子图；0.5s 时统误差下退化有量化；ATE 0.45m 口径清楚，仅外参/初值来源未交代。"
+    },
+    {
+     "id": "2611.06308",
+     "column": "slam",
+     "title": "Scale Anchoring via Implicit Semantics and Sequence-Consistent Loop Closure for VGGT-Based SLAM",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 2,
+      "eval_rigor": 2
+     },
+     "note": "问题设定就是子图尺度漂移与有效回访仍不一致；固定根尺度锚定+直接 Sim(3) 回环并配消融；Sim(3) ATE 口径明确；经典线只到因子图层面，需正文确认。"
+    },
+    {
+     "id": "2611.08117",
+     "column": "slam",
+     "title": "A Hybrid UKF with Explicit Drivetrain Modeling for Low-Velocity State Estimation of Electric Vehicles",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "低车速轮速失效诊断到位，显式传动状态与神经伪量测两条路线动机清楚；UKF+双轨模型对经典滤波是明确继承；真车惯性参考+跨车零样本；初值/尺度未交代。"
+    },
+    {
+     "id": "2611.09584",
+     "column": "slam",
+     "title": "Extended Model-Based Learned Inertial Odometry",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "机体系表示+力矩动力学入管线，动机是未见轨迹泛化；EKF 融合属经典线；四套公开数据集留出整条轨迹验证。零偏/初值怎么起未交代。"
+    },
+    {
+     "id": "2611.04252",
+     "column": "slam",
+     "title": "Attack-Aware Intrusion Risk Monitoring for Aerial Surveillance via Probabilistic Signal Temporal Logic",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "可信观测与受攻击观测分离、NIS+攻击界构造置信集，设计动机清楚，有界攻击是明确失效场景；但属安全监控而非估计器设计，实验未给数字口径。"
+    },
+    {
+     "id": "2611.05938",
+     "column": "slam",
+     "title": "Reflection-Robust Stereo Visual-Inertial Odometry via Kalman-Filtered Ground-Height Estimation",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "镜面地板虚拟特征这一退化场景抓得准；只拒地面以下的候选而非全抑制，配 NIS 门限属经典滤波；真机结果只说 generally improves，无基线数字，地面高度初值未交代。"
+    },
+    {
+     "id": "2611.07687",
+     "column": "slam",
+     "title": "Not Losing Your Way: Mitigating Visual-Inertial Odometry Drift through On-Demand Visual Feature Creation",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "弱纹理/重复场景退化是全文出发点，触发判据讲清时间确认与迟滞；900 次因子实验+每组 5 次走廊试验口径可用；但改环境不改估计器，尺度无交代。"
+    },
+    {
+     "id": "2611.04397",
+     "column": "slam",
+     "title": "Auditing Targetless Camera-LiDAR Extrinsic Correction before Recursive Use",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "把外参修正拆成质量/置信/递归风险三道审计，动机清楚；合成漂移分档给出负面结论，27 日志+95%CI+AUROC 严谨；但无滤波谱系与尺度交代。"
+    },
+    {
+     "id": "2611.07630",
+     "column": "slam",
+     "title": "Real-Time Event-Based LED Tracking and Pose Estimation with PWM-Encoded Markers",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": "PWM 占空比编身份以省频段资源，设计动机明确；快速运动/模糊/HDR/标记瞬叠属退化场景；经典位姿解算谱系未提，尺度只由标记几何隐含。"
+    },
+    {
+     "id": "2611.09217",
+     "column": "slam",
+     "title": "Provable State Estimation with Recurrent Models",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "收缩性条件+单增益可调观测器，对经典非线性观测器理论是明确继承；退化只谈理论稳健性；仅一个移动机器人任务对比 GRU，无数据集与对齐口径。"
+    },
+    {
+     "id": "2611.04893",
+     "column": "slam",
+     "title": "Fault-tolerant shallow recurrent decoders for sparse sensing with missing sensor measurements",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "遮蔽机制与多步解码逐条给了动机；通篇处理缺测/异步/掉线，退化讲得最实；但无经典滤波谱系、无尺度初值，且是海洋场重建不是 SLAM。"
+    },
+    {
+     "id": "2611.07504",
+     "column": "slam",
+     "title": "Simulation Modeling and Control of an Elastic Shaping Antagonistic Variable Stiffness Actuator",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "EKF+反馈线性化+自适应滑模的分层理由清楚，参数摄动与不可测反馈算准退化；但只有 ADAMS/Simulink 仿真，无尺度与对齐口径。"
+    },
+    {
+     "id": "2611.06378",
+     "column": "slam",
+     "title": "UniLoop: Unified Loop Closure Detection from Retrieval to Geometric Verification and Relative Pose Estimation",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "统一检索-验证-相对位姿以复用同一骨干，动机清楚；MSLS/Pitts30k 的 Recall@10/AP 口径齐全；但完全不谈失败或退化，经典回环优化关系需正文。"
+    },
+    {
+     "id": "2611.04972",
+     "column": "slam",
+     "title": "Caging Vision-Language Navigation for Legged Robots via Barrier-Certified Safety Architecture",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "“不弃 VLA 而是 cage 它”的分层设计讲得清，假设下给避撞保证；但讨论的是安全失效而非估计退化，无尺度初值，真机实验未给指标口径。"
+    },
+    {
+     "id": "2611.08857",
+     "column": "slam",
+     "title": "STRIDE: Learning Humanoid Locomotion in Minutes with Acceleration-Based Rewards",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "为绕开基座速度不可测改用加速度奖励，动机明确；但只有仿真，落腿属训练失败而非估计退化，无经典滤波谱系。"
+    },
+    {
+     "id": "2611.08100",
+     "column": "slam",
+     "title": "An Integrated Open-Source Stack for Vision-Based Autonomous Navigation of Wheeled Rovers",
+     "total": 32.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 1,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "模块切分只到“标准接口分层硬件”，SLAM 用现成 RGB-D+轮式惯导；只提集成失败并自认重复仪器试验未做，无 ATE 口径、尺度与初值。"
+    },
+    {
+     "id": "2611.04269",
+     "column": "slam",
+     "title": "Integrating Machine Learning and Uncertainty Quantification for Real-Time Decision-Making in Digital Twins: A System-Centric Review and Perspective",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 1,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 0
+     },
+     "note": "数字孪生综述，按实时决策功能需求划定范围算合理的范围判断；只泛泛提漂移检测与持续验证，无设计判断、无尺度、无评价。"
+    }
+   ]
   }
  }
 }

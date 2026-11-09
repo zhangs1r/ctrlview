@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" font-family="Noto Sans SC, Source Han Sans SC, Microsoft YaHei, sans-serif">
+  <rect x="0" y="0" width="900" height="430" fill="#ffffff"/>
+  <text x="24" y="30" font-size="16" font-weight="600" fill="#1f2937">三种效果是同一个编入点的三种取值，编入点在数字链路之前</text>
+
+  <!-- insertion zone -->
+  <rect x="94" y="60" width="352" height="70" fill="none" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="6 3"/>
+  <text x="96" y="52" font-size="12" fill="#991b1b">编入区，全部在模拟域</text>
+
+  <!-- chain blocks -->
+  <g font-size="12" fill="#1e3a8a" text-anchor="middle">
+    <rect x="100" y="70" width="96" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="148" y="100">换能器</text>
+    <rect x="206" y="70" width="66" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="239" y="100">放大</text>
+    <rect x="282" y="70" width="66" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="315" y="100">滤波</text>
+    <rect x="358" y="70" width="80" height="50" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+    <text x="398" y="100">ADC</text>
+  </g>
+  <g font-size="12" fill="#374151" text-anchor="middle">
+    <rect x="470" y="70" width="96" height="50" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.4"/>
+    <text x="518" y="100">控制器</text>
+    <rect x="586" y="70" width="96" height="50" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.4"/>
+    <text x="634" y="100">执行器</text>
+    <rect x="702" y="70" width="96" height="50" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.4"/>
+    <text x="750" y="100">对象</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#374151" stroke-width="1.4" fill="none">
+    <path d="M60 95 L96 95"/><path d="M96 95 L88 91"/><path d="M96 95 L88 99"/>
+    <path d="M196 95 L202 95"/><path d="M202 95 L196 91"/><path d="M202 95 L196 99"/>
+    <path d="M272 95 L278 95"/><path d="M278 95 L272 91"/><path d="M278 95 L272 99"/>
+    <path d="M348 95 L354 95"/><path d="M354 95 L348 91"/><path d="M354 95 L348 99"/>
+    <path d="M438 95 L466 95"/><path d="M466 95 L458 91"/><path d="M466 95 L458 99"/>
+    <path d="M566 95 L582 95"/><path d="M582 95 L574 91"/><path d="M582 95 L574 99"/>
+    <path d="M682 95 L698 95"/><path d="M698 95 L690 91"/><path d="M698 95 L690 99"/>
+  </g>
+  <text x="452" y="88" font-size="11" fill="#374151" text-anchor="middle">u</text>
+  <text x="60" y="80" font-size="12" fill="#374151">物理量</text>
+
+  <!-- feedback -->
+  <g stroke="#374151" stroke-width="1.4" fill="none">
+    <path d="M798 95 L830 95 L830 180 L40 180 L40 108"/>
+    <path d="M40 108 L36 116"/><path d="M40 108 L44 116"/>
+  </g>
+  <text x="436" y="196" font-size="12" fill="#374151" text-anchor="middle">反馈通路，回到物理量</text>
+
+  <!-- three effects -->
+  <g>
+    <rect x="30" y="240" width="270" height="150" rx="6" fill="#fef2f2" stroke="#dc2626" stroke-width="1.4"/>
+    <text x="48" y="268" font-size="14" font-weight="600" fill="#991b1b">静态伪造</text>
+    <text x="48" y="296" font-size="12" fill="#374151">载荷把输出钉在一个常数上</text>
+    <text x="48" y="320" font-size="12" fill="#374151">控制器以为系统稳定在别处</text>
+    <text x="48" y="344" font-size="12" fill="#374151">积分项按这个假值继续积分</text>
+    <text x="48" y="368" font-size="12" fill="#374151">复位或换件才能恢复</text>
+  </g>
+  <g>
+    <rect x="315" y="240" width="270" height="150" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+    <text x="333" y="268" font-size="14" font-weight="600" fill="#92400e">动态伪造</text>
+    <text x="333" y="296" font-size="12" fill="#374151">输出跟着攻击者给的波形走</text>
+    <text x="333" y="320" font-size="12" fill="#374151">幅度与节奏都可控</text>
+    <text x="333" y="344" font-size="12" fill="#374151">下游看到的是合理的变化</text>
+    <text x="333" y="368" font-size="12" fill="#374151">跟踪误差被塑形成想要的形状</text>
+  </g>
+  <g>
+    <rect x="600" y="240" width="270" height="150" rx="6" fill="#f3f4f6" stroke="#4b5563" stroke-width="1.4"/>
+    <text x="618" y="268" font-size="14" font-weight="600" fill="#1f2937">永久拒绝服务</text>
+    <text x="618" y="296" font-size="12" fill="#374151">输出被拉死或者器件被烧掉</text>
+    <text x="618" y="320" font-size="12" fill="#374151">控制器只能进保护或停机</text>
+    <text x="618" y="344" font-size="12" fill="#374151">触发撤掉也不恢复</text>
+    <text x="618" y="368" font-size="12" fill="#374151">回路从闭环变成开环</text>
+  </g>
+</svg>

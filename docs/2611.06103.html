@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>把锁存放进模拟前端，一次物理触发之后传感器就开始报假值 · CtrlView</title>
+<meta name="description" content="把锁存放进模拟前端，一次物理触发之后传感器就开始报假值">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261109190453"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.06103.html?force=20261109190453" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">信息物理系统 · 论文精读</div>
+<h1>把锁存放进模拟前端，一次物理触发之后传感器就开始报假值</h1>
+<div class="meta"><b>Kun Wang, Ruochen Zhou, Wenjun Zhu, Shilin Xiao, Kai Wang, Chen Yan, Xiaoyu Ji, Wenyuan Xu</b><br>
+arXiv:2611.06103 · 2026-11-09 · 精读约 34 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-模拟硬件木马">模拟硬件木马</a><a class="tag" href="topics.html#t-传感器前端">传感器前端</a><a class="tag" href="topics.html#t-物理信号触发">物理信号触发</a><a class="tag" href="topics.html#t-欺骗攻击">欺骗攻击</a><a class="tag" href="topics.html#t-供应链">供应链</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>一台工业温控器每秒读一次热电偶，读到的那个数字就是它眼里的反应釜温度。这个数字从哪来，控制器不关心。它不知道膜片怎么变形，不知道放大器把几毫伏抬了多少倍，也不知道滤波器在哪个频率上开始往下掉。它只知道 ADC 给了一个码，然后按这个码去开关加热器。</p>
+<p>这串码的前面只有一段模拟电路。换能器把温度变成电压，放大器把它抬到伏级，滤波器把带外的东西压下去，ADC 把它切成数字。这一段在传感器外壳里，常常比指甲盖还小，出厂之后没有人再看它。控制回路的所有判断都压在这段电路上，而数字侧能拿到的只有 ADC 之后的码。</p>
+<p>已有的传感器攻击走的是利用现成缺陷这条路。DolphinAttack 用超声把指令送进麦克风，靠的是前端在超声频段的弱解调。GhostTalk 用电磁场在传感器线缆上感应出假电压。WALNUT 用声波让 MEMS 加速度计把振动当成加速度。LightCommands 把调制过的激光打进麦克风，让光被当成声音。这四条路的共同点是，敏感性来自器件非故意留下的物理特性，所以撤掉信号读数就回来，而且换一个型号往往就不灵。</p>
+<p>这篇问的是另一个问题。假设攻击者在器件出厂之前，就把一段听触发的电路焊进模拟前端，会发生什么。答案是三种。第一种把输出钉死在一个常数上，叫静态伪造。第二种让输出跟着攻击者给的波形走，叫动态伪造。第三种把器件烧掉或者让它反复进保护，叫永久拒绝服务。三种效果都在触发之后自己维持，<mark>不需要继续发射信号</mark>，也不经过任何软件权限。</p>
+<p>具体做了两套。一套叫 LRD，逻辑规则驱动，在原来的信号通路上并一条高阻监测支路，看频率、看幅度、看持续时长，三个条件都满足才合上锁存，再让载荷动手。另一套叫 PED，物理效应驱动，连触发逻辑都不加，只改电路参数，让放大器自己的饱和、整流、包络检波这些效应去当触发器和载荷，改动量可以压到一个元件甚至零个。</p>
+<p><u>核心机制是高阻并联的监测支路只在带外信号到位时合上锁存。</u></p>
+<p>这条机制有一个能验的后果，写在第四节。它也有失效的位置，写在第五节。</p>
+<p>这节要你记住的是，触发信号从不进数字记录，所以数字侧的检查看不见它。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 一根信号链上，物理量在哪一步变成数字</h3>
+<p>论文画了一张传感器结构图，四个方块，从左边一路到右边。</p>
+<figure><img src="figs/2611.06103-fig2.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　最左边是物理激励，光、声、热。换能器里分两级，敏感元件感受激励，转换元件把激励变成模拟电信号。出来的是信号调理电路，放大、低通滤波，最后进 ADC。ADC 右边就是信息物理系统，无人机、智能家居这一类。</figcaption></figure>
+<p>这张图看着平淡，但它把整篇文章的地基画出来了。换能器出来的信号很弱，容易被噪声盖住，所以后面必须接放大器。放大器会带进噪声，所以后面必须接滤波器。滤波器输出是连续电压，数字系统读不了，所以必须接 ADC。四个环节串起来，物理量才变成那个能被控制器读到的整数。</p>
+<p>四个环节里，只有最后一个有明确的数字边界。ADC 之前全是连续的电压和电流，ADC 之后全是码。这条边界的位置决定了后面所有讨论，因为攻击要么在边界左边动手，要么在边界右边动手。数字木马在右边，这篇在左边。</p>
+<p>时间尺度得先说清楚，否则后面的数没法对。温度是热过程，论文用受控加热平台从 20 °C 扫到 80 °C，采一段时间再比。刹车压力是机械过程，HIL 里由 Arduino Uno 采样后送进控制器。倾角传感器的机械谐振点在 518 Hz 和 720 Hz，麦克风管的是可听声那一段。触发信号全部落在这几条带的外面，激光、超声、电磁，一个比一个频率高。</p>
+<p>这一点是整篇的物理前提。被测量本身占的带宽很窄，前端为了抗噪会把带宽压得更窄，压得越窄，带外的东西就越容易被当成不存在。可带外的能量并没有消失，它只是在某个节点上被非线性搬了一次家。</p>
+<p>ADC 那一步还加了一层约束。采样定理说，高于采样率一半的成分无法被正确表示，它会折回到基带里去。这句话在信号处理课上是一个需要避免的麻烦，在这篇里成了一个可选的入口。要挡住它，前端必须有一个足够陡的低通把带外压到噪声以下。可真实的低通只有有限的滚降，拐点附近那一段是挡不住的。</p>
+<p>所以这条链上有两个可以被动手的地方。一个是滤波器之前的模拟段，那里全是连续电压，改一个电阻就能改频率响应。另一个是滤波器与 ADC 的交界，那里由采样率与拐点的比值决定，改一个电容也能把它挪开。两个地方都在数字系统的视野之外。</p>
+<h3>1.2 为什么难，难在三个地方</h3>
+<p>第一个难点是加载。模拟前端是个高阻节点，任何并联上去的东西都会改变它。多加一条支路，输入阻抗就变了，漏电流就多了，寄生电容也上来了。论文在 LRD 那一节把这条写在最前面，用的办法是高阻并联监测，静态时那条支路基本不吸电流。</p>
+<p>这一点和数字电路完全不同。数字域里插一个门，只要时序和扇出够，逻辑上就是透明的。模拟域里插一根线，哪怕它什么都没干，<mark>节点的极点也已经挪了位</mark>。所以模拟木马的第一道门槛落在加进去之后原来的传感器还准不准这件事上，能不能触发排在它后面。</p>
+<p>第二个难点是分辨。触发条件必须能从良性环境里挑出来。环境里有同频噪声，有电源纹波，有工厂的功能测试。论文的处理是叠条件。频率单独一路不够，因为环境噪声可能正好落在触发频上，所以后面必须再跟一个比较器卡幅度。幅度单独一路也不够，因为正常的满量程激励就能顶到门限，所以还要卡持续时长。</p>
+<p>第三个难点是维持。信号撤掉之后，效果要还在。数字木马里这件事靠触发器，模拟域里没有触发器，只有电容和锁存器。论文的做法是电荷累积加锁存，触发期间给电容充电，电容电压过阈值就把后面的模拟开关翻过去，翻过去之后靠锁存自己保持。</p>
+<p>三个难点对应三块设计，LRD 那块逐条去解，PED 那块干脆绕开，用器件自己的物理效应替代这三块。</p>
+<h3>1.3 前人两条路，各缺一块</h3>
+<p>第一条路是信号注入攻击，也就是 1.1 里提到的那四条。它们的机制都是找到一个非故意的敏感性，然后从物理侧灌能量进去。这条路缺的是持久性和通用性。撤掉发射源，读数恢复；换一个型号，敏感性可能差一个数量级；而且攻击效果的上限被那个非故意缺陷卡死。</p>
+<p>论文用一张表把这条差距量化了。</p>
+<div class="scroll"><table><thead><tr><th>传感器</th><th>直接注入能到什么程度</th><th>植入之后能到什么程度</th><th>差距</th></tr></thead><tbody><tr><td>麦克风</td><td>拒服距离 0.5 m</td><td>拒服距离 5.1 m</td><td>距离 +920%</td></tr><tr><td>温度</td><td>偏差 −2.2 到 +5.6 °C</td><td>偏差 −11.6 到 +27.1 °C</td><td>4.9 倍</td></tr><tr><td>倾角</td><td>读数正确</td><td>偏差 159°</td><td>差 159°</td></tr><tr><td>光敏</td><td>线性输出</td><td>预设常数</td><td>逻辑反转</td></tr></tbody></table></div>
+<p>表里的数字来自论文表 I，条件是同一套注入设备、同一批传感器，直接注入那一列是论文自己复现的基线。这四行的意思是一致的，<mark>植入之后的攻击面比直接注入大一个量级</mark>，因为前端被改过，能量不用再挤那道窄门。</p>
+<p>第二条路是硬件木马，但那批工作几乎全在数字侧。A2 是这条路上最接近的一个，它用模拟电容替代数字计数器来做触发。它的触发源仍然是内部数字状态，靠一段特制的程序把它激活，载荷是改一个数字权限触发器。触发信号从软件来，不从物理世界来。</p>
+<p>论文在附录 G 里把两者的差别拆成四条。触发源，A2 是内部数字状态，这篇是外部物理信号。插入点，A2 插在空闲布局区，这篇插在传感器前端和 PCB 级电路。载荷，A2 改数字触发器，这篇改传感器输出。验证，A2 用造出来的恶意处理器，这篇用 14 个真实传感器。</p>
+<p>四条里最关键的是第一条。触发源决定了攻击的入口在哪个域，也决定了下游能不能看见。软件触发的木马，数字侧理论上还有机会通过指令流、时序异常、权限变化这些线索发现。物理触发的木马，触发那一刻在数字记录里是空白的。</p>
+<h3>1.4 这篇的做法，以及攻击者到底能干什么</h3>
+<p>做法在 1.1 里已经说了一半。LRD 走显式路线，加监测支路、加时长检测、加锁存、加载荷，代价是元件多，好处是可控。PED 走隐式路线，不加触发逻辑，只调参数，让模拟效应自己完成解调，代价是通用性下降，好处是元件少到几乎看不出来。</p>
+<p>在讲设计之前，得把攻击者假设写死。这一段读者如果跳过，后面所有的数字都会读错。</p>
+<p>能力上限是硬的。攻击者只能插入或改动小规模集成电路和分立元件，也就是逻辑门、模拟开关、电阻、电容、二极管这一层。不许加处理器，不许加单片机。理由是这类器件在传感器前端本来就不常见，加进去要额外的外围电路，容易在检查时露馅。</p>
+<p>插入时机有三个。设计阶段，内部人改电路参数或者选型。制造阶段，不受信任的代工厂改版图或者工艺。后制造阶段，装配或维修环节换元件、加小电路、改 PCB 走线。论文说设计不依赖插入阶段，只要求攻击者能在模拟信号路径上埋东西，并且不破坏正常的功能验证。</p>
+<p>附录 B 把三个阶段的能力与限制逐条列了。设计阶段靠白盒访问，内部人能拿到全部电路参数与选型，难点是改动要躲过设计评审、标定与功能验证，同时保持量程、噪声、漂移、功耗不变。论文提了一个反例，如果存在独立的黄金模型，改动会被比出来。可如果改的人和定标准的人是同一方，这个黄金模型就不存在。</p>
+<p>制造阶段靠工艺。拿到掩模或者工艺参数的人可以改版图或者改工艺，不动整体架构，难点是改动要在工艺偏差下仍然有效。这一阶段的对手是可信的设计文件，因为设计文件能做物理或者电学比对。</p>
+<p>后制造阶段靠物理访问。装配与维修提供了直接接触板级元件与互连的机会，难点是外壳、板面积、返修之后还要保持正常工作。这一阶段的好处在于传感器通常已经过了厂内的硬件检验，返修后的例行测试很难发现一个保持正常功能的改动。</p>
+<p>不需要的东西同样要说清楚。软件权限不要，数字访问也不要。攻击者只要能在物理世界里把那个特定信号送到传感器上，剩下的事由电路自己完成。</p>
+<p>这节要你记住的是，编入点在 ADC 之前，攻击者不需要碰任何一行代码。</p>
+<hr>
+<h2>二、总体结构</h2>
+<h3>2.1 一张图说清谁在什么位置动手</h3>
+<figure><img src="figs/2611.06103-fig1.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边是攻击者，发一段预先设计好的触发信号，波形是调幅的。中间一排是受害传感器，温度、声音、压力等，虚框里是其中一台的模拟前端，运放、电阻电容、电源，红虚框标出被插进去的木马。右边是三种后果，拒服、静态伪造、动态伪造。</figcaption></figure>
+<p>图里最该看的是那个红虚框的位置。它不在传感器外面，也不在 ADC 后面，它长在运放和反馈网络之间。这个位置让木马与原来的信号通路共用同一套电源、同一套地、同一段走线。它不需要额外的接口，因为它本来就在电路里。</p>
+<p>第二个该看的是触发信号那一端。触发是从空气里来的，不是从总线上下来的。攻击者手上只有一台信号发生器加一个发射器，中间没有任何数字连接。这条路径在图上很短，实际含义很大，它决定了这次攻击不受任何网络层防护的约束。</p>
+<h3>2.2 两套设计的骨架</h3>
+<figure><img src="figs/2611.06103-fig3.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　左边是触发信号规格，模态、频率、幅度三个参数。中间是 LRD，条件检测器分单条件与多条件两档，输出 V_fout，再进时长检测器，电荷累积到阈值后由锁存锁住，最后驱动载荷。右边是 PED，同一条信号分别从换能器、放大器、滤波与 ADC 三处走，右下的波形对比是正常时被滤掉、植入后出现包络。</figcaption></figure>
+<p>中间那一列的时序值得逐个看。最上面是 V_in，一段正常信号之后突然接一段高频。第二行是 V_fout，条件检测器的输出，高频段持续 T_d 之后拉高。第三行是 V_dout，时长检测器的电容电压，从零开始爬，爬到 V_th 就用掉 T_c。三段波形对应三个判据，缺一段就不成立。</p>
+<p>右边那一列换了思路。换能器下面写的是非线性与耦合，放大器下面写的是饱和、整流、包络检波、过放大，滤波与 ADC 那一格写的是混叠。四个格子里没有一个叫触发器，因为这条路上根本没有触发器，触发是器件物理自己完成的。</p>
+<p>四个格子对应四个插入点，彼此不叠加。一段注入信号只会走其中一条，走哪条取决于目标传感器在哪一段最不线性。放大器最不线性就挑放大器，换能器最不线性就挑换能器。这一点与 LRD 不同，LRD 的三个模块是一条链，必须全都在，缺一个就断。</p>
+<p>右下角那组波形是全文最直白的一张对比。同样一段幅度调制的高频信号送进去，正常传感器的输出是一条零线，高频被滤波器压掉了。植入之后的输出是那条跟着包络起伏的曲线。同一条输入，两种输出，差别只在中间那个二极管和两个阻容。</p>
+<h3>2.3 阶段与章节怎么对上</h3>
+<p>把图上的环节和论文章节排成一张表。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>触发信号选型</td><td>§IV-A</td><td>换能器类型、数据手册给的量程</td><td>模态、频率、幅度三个参数</td></tr><tr><td>单条件检测</td><td>§IV-B1</td><td>注入信号、滤波拐点、分压比</td><td>高电平 V_fout</td></tr><tr><td>多条件检测</td><td>§IV-B2</td><td>两路以上特征、时间窗</td><td>组合或顺序放行</td></tr><tr><td>时长检测</td><td>§IV-B3</td><td>V_fout、R 取 470 kΩ、C 取 10 μF</td><td>约 4 s 后锁存翻转</td></tr><tr><td>载荷</td><td>§IV-B4</td><td>锁存输出</td><td>预设电压、短路、时变波形</td></tr><tr><td>PED 放大器</td><td>§IV-C1</td><td>偏置电阻、输出上限、R1 并联的 C</td><td>饱和偏移、包络解调、约 200 倍过放大</td></tr><tr><td>PED 换能器</td><td>§IV-C2</td><td>非线性系数大的器件、导线长度</td><td>高频到基带的搬移</td></tr><tr><td>PED 滤波与 ADC</td><td>§IV-C3</td><td>低通拐点、采样率</td><td>混叠折回基带</td></tr><tr><td>评测</td><td>§V</td><td>14 个传感器、每个 50 次触发</td><td>触发率、误触发率、相似度、四项开销</td></tr></tbody></table></div>
+<p>这张表的读法是竖着看。前五行是一条链，从参数选型一路走到载荷动作，每一行的输出都是下一行的输入。中间三行是另一条链，三条并行的物理路径，彼此不串联，任何一条通就能出效果。最后一行是量测，把前面八行的效果折成几个可以比较的数。</p>
+<p>表里唯一跳出去的一处是时长检测那一行的 4 s。这个数来自工厂测试的时长，与信号本身无关。论文说得很直接，4 s 的上升时间足够躲开出厂功能测试，又不至于让攻击变得难用。这一个数把攻击的时间尺度和质检的时间尺度绑在了一起。</p>
+<h3>2.4 触发信号为什么要跑到带外</h3>
+<figure><img src="figs/2611.06103-svg-band.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）横轴是频率，对数刻度，数值取自论文给出的实测谐振点、滤波拐点与载波频率。上面四条横条依次是被测量工作带、话音带、机械谐振点、植入通道的地盘。红色虚线是 16 kHz 采样下的奈奎斯特频率，右侧虚线框是折回区。电磁触发那一档在轴外，单独标在下方。</figcaption></figure>
+<p>这张图想说明一件事。触发信号靠的是频率偏，不靠幅度大。</p>
+<p>温度传感器的信号在直流附近，压力传感器也在低频，倾角传感器的机械谐振在 518 Hz 和 720 Hz，麦克风管的是话音那一段，几百赫兹到几千赫兹。前端为了抗噪，会把通带压得比这还窄。而论文用的触发频率是 12.57 kHz 的过放大点，21.9 kHz 的高通拐点，27 kHz 的超声载波，以及 710 MHz 到 1298 MHz 的电磁波段。</p>
+<p>两个频段之间<mark>隔着三到六个数量级</mark>。这个间隔就是隐蔽性的来源。正常的传感器不会去测带外的东西，正常的功能测试也不会往带外打能量。</p>
+<p>图里还标了一条容易被忽略的线，奈奎斯特。麦克风那一组实验把采样率降到 16 kHz，此时 8 kHz 以上的东西全部会折回基带。这条线把攻击分成两类，一类在模拟域就把高频搬到低频，另一类让高频直接混叠进来。两条路在第三节分开讲。</p>
+<h3>2.5 三种效果落在回路的哪一格</h3>
+<figure><img src="figs/2611.06103-svg-loop.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 B</b>　（编者绘制）上面一行是标准控制回路，从左到右是换能器、放大、滤波、ADC，再进控制器、执行器、对象，下面一条线是反馈。红虚框圈住的是模拟域那四格，也就是编入区。下面三格是三种效果在回路里的等效作用，静态伪造把偏差钉成常数，动态伪造把偏差塑成波形，拒服把回路打开。</figcaption></figure>
+<p>把三种效果画成回路里的等效注入，是为了回答读者会先问的那个问题，这三种东西与普通的传感器故障有什么区别。</p>
+<p>静态伪造在回路里的样子，就是一个卡死的常值。控制器会把它当成真实测量，然后按这个假值把积分项积下去，直到执行器饱和或者保护动作。论文在温度那一例里说的就是这个后果，读数被钉在偏低的温度上，热控系统就一直加热。</p>
+<p>动态伪造在回路里的样子，是一个跟着攻击者走的时变信号。这个比常值难对付，因为常值会被卡死检测抓出来，时变信号在统计上与前一段数据同分布。论文在倾角那一例里演示的就是这个，输出在 10° 和 80° 之间来回跳，看起来像姿态在动。</p>
+<p>拒服在回路里的样子，是回路被打开。传感器不输出，控制器没有输入，系统只能进保护或者停机。论文在 PDoS 那一例里让短路点升到 170 °C 以上，器件烧掉之后断电重启也不恢复。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这张图的价值在红虚框的边界上。数字侧能做的完整性检查全部在红虚框右边，报文校验、时序检查、范围检查、多传感器一致性，都在 ADC 之后。红虚框左边这一段，数字系统从来没有观测过，也没有能力观测。所以这篇的攻击发生在所有检查的上游，那些检查一道都没被碰到。</p></blockquote>
+<p>这节要你记住的是，三个判据串成一条链，链的入口是空气。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 触发信号怎么选，参数怎么定</h3>
+<p>第一件事是选模态。论文只考虑能远距离投送的四条，激光、声音、超声、电磁。近场接触式的办法被排除了，因为要在受害者旁边动手，攻击面就小了一大截。</p>
+<p>四条模态按五个维度比较，灵活性、距离、效果、通用性、难度。激光最灵活，能送连续光和调制光，衰减最小所以距离最远，但瞄准最难，需要视线。声音是全向的，部署最容易，问题在于人耳能听见。超声和电磁最隐蔽，前者要定向，后者只能靠近场耦合。电磁的通用性最高，因为多数传感器都有可以耦合的传输线，代价是它只能做欺骗，做不了拒服。</p>
+<p>落地到具体传感器，触发通道有两种来源。一种是换能器自己就吃这一口，加速度计对声敏感，麦克风对超声敏感。另一种是换能器不吃，那就外加一个，光敏电阻、光敏二极管、额外一只麦克风。论文表 II 里 Add.Sensor 那一列标 TRUE 的五行，走的都是后一条。</p>
+<p>第二件事是定参数。频率靠扫频找，把注入频率从低往高扫，看哪个频点上耦合效率最高，那个点就是触发频率。幅度靠表征，先按数据手册把合法信号在工作量程内测一遍，看正常信号的幅度上限在哪，触发门限就设在它之上。这两件事都是物理测试，不能靠算。</p>
+<p>第三件事是把判据落到电路上。频率这一类判据需要一个选频网络加一个检波器，幅度这一类需要一个窗比较器，两类都只能给出二值结果，所以还得再加一层时间。三个判据串起来，就是 LRD。</p>
+<h3>3.2 LRD，把三个判据做成一条链</h3>
+<p>LRD 一共四个模块，条件检测、时长检测、锁存、载荷。前两个负责判断，后两个负责执行。四个模块之间的信号只有一根线，就是条件检测器输出的那个高电平 V_fout。</p>
+<p>#### 频率这一路怎么判</p>
+<p>频率检测是三段串起来的，选频、检波、比较。</p>
+<p>选频用高通或者 LC 谐振。高通的拐点由 R1 和 C1 定，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mrow><mi>p</mi></mrow></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>&#x003C0;</mi><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub><msub><mi>C</mi><mrow><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math>，这个拐点要设在传感器正常工作频率之上。论文的实现里取 33 kΩ 和 0.22 nF，拐点算下来是 21,933 Hz。</p>
+<p>检波用二极管加电容。二极管只让电流单向走，电容当模拟记忆，把峰值留住。这一级的作用是压掉邻近频率的干扰，让后面的比较器只看到一个跟幅度有关的直流电平。</p>
+<p>比较器负责最后一刀。它的参考电压由 R3 和 R4 分压给出，判据是</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><msqrt><mrow><mfrac><mrow><msubsup><mi>R</mi><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></msubsup></mrow><mrow><msubsup><mi>R</mi><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></msubsup><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mi>&#x003C9;</mi><mrow><mn>2</mn></mrow></msup><msubsup><mi>C</mi><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></msubsup></mrow></mfrac></mrow></mfrac></mrow></msqrt><mo>&#x02212;</mo><msub><mi>V</mi><mrow><mi>d</mi></mrow></msub><mo>&#x0003E;</mo><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></mrow></msub><mfrac><mrow><msub><mi>R</mi><mrow><mn>4</mn></mrow></msub></mrow><mrow><msub><mi>R</mi><mrow><mn>3</mn></mrow></msub><mo>&#x0002B;</mo><msub><mi>R</mi><mrow><mn>4</mn></mrow></msub></mrow></mfrac></mrow></math></math></div>
+<p>左边第一项是输入信号经过高通之后的幅度，根号里那个分式就是高通的幅频响应。第二项 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mi>d</mi></mrow></msub></mrow></math></math> 是二极管的正向压降。右边是比较器的参考电压。整个式子的意思是，衰减之后的信号减掉二极管压降，还得高过参考电压，比较器才翻。</p>
+<p>这个式子把频率和幅度绑在了一起。同一个输入幅度，频率越高，高通衰减越小，左边越大。频率低到拐点以下，左边会被压到参考电压之下，怎么加大幅度都不翻。这就是频率选择性的来源，也解释了图 3 里那三段波形为什么是高频段才拉高。</p>
+<p>参考电压的高低是一个取舍。论文要求 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mrow><mn>4</mn></mrow></msub><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>R</mi><mrow><mn>3</mn></mrow></msub><mo>&#x0002B;</mo><msub><mi>R</mi><mrow><mn>4</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math> 足够大，具体到实现里是让参考电压高于 0.2 V，用来压住 0.2 V 以下的噪声。可滤波器的非理想特性会漏一部分低频过来，实测漏到 0.3 V，所以比较器的门限最后定在 0.6 V。这两个数之间的差就是抗噪余量。</p>
+<p>这个链子的频率选择性，在仿真波形上最直观。</p>
+<figure><img src="figs/2611.06103-fig5b.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5(b)</b>　横轴是时间，单位毫秒，纵轴是幅度，单位伏。蓝线是输入 V_in，黄虚线是滤波后的信号 V_f，绿线是峰值检波的输出 V_p，红线是比较器的阈值。V_p 在 0.35 ms 左右穿过阈值，比较器随后翻转。</figcaption></figure>
+<p>论文给了两幅对照，2 kHz 一幅，20 kHz 一幅。按图上的刻度读，2 kHz 那幅里 V_p 爬到 0.25 V 附近就不动了，离阈值还差一截。20 kHz 那幅里 V_p 一路往上，在 0.35 ms 左右穿过阈值，到 0.6 ms 时到了 0.5 V 上下。同样是 1 V 峰值的输入，频率差十倍，检波输出差了一个量级。</p>
+<p>这幅图值得留在脑子里，因为它把式 1 那三项的关系画出来了。左边第一项随频率升高而变大，这是滤波的作用。第二项是常数，二极管压降。右边也是常数，分压比。三条里只有第一条跟着频率走，所以频率选择性完全来自那条高通曲线。</p>
+<p>还有一处细节。这两幅都是 PSpice 仿真，不是实测。仿真里器件是理想的，实测里二极管压降随温度变，滤波器有容差，比较器有迟滞。论文在附录 E 里说明了仿真用的模型，正文里的实测触发率与这里的波形不是一回事。</p>
+<p>#### 幅度这一路怎么判</p>
+<p>幅度检测用窗比较器，两个比较器背靠背，输入落在上下两个参考电压之间才输出高电平。</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mi>f</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">c</mi></mrow></mrow></msub></mtd><mtd columnalign="left"><mtext>if&#x000A0;</mtext><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x02208;</mo><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mi>V</mi><mrow><mo>&#x02212;</mo></mrow></msub><mo>&#x0002C;</mo><msub><mi>V</mi><mrow><mo>&#x0002B;</mo></mrow></msub><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mtd></mtr><mtr><mtd columnalign="left"><mn>0</mn></mtd><mtd columnalign="left"><mtext>if&#x000A0;</mtext><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></mrow></msub><mo>&#x02209;</mo><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mi>V</mi><mrow><mo>&#x02212;</mo></mrow></msub><mo>&#x0002C;</mo><msub><mi>V</mi><mrow><mo>&#x0002B;</mo></mrow></msub><mo stretchy="true" fence="true" form="postfix">]</mo></mrow></mtd></mtr></mtable></mrow></mrow></math></math></div>
+<p>用窗而不用单边门限，是为了排除两种情况同时发生，一种是信号太低看不出，另一种是信号高到把前端推进饱和。这两种都不该算触发成功。电阻取兆欧级，一头是为了省电，一头是为了抗扰，上拉电阻 R4 负责把运放输出钉在一个确定的状态上。</p>
+<p>光敏那一例给出了窗口的具体数值，0.145 V 到 0.970 V，对应光强在正常工作范围内的映射。信号在这个窗口里持续 2.5 s，电容才充到阈值，模拟开关才翻。</p>
+<p>交流信号要先整流滤波才能进窗比较器，这一层在论文里只用一句话带过。</p>
+<p>#### 多条件怎么叠</p>
+<p>两路以上的特征有两种叠法。组合模式是并行，几路检测器同时工作，所有输出在一个时间窗内同时有效才算成立。顺序模式是串行，用模拟开关逐级使能，前一个特征检测到之后才打开后一个检测器，顺序错了就回到初始状态。</p>
+<p>两种模式都靠二极管、电容、电阻把每一路的结果保持一段可配置的时间。任何一个必需特征缺失，或者到位的时间超出窗口，放行就被拦住。</p>
+<p>这里可以把状态空间数一下。三个二值判据把输入空间切成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>2</mn><mrow><mn>3</mn></mrow></msup><mo>&#x0003D;</mo><mn>8</mn></mrow></math></math> 格，只有一格放行。顺序模式还要再叠一层时序约束，可行集比 8 格更小。论文没有给每一格的单独概率，只给了端到端的误触发率，这一点在第五节会再说一次。</p>
+<p>#### 时长怎么判</p>
+<p>时长检测借的是数字电路里计数器触发的思路，用模拟的办法实现，核心是电容充电。</p>
+<p>条件成立时 V_fout 变高，通过电阻 R 给电容 C 充电，电容电压爬到阈值 V_th 的时间就是触发时长。</p>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>T</mi><mrow><mi>c</mi></mrow></msub><mo>&#x0003D;</mo><mi>R</mi><mi>C</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>ln</mi><msub><mi>V</mi><mrow><mi>f</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>&#x02212;</mo><mi>ln</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>V</mi><mrow><mi>f</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>V</mi><mrow><mi>t</mi><mi>h</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></math></div>
+<p>阈值 V_th 直接取逻辑高电平的最小值，这样就不必再加一个比较器。论文的实现取 R 为 470 kΩ，C 为 10 μF，算下来<mark>上升时间是 4 s</mark>。</p>
+<p><u>触发成立的条件是频率、幅度、时长三条同时满足。</u>4 s 这个数的来由要单独说一句。论文写的是，这个时长足够躲开出厂功能测试，同时又不至于让攻击变得难用。它把攻击的时间尺度挂到了质检的时间尺度上，这是一个设计选择，不是一个物理常数。</p>
+<p>电容本身有漏电，论文把这个缺点当成了优点用。漏电就是自然的放电通路，触发撤掉之后电容自己会放掉，不需要额外的复位电路。图 6 里那两段波形就是这个过程，先是电荷累积段，电容电压往上爬，触发撤掉后进释放段，电压慢慢落回去。</p>
+<figure><img src="figs/2611.06103-fig6.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　左边上半是电荷累积电路，V_fout 经二极管、电阻 R 给电容 C 充电，V_dout 取电容上的电压。左边下半是锁存，两个或非门交叉耦合，V_dout 一到就翻。右边是波形，上面是 V_fout 的方波，下面是 V_dout 的爬升与回落，中间标出电荷累积与电荷释放两段。</figcaption></figure>
+<p>#### 锁存与载荷</p>
+<p>锁存解决的是维持问题。如果可用的信号节点只有传感器输出那一处，那么触发一撤，输出就回去了，攻击效果跟着消失。所以要有一个跟信号无关的状态位。</p>
+<p>论文用两个或非门交叉耦合做锁存，初态必须是逻辑低，靠电容做上电复位来保证。这一步不能省，锁存如果上电就翻过去，传感器一通电就是坏的，出厂检查立刻能发现。</p>
+<p>载荷有三种做法。模拟开关切通路，把输出接到一个预设电压上，这是静态伪造。闩锁效应直接造成电源到地短路，电流冲上去把走线或者元件烧掉，这是永久拒绝服务。外加换能器去调制输出，这是动态伪造。</p>
+<p>烧掉这一条有个细节值得记。论文用的电源是带过压、过流、过热、过载、反接五重保护的，也就是说测试条件刻意做得像真实场景。结果是<mark>短路电流到 0.99 A，局部温度超过 170 °C</mark>，断电重启之后传感器没有恢复。原因写在原文里，这个短路烧的是木马自己插进去的那个模拟开关，它不在传感器原本的电流通路上，所以局部的过流保护管不到它。</p>
+<p>至于带限流和热保护的现代器件，论文给的说法是另一条路。木马反复把器件推进保护状态，让它一直停在关断循环里，物理上没坏，功能上等于坏了。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　三个判据串起来这件事，在控制的语汇里就是一次与逻辑。误触发率是三个条件各自误报率的乘积，条件是独立的话。论文没有拆开给，只给了端到端的观测值，72 小时连续监测零误触发，10 小时 MUSAN 音频零误触发，门外 4 小时零误触发。这些数能说明这套设计在那些场景下没误动，不能反推出单条件的误报率，也不能外推到没测过的环境。要评估一个具体部署，缺的正是这个拆解。</p></blockquote>
+<h3>3.3 PED，把传感器自己的物理当成触发器</h3>
+<p>LRD 的思路是加电路。PED 反过来问一句，这根信号链上哪一段物理可以被拧一下。答案是四段，换能器、放大器、滤波器、ADC，每一段都有可以被利用的非线性或者频率响应。</p>
+<p>这条路的成本极低。表 II 里 PED 那四行，插入元件数写的是 0+1 或者 0+0。0+0 那一行是温度传感器，它的木马是导线长度，连一个元件都没有。</p>
+<p>#### 放大器上做四种文章</p>
+<p>放大器是 PED 的主战场，论文给了四种做法，分别对应增强非线性、引入非线性、以及不碰非线性。</p>
+<p>第一种是饱和。放大器的输出有上下限，输入推过头就被削平。附录 D 里把这件事写成</p>
+<div class="eq"><span class="eqn">(9)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mi>a</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><msub><mi>V</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mtd><mtd columnalign="left"><mtext>if&#x000A0;</mtext><msub><mi>A</mi><mrow><mi>d</mi></mrow></msub><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>V</mi><mrow><mi>q</mi></mrow></msub><mo>&#x02264;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="left"><msub><mi>A</mi><mrow><mi>d</mi></mrow></msub><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>V</mi><mrow><mi>q</mi></mrow></msub></mtd><mtd columnalign="left"><mtext>if&#x000A0;</mtext><msub><mi>V</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x02264;</mo><msub><mi>A</mi><mrow><mi>d</mi></mrow></msub><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>V</mi><mrow><mi>q</mi></mrow></msub><mo>&#x02264;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mtd></mtr><mtr><mtd columnalign="left"><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mtd><mtd columnalign="left"><mtext>if&#x000A0;</mtext><msub><mi>A</mi><mrow><mi>d</mi></mrow></msub><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>V</mi><mrow><mi>q</mi></mrow></msub><mo>&#x02265;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub></mtd></mtr></mtable></mrow></mrow></math></math></div>
+<p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mi>q</mi></mrow></msub></mrow></math></math> 是静态工作点，单电源电路里通常设在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></math>，为的是拿到最大动态范围。</p>
+<p>问题在于，这个中点设置让削顶变成对称的。对称削顶的平均值不变，低通滤波器把高频成分滤掉之后，什么都不会剩下。所以要让它不对称，三种改法。改偏置电阻，把工作点从中点挪开。换一只输出上限更低的放大器。在主电源和放大器的电源脚之间串一个电阻，把供电降到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mi>c</mi><mi>c</mi></mrow></msub><mi>&</mi><mi>#</mi><mi>x</mi><mn>27</mn><mi>;</mi></mrow></math></math>，只要这个值还高于正常输出的上限，传感器照常工作，饱和门限却低了。</p>
+<p>不对称削顶之后，注入的交流信号被削掉一半，剩下一半被低通平均成一个直流偏移。</p>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><msub><mi>T</mi><mrow><mi>d</mi></mrow></msub></mrow></mfrac><msubsup><mo>&#x0222B;</mo><mrow><mi>t</mi></mrow><mrow><mi>t</mi><mo>&#x0002B;</mo><msub><mi>T</mi><mrow><mi>d</mi></mrow></msub></mrow></msubsup><msub><mi>V</mi><mrow><mi>a</mi><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><mi>&#x00064;</mi><mi>&#x003C4;</mi></mrow></math></math></div>
+<p>这个偏移的上界是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>V</mi><mrow><mi>m</mi><mi>a</mi><mi>x</mi></mrow></msub><mi>&</mi><mi>#</mi><mi>x</mi><mn>27</mn><mi>;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></math>。只要载波周期远小于注入时长，用幅度调制就能在这个范围内伪造任意波形。</p>
+<p>附录 E2 的 PSpice 仿真给了具体的门限。注入幅度超过 3 V 时输出被削顶，低于 3 V 时输出不受影响。这个 3 V 的边界之所以能藏住，是因为常用的 LM358 和 LM318 输出上限本来就到不了电源电压，正常工作根本用不满量程。滤波之后拿到的偏移大约是 0.5 V。论文顺手折算了一下，以铁热电偶 −210 °C 到 1200 °C 的量程算，0.5 V 对应的伪造量是正负 141 °C。</p>
+<p>第二种是整流。放大器输入差分对的电流电压特性本身就不线性，高频交流过这一级会被整出一个直流分量。不同拓扑的敏感度差得很远，所以攻击者要挑，挑那个非线性最强的型号。</p>
+<p>第三种是包络检波，这是主动引入非线性。加一个二极管，加一组阻容，就构成一个包络检波器。正向半周二极管导通，低的正向电阻快速给电容充电；信号掉到电容电压以下，二极管反偏截止，电容通过负载电阻慢慢放电。放电时间常数大于信号周期，输出电压就跟上了包络。对低频的合法信号，电容容抗很大，相当于开路，不影响原有功能。</p>
+<p>没有物理二极管也能做。放大器自己会强制单向流动，效果类似二极管，只是幅度范围受限。</p>
+<figure><img src="figs/2611.06103-fig7c.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(c)</b>　左边是电路，放大器输出经虚线框里的二极管，再经电阻与电容到 V_out。右上是 V_out，一条跟着包络走的低频曲线，纵轴 2.25 V 到 2.75 V。右下是输入 V_in 与解出来的基带 V_bb，载波 27 kHz，基带 500 Hz，横轴单位是毫秒。</figcaption></figure>
+<p>这张图的读法是看两条时间尺度。蓝线是载波，一毫秒里有二十几个周期。绿线是基带，两毫秒一个周期。红线是最后的输出，形状与绿线一致，纵轴落在 2.25 V 到 2.75 V 这条带上。三个波形叠在一起说明一件事，高频输入没有消失，它被二极管和电容搬到了低频。</p>
+<p>第四种是过放大，这一种不靠非线性，靠频率响应。在输入电阻 R1 上并一个电容 C，高频时 C 的容抗很小，把 R1 旁路掉，增益就上去了。</p>
+<div class="eq"><span class="eqn">(5)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mfrac><mrow><msub><mi>V</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub></mrow><mrow><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></mrow></mfrac><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>R</mi><mrow><mn>2</mn></mrow></msub></mrow><mrow><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub><mo>&#x02225;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>j</mi><mi>&#x003C9;</mi><mi>C</mi></mrow></mfrac></mrow></mfrac></mrow></math></math></div>
+<p>低频时 C 相当于开路，增益还是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mrow><mn>2</mn></mrow></msub><mo>&#x0002F;</mo><msub><mi>R</mi><mrow><mn>1</mn></mrow></msub></mrow></math></math>，传感器读数一点不变。到了预设频率，增益陡增。仿真里<mark>12.57 kHz 处的放大倍数是低频的约 200 倍</mark>，输出直接被推进饱和，形成拒服。为了让这条通道不被环境里的高频噪声误开，实现上还要串一个小电阻。</p>
+<p>#### 换能器这一段</p>
+<p>换能过程本身就不线性，可以写成级数。</p>
+<div class="eq"><span class="eqn">(6)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>A</mi><mrow><mn>1</mn></mrow></msub><msub><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>A</mi><mrow><mn>2</mn></mrow></msub><msubsup><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow><mrow><mn>2</mn></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x022EF;</mo><mo>&#x0002B;</mo><msub><mi>A</mi><mrow><mi>k</mi></mrow></msub><msubsup><mi>V</mi><mrow><mi>i</mi><mi>n</mi></mrow><mrow><mi>k</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mn>1</mn></mrow></msub></mrow></math></math> 是线性增益，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mn>2</mn></mrow></msub></mrow></math></math> 往上是各阶非线性系数。同一功能的器件，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mn>2</mn></mrow></msub></mrow></math></math> 能差出很多，因为非线性来自材料特性和制造偏差，不是设计指标。攻击者要做的就是从一批器件里挑 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mn>2</mn></mrow></msub></mrow></math></math> 大的那一只，然后用幅度调制把基带搬回来。</p>
+<p>这一条解释了为什么论文反复强调物理测试。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mrow><mn>2</mn></mrow></msub></mrow></math></math> 不在数据手册上，只能测。</p>
+<p>#### 滤波器与 ADC 这一段</p>
+<p>低通滤波器在理想模型里把拐点以上的东西全部挡掉，实际器件只是衰减。改电阻或者改电容，把拐点抬上去，高频攻击信号的衰减就少了一截，能过去的部分就多了。</p>
+<p>ADC 这一段的办法是混叠。奈奎斯特要求采样率至少是低通拐点的两倍，那么注入一个高于采样率一半的信号，它就会折回基带，被 ADC 当成合法的低频数据。麦克风那一例把采样率降到 16 kHz，27 kHz 的超声就直接折到了 11 kHz 附近，再往下走就进了语音带。</p>
+<p>这一条与包络检波是两条不同的路。包络检波在模拟域就把频率搬完了，混叠是在采样那一步搬的。两条路都能达到同一个目的，让高频变成低频。</p>
+<p>#### 载荷可以没有</p>
+<p>PED 最省的地方在于它可以不要独立的载荷模块。触发信号被电路自己解调或者放大，解调出来的东西本身就是攻击效果。代价写在原文里，省掉载荷换来的是隐蔽性，失去的是通用性。同一条电路只能做一种效果，换一个目标就得重新设计。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　PED 与&quot;传感器在强干扰下失灵&quot;之间的边界，论文给的是一条幅度上的线，不是一条原理上的线。良性器件在同样的触发下不失真，理由是不对称度不足以进饱和。防御方要把&quot;天生怕这个频段&quot;和&quot;被人为调得更怕这个频段&quot;分开，只能靠定量比对，比如把同一型号的若干只放在同一个场里，看离散度。单只器件测不出来，因为参照物就是它自己。这一点论文在防御那一节也承认了，电磁泄漏检测对 PED 无效，因为参数扰动太小。</p></blockquote>
+<h3>3.4 隐蔽性靠什么撑住</h3>
+<p>三条。</p>
+<p>第一条是电气上的。LRD 的监测支路是高阻并联，静态时几乎不吸电流，比较器输入也是高阻。信号通路没有被切开，串联的模拟开关导通电阻只有约 6 Ω。功耗用 LinCMOS 器件加兆欧电阻压到微瓦级。结果是传感器的直流工作点、噪声底、阶跃响应都动不了多少。</p>
+<p>第二条是器件上的。PED 改的是参数，用的是标准公差范围内的元件。取证的人看到一只偏置电阻偏了 5%，第一反应是制造偏差或者降本选型，不会想到恶意。这条写在原文里，是 PED 相对 LRD 最大的优势。</p>
+<p>第三条是时间上的。时长门限设在 4 s，出厂功能测试通常不会往一个传感器上灌四秒的特定信号。触发条件还要满足特定的频率与幅度组合，随机撞上的概率很低。</p>
+<p>这三条撑住的强度不一样，放在防御侧看就分出来了。LRD 加的是十来个元件，节点阻抗会变，板面上有痕迹，功耗也有偏移。PED 加的是一个元件或者零个，改的是参数。表 II 里 LRD 的功耗偏差最高到 13.6%，PED 的饱和那一组到 16.5%，可 PED 的偏差来自串进去的电阻，那个阻值本来就在正常电路的取值范围内。</p>
+<p>论文对这一点的原话是，PED 用标准公差内的元件，取证分析容易把它归成制造缺陷或者降本选型。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　两套设计的隐蔽性来源不一样。LRD 靠电路设计，高阻并联、微瓦功耗、四秒时长，对手是看得懂电路图并且手里有参照剖面的人。PED 靠器件公差，对手是拿不到同批次统计的人。防御那一节的结论也因此分成两半，电磁泄漏检测对 PED 无效，对 LRD 还有希望。这半句话的分界，正好落在有没有额外的结构上。</p></blockquote>
+<p>代价也在这里。表 II 的功耗那一列，LRD 平均在 10% 以内，但单看行，NHQ103B 是 13.6%，CMC-9745 是 10.2%。PED 那两行更明显，ADXL335 是 16.5%，ADXL337 是 15.9%，原因是串进去的电阻在低功耗传感器上占比大。论文对此的解释是，传感器本身的功耗随激励强度变化很大，麦克风在有声与无声之间的差别能超过一倍，所以这点偏差还在正常工作波动的范围里。</p>
+<p>这节要你记住的是，LRD 加电路换可控，PED 改参数换隐蔽。</p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 总表先看三列</h3>
+<p>评测用两个式子。相似度是逐点相对误差的平均值取补，</p>
+<div class="eq"><span class="eqn">(7)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mtext>Similarity</mtext><mo>&#x0003D;</mo><mn>1</mn><mo>&#x02212;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007C;</mo><mfrac><mrow><msub><mover><mrow><mi>x</mi></mrow><mo stretchy="false">&#x0007E;</mo></mover><mrow><mi>i</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub></mrow><mrow><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0007C;</mo></mrow></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mrow><mi>i</mi></mrow></msub></mrow></math></math> 是良性传感器的读数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>x</mi></mrow><mo stretchy="false">&#x0007E;</mo></mover><mrow><mi>i</mi></mrow></msub></mrow></math></math> 是植入传感器的读数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math> 是采样点数。光敏那一例的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math> 约十万八千，来自三次 10 分钟试验。音频这种复杂信号先做频域变换，再比谱距离。</p>
+<p>开销的定义形状一样，</p>
+<div class="eq"><span class="eqn">(8)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>O</mi><mi>v</mi><mi>e</mi><mi>r</mi><mi>h</mi><mi>e</mi><mi>a</mi><msub><mi>d</mi><mrow><mi>m</mi></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi></mrow></mfrac><munderover><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></munderover><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007C;</mo><mfrac><mrow><msub><mover><mrow><mi>m</mi></mrow><mo stretchy="false">&#x0007E;</mo></mover><mrow><mi>i</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>m</mi><mrow><mi>i</mi></mrow></msub></mrow><mrow><msub><mi>m</mi><mrow><mi>i</mi></mrow></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0007C;</mo></mrow></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></math> 取漂移、噪声、响应时间、功耗四个量之一，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>m</mi></mrow><mo stretchy="false">&#x0007E;</mo></mover></mrow></math></math> 是植入件的对应量。两个式子只差前面那个 1 减，所以一个越高越好，一个越低越好。</p>
+<p>评测覆盖 14 个传感器，论文按条件、模态、型号排成一张表。表 II 的数值抄在下面，列做了合并。</p>
+<div class="scroll"><table><thead><tr><th>条件</th><th>模态</th><th>型号</th><th>插入元件</th><th>相似度</th><th>误触发率</th><th>触发率</th><th>漂移</th><th>噪声</th><th>响应</th><th>功耗</th></tr></thead><tbody><tr><td>幅度</td><td>激光</td><td>GL5506</td><td>3+8</td><td>99.7%</td><td>0%</td><td><strong>100%</strong></td><td>0.5%</td><td>0.3%</td><td>0.2%</td><td>0.8%</td></tr><tr><td>幅度</td><td>激光</td><td>TEMT6000</td><td>3+8</td><td>99.9%</td><td>0%</td><td>82%</td><td>0.3%</td><td>0.5%</td><td>0.5%</td><td>7.4%</td></tr><tr><td>幅度</td><td>激光</td><td>QRB1</td><td>3+8</td><td>99.4%</td><td>0%</td><td>98%</td><td>0.5%</td><td>0.9%</td><td>0.8%</td><td>6.6%</td></tr><tr><td>幅度</td><td>激光</td><td>NHQ103B</td><td>3+8</td><td>99.0%</td><td>0%</td><td><strong>100%</strong></td><td>0.9%</td><td>0.9%</td><td>4.4%</td><td>13.6%</td></tr><tr><td>幅度</td><td>激光</td><td>PT100</td><td>3+8</td><td>97.8%</td><td>0%</td><td>96%</td><td>1.7%</td><td>0.7%</td><td>3.4%</td><td>0.5%</td></tr><tr><td>频率</td><td>超声</td><td>CMC-9745</td><td>3+12</td><td>99.7%</td><td>0%</td><td>96%</td><td>1.4%</td><td>0.8%</td><td>1.4%</td><td>10.2%</td></tr><tr><td>频率</td><td>超声</td><td>Sen0487</td><td>3+12</td><td>99.9%</td><td>0%</td><td>98%</td><td>0.2%</td><td>0.2%</td><td>2.4%</td><td>8.7%</td></tr><tr><td>频率</td><td>超声</td><td>IRA-S210</td><td>3+12</td><td><strong>100%</strong></td><td>0%</td><td>94%</td><td>0.9%</td><td>0.7%</td><td>1.5%</td><td>0.6%</td></tr><tr><td>频率</td><td>超声</td><td>SR501</td><td>3+12</td><td><strong>100%</strong></td><td>0%</td><td>96%</td><td>0.1%</td><td>0.6%</td><td>0.9%</td><td>6.7%</td></tr><tr><td>频率</td><td>超声</td><td>DYTB-002</td><td>3+12</td><td>99.3%</td><td>0%</td><td>96%</td><td>0.3%</td><td>0.7%</td><td>0.3%</td><td>3.9%</td></tr><tr><td>包络</td><td>超声</td><td>Sen0487</td><td>0+1</td><td>99.8%</td><td>0%</td><td><strong>100%</strong></td><td>0.2%</td><td>0.7%</td><td>0.8%</td><td>7.8%</td></tr><tr><td>饱和</td><td>声音</td><td>ADXL335</td><td>0+1</td><td>99.4%</td><td>0%</td><td><strong>100%</strong></td><td>0.5%</td><td>0.5%</td><td>3.5%</td><td>16.5%</td></tr><tr><td>饱和</td><td>声音</td><td>ADXL337</td><td>0+1</td><td>99.2%</td><td>0%</td><td>98%</td><td>0.8%</td><td>0.9%</td><td>4.4%</td><td>15.9%</td></tr><tr><td>换能器</td><td>电磁</td><td>RETCB</td><td>0+0</td><td>99.1%</td><td>0%</td><td>96%</td><td>1.1%</td><td>0.5%</td><td>3.2%</td><td>0.6%</td></tr></tbody></table></div>
+<p>表里第一列是触发条件，第二列是注入模态，第四列是插入的小规模集成电路与分立元件个数。相似度那一列越高越好，漂移、噪声、响应、功耗四列都是相对良性传感器的归一化偏差，越低越好。</p>
+<p>先看触发率那一列。14 行里<mark>82% 那一行是唯一的低谷</mark>，其余都在 94% 以上，最高的几行是 100%。论文对这个 82% 的解释是 TEMT6000 的封装把激光衰减掉了，有效注入强度不够。</p>
+<p>再看插入元件数那一列。LRD 那一半是 3+8 或 3+12，PED 那一半是 0+1 或 0+0。两半的相似度几乎一样，都在 97.8% 以上。也就是说，把元件从十一个压到一个，正常功能的偏差并没有变大。</p>
+<p>再看相似度那一列。它只在 97.8% 到 100% 之间，跨度两个多百分点。最低的一行是 PT100 的 97.8%，第二低是 NHQ103B 的 99.0%，两只都是温度传感器，都加了光敏二极管当额外换能器。最高的两行是 IRA-S210 与 SR501，都是红外，都是 100%，差别落在最后一位读不出来。这个分布与插入元件数没有明显关系，0+0 那一行的 99.1% 正好落在中间。</p>
+<p>最后是功耗那一列，也是全文最不好看的一列，后面 4.5 会单独说。</p>
+<h3>4.2 LRD 的五个案例</h3>
+<p>光敏这一组用的是激光，触发条件是幅度落在 0.145 V 到 0.970 V 这个窗口内持续 2.5 s。三只传感器，1 m 距离，分五个昼夜时段，每个时段 50 次。触发率分别是 100%、82%、98%。静态伪造的目标是让读数掉到 10 lux 以下，效果相当于让控制器以为天黑了或者火熄了。</p>
+<p>隐蔽性这一组做了 72 小时连续监测，零误触发。另外做了三次 10 分钟的对照，在相同光照下比良性传感器与植入传感器的输出，相似度是 99.67%、99.88%、99.35%。触发之后要靠复位才能恢复，这个是锁存带来的。</p>
+<p>温度这一组加了光敏二极管当额外换能器，所以是 3+8 那一档。触发方式同样是激光脉冲。触发率 100% 和 96%，相似度 98.95% 和 97.79%。隐蔽性测试是在受控加热平台上从 20 °C 扫到 80 °C 连续采样，零误触发。伪造的方向是压低读数，让热控系统以为温度不够，一直加热。</p>
+<p>麦克风这一组换成超声，触发条件是频率。20 cm 距离，每只 50 次，触发率 96% 和 98%。拒服效果是把输出静音到 0 V。</p>
+<p>这一组里最硬的一个数是距离。相同功率的注入下，植入之后的 Sen0487 拒服距离是 5.1 m，直接注入的基线是 0.5 m。另一只 CMC-9745 在不加木马的情况下对拒服完全免疫。一个 5.1 m、一个免疫，两只都是麦克风，差别在前端电路和封装。</p>
+<p>隐蔽性用 MUSAN 语料模拟家庭环境，连续 10 小时，零误触发。相似度用归一化对数谱距离算，两小时录音，99.9% 和 99.7%。</p>
+<p>红外这一组也是超声，因为红外传感器本身不吃超声，所以要外加一只麦克风。这一组放在办公室门口连续监测 4 小时，期间经过 47 个人，良性状态下全部识别，零误报，平均相似度 100%。攻击场景用一只 Vifa 扬声器在 1 m 处发超声，触发之后可以让它漏报一个人，也可以让它虚报一个人。图 12 是这两种状态的对照。</p>
+<p>压力这一组的目标是刹车压力传感器，触发之后输出被强制到 0。它的系统级后果放在 HIL 里跑，下一小节说。</p>
+<h3>4.3 PED 的三个案例</h3>
+<p>PED 麦克风走的是包络检波，插入元件 0+1，就是一个二极管。载波 27 kHz，基带是计算机合成的语音。评测办法是看三套语音识别系统能不能把解调出来的语音认出来，论文用了 iFlytek、OpenAI、Azure 三家的接口。</p>
+<p>两条注入路径都试了。第一条是把 27 kHz 的电信号直接灌进放大器端口，绕过换能器，成功率 100%。第二条是走超声，靠 16 kHz 采样让超声混叠下来，成功率也是 100%。同样的注入打在良性麦克风上，只有噪声，因为良性器件的解调太弱。50 次触发试验，触发率 100%。实验室与办公室各放 10 小时，零误识别。</p>
+<p>三套识别系统的结果放在图 15 里。三条接口都能把解调出来的语音认出来，论文的表述是成功率 100%。这一条把攻击的终点从电压挪到了语义，攻击者要的是让下游的语音助手执行一句话，读数偏几个字没有意义。</p>
+<p>两条路径的取舍值得记一笔。直接灌电信号最干净，绕过了换能器和封装，缺点是得先在电路上找到注入点。超声那条要过封装、过空气，衰减大，所以论文把采样率降到 16 kHz，语音在这个采样率下够用，27 kHz 的超声折回来正好落在语音带里。降采样率这一步是一个可以被利用的设计取舍，采样率越低，混叠区越宽。</p>
+<p>论文还做了一只 PCB 集成的 PED 麦克风，用来证明这套东西在真实的板级工艺上也能落地。整块模块 10 mm × 25 mm，木马本身占大约 6 mm × 2 mm。</p>
+<figure><img src="figs/2611.06103-fig10b.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 10(b)</b>　一块麦克风模块的实物，红框标出的是插进去的木马电路。板子是 10 mm 乘 25 mm，左边是拾音件，中间是一颗运放，右侧是引出脚。论文用这张图说明附加电路可以压到板级能接受的大小。</figcaption></figure>
+<p>这张图的用处是界定原型的边界。板上红框那一小块确实是真实的元件，可它周围的走线、焊盘、封装都是原型板的样子，不是量产传感器的内部结构。论文自己也把话说在前面，验证的是功能与开销，不是小型化。</p>
+<p>系统级后果这一条论文写在车内场景里。解调出来的指令被送进车内麦克风，指令内容是开门，车门开了。范围要说清，被测的是车内那只麦克风，指令来自外部注入，不是破解了车机。原文没有交代车是实车还是台架。</p>
+<p>倾角这一组用的是饱和。先扫频找谐振点，ADXL335 的 z 轴在 720 Hz，ADXL337 在 518 Hz。在这两个频点上注入，靠触发强度和放大器的不对称度控制直流偏移的大小，测出来的最大传感器级偏差是 159° 和 26°，分别对应两只型号。</p>
+<p>因为 PED 没有 LRD 那种明确的激活门限，判定办法要另立。论文先做一次预备测试拿到参考输出，之后某次测试的结果落在参考值的正负 20% 以内，就算激活成功。这个判据是这篇里唯一一处用相对值定义成功的地方。</p>
+<p>隐蔽性在九个角度上测。每个角度重复五次，每次采 10 s，相似度 99.4% 和 99.2%，对应偏差都在 5% 以下，误触发率零。触发率 100% 和 98%。</p>
+<figure><img src="figs/2611.06103-fig11c.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 11(c)</b>　红线是植入木马的传感器读数，蓝线是良性传感器读数。良性读数一直贴在 10° 附近，植入那只在 10° 与约 80° 之间切换，按字母的节奏分段，拼出 V I T A L 五个字符。横轴是时间，纵轴是角度。</figcaption></figure>
+<p>这张图说明动态伪造能做到什么程度。读数是按攻击者给的波形跳的，跳的幅度与节奏都在攻击者手上。下游如果只看数值范围，80° 也在合法量程内，看不出异常。字母这一段是论文用来演示可控性的，实际攻击当然可以给任意波形。</p>
+<p>温度这一组的木马是导线长度，插入元件 0+0。改换能器的引线长度会改变它对不同频率的耦合效率，于是同一段电磁注入在不同线长下造成的偏差完全不一样。10 cm 的线，789 MHz 时读数下降 11.6 °C，710 MHz 时上升 27.1 °C。1 cm 的线，1185 MHz 时下降 2.2 °C，1298 MHz 时上升 5.6 °C。</p>
+<p>这个对比的意思是，线长是选频器，频率是开关，两者配对才出效果。相对直接注入的基线，偏差放大了 4.9 倍，而硬件上什么都没加。隐蔽性在十个温度点上各测五次，相似度 99.1%，偏差 5% 以下，零误触发。触发率 96%。</p>
+<h3>4.4 拒服与系统级后果</h3>
+<p>拒服那一路的数是这一节里最刺眼的。测试用的电源带五重保护，<mark>短路电流到 0.99 A，局部温度超过 170 °C</mark>，断电重启之后传感器没有恢复。</p>
+<p>这里有一个容易被误读的地方。论文说的永久损坏，烧的是木马自己插进去的那个模拟开关，不是传感器原本的电路。这个短路点在原电流通路之外，所以局部的过流保护管不到。除非在主电源上加严格的全局限流，否则原有保护拦不住这一次局部烧毁。</p>
+<p>对于带限流和热保护的工业器件，物理上可能烧不坏，但木马可以反复把它推进保护状态，让它一直停在关断循环里。物理完好，功能全失。</p>
+<p>系统级后果里，压力与倾角两个是仿真，麦克风那一个是实物。</p>
+<p>压力传感器那一个是硬件在环。CarSim 出车辆动力学，Simulink 跑控制器，压力传感器的输出由 Arduino Uno 采样后送进 PC 上的控制器。良性条件下车按预期减速停在障碍前，触发之后传感器输出被强制到 0，控制器收不到制动信号，车没有减速，撞上障碍。</p>
+<figure><img src="figs/2611.06103-fig13.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 13</b>　左边是实验台，扬声器、藏起来的木马、受害传感器、PC。中间是 CarSim 的两个场景截图，上面是良性仿真，下面是攻击仿真。右边两张曲线，纵轴分别是速度与行驶距离，横轴是时间，红线是攻击条件，蓝线是良性条件。</figcaption></figure>
+<p>右上的速度曲线是这张图的重点。良性那一条在 5 s 附近开始掉，攻击那一条一直维持在 20 m/s 左右，两者在 5 s 到 10 s 这一段之间分叉。右下的距离曲线把分叉累积成一百多米的差距，攻击那一条跑得更远。</p>
+<p>倾角那一个是 STK 里的飞控仿真。传感器输出换算成位置与姿态四元数，导入 STK，在匹配的良性条件与攻击条件下各跑一遍。攻击条件里引入 30° 的姿态偏差，飞控据此发出反向修正指令，飞机向右滚转，滚转角起来之后升力下降，高度快速掉。</p>
+<figure><img src="figs/2611.06103-fig16.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 16</b>　左边是实验台，扬声器对着受害的倾角传感器。中间是 STK 的两个场景，上面是良性，下面是攻击。右边是曲线，上图纵轴是高度，下图纵轴是滚转角，横轴都是时间。攻击条件下高度从 10000 m 开始下滑，滚转角在 15 s 附近落到 −30° 并保持。</figcaption></figure>
+<p>这张图的读法是看两条线的分叉时刻。高度在前 10 s 与良性重合，之后开始掉，40 s 时掉到 9300 m 附近。滚转角在同一个时刻从 0 跳到 −30°。两个量的分叉时刻一致，因为它们出自同一个原因，姿态偏差进控制器之后，控制器按错误的姿态去修正。</p>
+<p>实物那一个是车内麦克风，已经在 4.3 里说过。</p>
+<h3>4.5 开销四列</h3>
+<p>漂移、噪声、响应时间、功耗，四个指标都在同一套条件下测，良性传感器与植入传感器放在相同的环境与相同的激励下，比归一化偏差。</p>
+<p>漂移测法是初始化后立刻采 600 个点，连续跑 24 小时之后再采 600 个点，比两组输出。14 行的偏差全部在 2% 以内，论文把这归给高阻设计，因为并联支路对原通路的加载很小，寄生电容相对电路电容也小。</p>
+<p>噪声用峰峰值测，全部在 1% 以内。LRD 的解释是比较器输入在高阻态，漏电流带来的噪声有限。PED 的解释是前端的低频电源抑制比把串联元件引入的噪声压在了测量带宽之外。</p>
+<p>响应时间用 10% 到 90% 的阶跃上升时间，范围是 0.2% 到 4.4%。最大的两行是 NHQ103B 的 4.4% 和 ADXL337 的 4.4%。LRD 的解释是串进去的模拟开关导通电阻只有约 6 Ω，并联监测不改变原通路，所以 RC 时间常数几乎没动。</p>
+<p>功耗是唯一没有压到 5% 以内的一列。LRD 平均在 10% 以内，但单行看 NHQ103B 13.6%、CMC-9745 10.2%。PED 两行更高，ADXL335 16.5%、ADXL337 15.9%。论文的解释是低功耗传感器上串电阻的占比大，同时传感器的功耗本身随激励强度变化很大，麦克风有声与无声能差一倍以上，所以这点偏差与正常工作波动同量级。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　相似度这一列压在 97.8% 以上，偏差全在 5% 以内，这个数不是随便挑的。论文自己说了，5% 对应的是几家商用传感器的最大标称测量误差。也就是说，木马造成的偏差被刻意压在传感器本身的误差带里。对控制侧的含义很直接，任何基于&quot;读数是否合理&quot;的检查都没法用，因为合理性的边界比木马造成的偏差宽。能用的是跨原理的交叉验证，那条路要么加一个不同原理的传感器，要么加一条物理侧的证词，成本立刻上一个台阶。</p></blockquote>
+<p>这节要你记住的是，所有指标都被压进传感器自己的误差带里。</p>
+<hr>
+<h2>五、局限</h2>
+<h3>5.1 论文自己承认的</h3>
+<p>第一条，原型不是最终形态。论文写得很直白，实验用的是商用成品传感器，附加电路搭在电路板上，这些原型是为了验证攻击功能，不代表供应链植入的最终物理形态。评测的重点因此放在效果与开销上，不放在小型化上。</p>
+<p>第二条，每个案例只改了一只。原文的说法是对每一种情形改了一只代表性传感器，所有实现的方案都计入了报告结果。这句话同时说明了覆盖面，每个型号各一只。</p>
+<p>第三条，系统级后果大半在仿真里。压力传感器走的是 CarSim 与 Simulink 的硬件在环，倾角传感器走的是 STK 的飞控仿真。两处都不是真车真机。</p>
+<p>第四条，PED 没有明确的激活门限。原文承认这一点，所以判定办法改成先做预备测试拿参考值，之后的结果落在参考值正负 20% 以内就算激活。这是一个相对判据，与 LRD 那种绝对门限不是一回事。</p>
+<p>第五条，PED 用通用性换隐蔽性。原文写在载荷那一节，省掉独立的载荷模块换来了隐蔽，代价是攻击的通用性下降。</p>
+<p>第六条，加了额外换能器的案例省掉了时长检测器。原文的理由是厂商与用户通常只对器件预期的传感模态做测试，所以那一层可以省。省掉之后，这些案例就只剩频率与幅度两个条件。</p>
+<p>第七条，防御那一节里承认了几处失效。基于电磁泄漏的检测对 PED 无效，因为参数扰动带来的泄漏变化可以忽略。基于功能测试的检测对依赖时长或者模式的触发无效，因为要测出来得灌很长时间。基于阻抗的检测需要一个可信的参考剖面，PED 改的元件太少，阻抗扰动很小。</p>
+<p>第八条，永久损坏那一条有个前提。论文承认现有保护拦不住这种局部短路，因为烧的是木马自己的模拟开关，不在原电流通路上。要拦住它，得在主电源上加严格的全局限流。</p>
+<h3>5.2 编者补充</h3>
+<p>下面几条论文未将其列为局限，是读表格和读实验描述时显出来的。</p>
+<p>第一，<mark>14 行不等于 14 个型号</mark>。表 II 里 Sen0487 出现了两次，一次在 LRD 的频率条件那一组，一次在 PED 的包络检波那一组，所以不同型号实际是 13 个。摘要里的 14 个传感器是按实验条目数的。论文未将其列为局限。</p>
+<p>第二，六类的分法按应用走，不按换能机理走。表 II 的类型列写的是光敏、温度、麦克风、红外、压力、倾角，这是用途分类。摘要说六个 transduction principles，严格按机理数，光敏电阻、光电二极管、热敏电阻、铂电阻、电容式麦克风、热释电红外、压阻压力、电容式加速度计、热电偶，远不止六种。论文未将其列为局限。</p>
+<p>第三，触发信号的绝对值没给。全文只用距离描述强度，麦克风 20 cm 与 5.1 m，红外 1 m，光敏 1 m，没有一个地方给出声压级或者光功率密度。所以 5.1 m 这个数不能跨设备换算，别人拿另一只扬声器复现不出同一个距离。论文未将其列为局限。</p>
+<p>第四，触发到载荷生效的延迟没有单独测。4 s 是式 3 算出来的设计值，实测的是 50 次触发里有几次成功，不是每次花了多久。对控制侧来说，这个时间常数决定了攻击能不能卡在某个控制周期上，缺了它就只能定性讨论。论文未将其列为局限。</p>
+<p>第五，控制回路里只看了两个例子。动态伪造在倾角那一例里演示得最完整，但那是开环看读数，进到飞控仿真里的只有 30° 的常值偏差。时变伪造进到控制回路之后的表现才是难点，论文没有做。论文未将其列为局限。</p>
+<p>第六，82% 那一行的归因停在定性。原文说是封装衰减了激光，降低了有效注入强度。这个解释合理，但没有给出封装的透射率或者衰减量，也没有给出可预测的判据。换一只同封装的器件，成功率是多少，无法从前面的数据推。论文未将其列为局限。</p>
+<p>第七，四种模态的覆盖很不对等。表里激光 5 行，超声 6 行，声音 2 行，电磁 1 行。电磁那一行恰好是 0+0 的导线长度改动，也是全表最难在结构上查出来的一行。附录 C 说电磁的通用性最高，因为多数传感器都有可耦合的传输线，可实测只落在一只温度传感器上，而且还依赖特定线长。论文未将其列为局限。</p>
+<p>这节要你记住的是，系统级后果主要靠仿真撑着。</p>
+<hr>
+<h2>六、我的评价</h2>
+<h3>6.1 做对的三件事</h3>
+<p>第一件是把研究对象换了。过去十年的传感器安全，做的是在器件里找非故意留下的物理敏感性，找到之后想办法把它放大。这篇做的是在设计阶段埋一个可被触发的敏感性。两件事的技术难度不一样，前者的上限由器件决定，后者的上限由设计者决定。这个转向在数字域早有硬件木马这条线，在模拟传感这一层是第一次成体系地做。</p>
+<p>第二件是把取舍量化了。LRD 用 3+8 或 3+12 个元件换可控，PED 用 0+1 或 0+0 个元件换隐蔽，两边的相似度<mark>都在 97.8% 以上</mark>。表 II 那 14 行虽然样本少，但它给出了一条可以讨论的交换曲线。工程上要不要接受一个 13.6% 的功耗偏差，去换一个几乎看不见的植入，这张表至少让人能问出这个问题。</p>
+<p>第三件是门限都有物理来源。0.2 V 的噪声门限，0.3 V 的滤波器泄漏，0.6 V 的比较器门限，4 s 的出厂测试时长，6 Ω 的开关导通电阻，兆欧级的偏置电阻。这些数在同类论文里经常是缺的，作者只给一个&quot;效果显著&quot;。这篇把每个数的来处写了，读者能自己判断这些门限在别的器件上还成不成立。</p>
+<h3>6.2 存疑的四件事</h3>
+<p>第一件，隐蔽性的参照物是另一只器件。相似度是植入件与良性件比出来的，不是与数据手册的标称值比。同一批次内器件本身的离散度没有报告，所以 99% 这个数里有多少来自木马、多少来自器件间差异，读者分不开。要做这个区分，得先测一批良性件的分布。<u>判断一段偏差算不算异常，参照物只能是同批次的分布。</u></p>
+<p>第二件，两类设计的成绩不对等。LRD 有 10 行，覆盖光的三种、温度的两种、麦克风的两种、红外的两种、压力的一种。PED 只有 4 行，覆盖麦克风、倾角两种、温度一种。而且 PED 的成功判据是相对参考值的正负 20%，LRD 是绝对门限。两边的触发率放在一张表里看是可以的，拿来排名就不合适。</p>
+<p>第三件，系统级后果是上界。硬件在环里只有一条控制器加一个被控对象，没有故障检测，也没有状态估计与冗余通道。真实的飞控有惯导融合与包络保护，真实的刹车有主缸压力冗余。所以撞上障碍与掉高这两件事，说明的是下游什么都不做时的后果，真实系统未必如此。</p>
+<p>第四件，时间尺度只覆盖了慢过程。实测对象里，温度、光强、红外、倾角都是慢变量，从触发到效果稳定在秒级。刹车压力那一个是快过程，可它是仿真，传感器那头还是被静态强制到 0。时变伪造那一例在开环下按字母的节奏跳，频率大约一赫兹。要让伪造波形跟上毫秒级的控制周期，这一类论文没有做。</p>
+<h3>6.3 它想走去哪</h3>
+<p>防御那一节列了五条路，每条都停在提议。按落地难度排，最现实的是供应链侧的批次抽检，测同一型号若干只的非线性系数与阻抗谱，看有没有离群个体。这一条不需要改系统，只需要改流程。</p>
+<p>其次是上电自检。LRD 的并联支路会改变节点阻抗，PED 的串联元件也会，理论上都能在上电那一刻测出来。难点在参考剖面，论文自己也说了，需要一个可信的参考。这个参考要么来自设计方，要么来自同批次的统计。</p>
+<p>最难的是运行时。跨原理的交叉验证是唯一在原理上站得住的，代价是要么加传感器，要么加一条物理侧的监测通道。对成本敏感的场合，这条路基本走不通。</p>
+<h3>6.4 它站在两条线的中间</h3>
+<p>把这篇放进传感器安全的谱系，它两边都不完全属于。</p>
+<p>一条线是物理信号注入。DolphinAttack 用超声，GhostTalk 用电磁，WALNUT 用声波，LightCommands 用激光，方法都是找一个现成的敏感性然后放大。这条线的成就是证明了物理层可以被注入，代价是效果随信号撤走而消失，攻击的时间窗口就是发射的时间窗口。</p>
+<p>另一条线是硬件木马。数字木马、A2 那一类模拟木马都属于这条，方法是往电路里埋一段逻辑，等一个罕见条件。这条线的成就是证明了供应链可以埋东西，代价是触发必须经过数字状态或者软件指令，很难从物理世界直接点亮。</p>
+<p>这篇把两条线接了起来，用前者的注入手段去点后者的埋藏逻辑。接点在模拟前端，那里既不是纯物理，因为已经有电路，也不是纯数字，因为还没有采样。这个位置是整个回路里唯一一处两种属性同时存在的地方。</p>
+<p>接上去之后多出来的一件事是持续性。信号注入做不到持续，因为效果绑在发射上。数字木马做得到持续，但做不到物理触发。两个都做到，攻击的时间尺度就从秒变成了直到有人复位为止。对控制侧来说，这个变化比偏差大小重要得多，因为可控的短时扰动和不可控的长时偏差是两种不同的故障。</p>
+<h3>6.5 它的贡献更接近威胁模型</h3>
+<p>如果按方法的贡献去评，这篇的核心不在电路。高阻并联、峰值检波、窗比较器、电荷累积加锁存，这些是模拟电路里的常规做法，任何做过信号调理的人都不陌生。新的东西在于把它们摆到一个特定的位置上，然后论证这个位置在数字系统的视野之外。</p>
+<p>所以它的正确读法是一份威胁模型加一份可行性证据。威胁模型说，传感器的模拟前端可以被当成攻击面。可行性证据说，14 条实验上都能做出来，元件最少到零个，正常功能的偏差压在 5% 以内。这两件事合起来，足以让做 CPS 安全的人改变假设，但还不足以让做控制的人改变设计。</p>
+<p>要让后者改变设计，还缺一步量化，也就是在给定的控制器和给定的误差带下，多大幅度的传感器偏差会造成不可接受的回路后果。这篇只给了两个仿真例子，没有给这条曲线。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　在故障诊断的语汇里，这类故障是三个性质的叠加。它是潜伏的，只在触发之后出现。它同时改增益与偏置，乘性和加性混在一起。它不可复位，触发撤掉之后状态还在。经典的基于残差的故障检测假设故障是加性的、与输入无关的、可以重复观测的，这三条它一条都不满足。所以拿现成的残差法去套，检测窗口必然很窄。要设计检测器，得先把&quot;故障前后&quot;定义成一个状态机，而不是一个偏差量。</p></blockquote>
+<p>这节要你记住的是，它把传感器从给定的东西变成了待验证的东西。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<p>第一条，把触发条件当成物理口令去做检测。攻击要靠频率、幅度、时长的特定组合才成立，那么防御方可以反过来，主动往带外扫频，同时换几个模态，看前端有没有出现非线性指纹。这条路的好处是不用改硬件，坏处是要在正常运行时占带宽。</p>
+<p>第二条，用阻抗谱做上电自检。论文提到 LRD 会改变节点阻抗，PED 改动更小。那么第一步该做的是把&quot;改动多少才算异常&quot;这个门限定出来，这需要一批良性件的阻抗统计。这条线索与现有的板级验证方法是接得上的。</p>
+<p>第三条，在控制侧算可检测性下界。给定传感器误差带、控制器带宽、采样周期，一个多大幅度的偏差在多长时间内一定检测不出来。这个问题有明确的数学形式，答案会直接告诉设计者冗余该加在哪里。</p>
+<p>第四条，比较两种冗余的代价。加一个不同原理的传感器，与加一条物理侧的监测通道，两者的成本、体积、失效模式都不一样。论文只说了跨原理验证有效，没说它贵多少。</p>
+<p>第五条，把触发到载荷的瞬态当特征。载荷切换那一刻，阻抗会跳，输出会有一个短促的过渡。如果这个过渡比传感器本身的响应快，就有可能在数字侧看到。这是这篇没有测、但最有可能出成果的一处。</p>
+<p>第六条，供应链侧的抽检方法。同一批次里挑非线性系数偏大的个体，这个方法不需要知道木马长什么样，只需要分布。它的难点在样本量与判据。</p>
+<p>第七条，把触发的时序当指纹。触发、锁存、载荷三段之间有一个固定的时间关系，4 s 的充电时间是设计出来的，要改它就得改 RC。如果能在数字侧看到载荷切换那一刻的过渡，这段过渡的形状会带着那个 RC 时间常数。这一条与第五条是一件事的两面，一个看阻抗，一个看波形。</p>
+<div class="fine">以上七条是读完即时的联想，没有实验，没有查证，也没有和作者确认过，只当选题线索看。</div>
+<p>这节要你记住的是，检测的机会藏在触发那一刻的瞬态里。</p>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>换能器</td><td>把物理激励变成电信号的器件，分敏感元件与转换元件两级</td></tr><tr><td>信号调理</td><td>换能器之后的放大与滤波，把微弱信号抬到 ADC 能读的量级</td></tr><tr><td>模拟前端</td><td>ADC 之前那一段连续时间的电路，本文所有编入点都在这里</td></tr><tr><td>高阻并联监测</td><td>在信号节点上并一条阻抗很高的支路，静态时几乎不吸电流</td></tr><tr><td>峰值检波</td><td>二极管加电容，把交流的峰值记下来变成直流电平</td></tr><tr><td>窗比较器</td><td>两个比较器背靠背，输入落在上下门限之间才输出高电平</td></tr><tr><td>电荷累积</td><td>用电阻给电容充电，电压爬到阈值的时间就是触发时长</td></tr><tr><td>锁存</td><td>两个门交叉耦合构成的状态位，翻转之后自己保持</td></tr><tr><td>闩锁效应</td><td>芯片内部形成电源到地的低阻通路，电流大时会烧器件</td></tr><tr><td>模态</td><td>触发信号走的物理通道，本文用激光、声音、超声、电磁四种</td></tr><tr><td>载荷</td><td>木马被激活之后真正动手的那一部分电路</td></tr><tr><td>非线性系数</td><td>换能器级数展开里二次及更高次项的系数，偏离线性的程度</td></tr><tr><td>包络检波</td><td>二极管加阻容，把调幅高频的包络取出来变成基带</td></tr><tr><td>过放大</td><td>在输入电阻上并电容，让某个高频点的增益陡增</td></tr><tr><td>混叠</td><td>高于采样率一半的信号折回基带，被当成低频数据</td></tr><tr><td>奈奎斯特频率</td><td>采样率的一半，超过这个频率的信号无法被正确表示</td></tr><tr><td>静态伪造</td><td>把传感器输出钉在一个预设常数上</td></tr><tr><td>动态伪造</td><td>让传感器输出跟着攻击者给的时变波形走</td></tr><tr><td>永久拒绝服务</td><td>让传感器彻底失去有效输出，复位也不恢复</td></tr><tr><td>触发率</td><td>有触发信号时成功激活并产生预期效果的试验占比</td></tr><tr><td>误触发率</td><td>没有触发信号时被意外激活的试验占比</td></tr><tr><td>相似度</td><td>植入件与良性件逐点相对误差的平均值取补</td></tr><tr><td>硬件木马</td><td>藏在硬件里的恶意电路，平时不动，满足条件才动作</td></tr><tr><td>小规模集成电路</td><td>逻辑门、模拟开关这一类基础器件，本文允许攻击者使用</td></tr><tr><td>归一化对数谱距离</td><td>比较两段音频频谱差异的度量，用在麦克风的相似度上</td></tr><tr><td>硬件在环</td><td>控制器跑在真实硬件上，被控对象跑在仿真里</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2508.16133" target="_blank" rel="noopener">SoK: Sensor Out-of-band Vulnerabilities</a><span style="color:var(--ink3);font-size:13px">　arXiv:2508.16133　系统梳理带外脆弱性的物理入口；本文把锁存放进模拟前端，并给出多类传感器的实测触发率</span></li><li>A2<span style="color:var(--ink3);font-size:13px">　靠恶意指令驱动模拟传感输出；本文的触发是外部物理信号点，不依赖数字状态</span></li><li>DolphinAttack<span style="color:var(--ink3);font-size:13px">　用超声让语音助手误听，需要持续发射；本文一次触发之后锁存</span></li><li>GhostTalk<span style="color:var(--ink3);font-size:13px">　注入语音指令攻击麦克风链路，同样需要持续声源；本文是点触发加锁存</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.06103" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.06103） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-09 19:04</footer>
+</div></body></html>

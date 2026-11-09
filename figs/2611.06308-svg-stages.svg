@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 530" width="1000" height="530" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:16px;font-weight:700}
+    .t{fill:#1b1b1f;font-size:12.5px}
+    .m{fill:#6b6b78;font-size:11.5px}
+    .box{fill:#faf9f7;stroke:#ddd9d2;stroke-width:1.5}
+    .abox{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.8}
+    .hbox{fill:#fdf0e2;stroke:#e0a960;stroke-width:1.8}
+    .gb{fill:#f4f2ee;stroke:#b9b4ab;stroke-width:1.8}
+    .arr{stroke:#9d988e;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+    .ar2{stroke:#e0a960;stroke-width:2;fill:none;marker-end:url(#ah2)}
+    .ar3{stroke:#7fa3bd;stroke-width:2;fill:none;marker-end:url(#ah3)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9d988e"/>
+    </marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e0a960"/>
+    </marker>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7fa3bd"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="26" y="30">两条证据流，三个图，先后不交叉</text>
+  <text class="m" x="26" y="52">橙线是尺度证据，蓝线是位姿证据。两者都靠 SALAD 选图，但落进不同的图，也从不写进同一个目标函数。</text>
+
+  <rect class="hbox" x="26" y="70" width="264" height="58" rx="6"/>
+  <text class="t" x="158" y="94" text-anchor="middle">SALAD 在子图 0 与子图 i 之间配对</text>
+  <text class="m" x="158" y="114" text-anchor="middle">描述子只负责选图，不设阈值</text>
+
+  <rect class="hbox" x="26" y="142" width="264" height="58" rx="6"/>
+  <text class="t" x="158" y="166" text-anchor="middle">这一对再跑一次两图 VGGT 推理</text>
+  <text class="m" x="158" y="186" text-anchor="middle">只为把两张图放进同一个重建尺度</text>
+
+  <rect class="hbox" x="26" y="214" width="264" height="58" rx="6"/>
+  <text class="t" x="158" y="238" text-anchor="middle">取两次推理的点范数比得锚点观测</text>
+  <text class="m" x="158" y="258" text-anchor="middle">只写一条一维弱边，权重 0.1，Huber 兜底</text>
+
+  <rect class="abox" x="26" y="356" width="264" height="58" rx="6"/>
+  <text class="t" x="158" y="380" text-anchor="middle">回环检索，描述子距离小于 0.95</text>
+  <text class="m" x="158" y="400" text-anchor="middle">跳过最近三个子图，要求子图间隔至少四个</text>
+
+  <rect class="abox" x="26" y="428" width="264" height="58" rx="6"/>
+  <text class="t" x="158" y="452" text-anchor="middle">三对邻域图各自推理后的联合检验</text>
+  <text class="m" x="158" y="472" text-anchor="middle">九行七列最小二乘，秩与符号都要过</text>
+
+  <rect class="gb" x="350" y="150" width="380" height="104" rx="7"/>
+  <text class="t" x="540" y="176" text-anchor="middle" font-weight="700">标量尺度图</text>
+  <text class="m" x="540" y="198" text-anchor="middle">每个子图一个未知数 S_i，S₀ 固定为 1，定下全图单位</text>
+  <text class="m" x="540" y="220" text-anchor="middle">重叠链 w=1，根锚点 w=0.1，iSAM2 增量更新</text>
+  <text class="m" x="540" y="242" text-anchor="middle">只解尺度，不解位姿</text>
+
+  <rect class="gb" x="350" y="286" width="380" height="84" rx="7"/>
+  <text class="t" x="540" y="312" text-anchor="middle" font-weight="700">SL(4) 位姿图</text>
+  <text class="m" x="540" y="334" text-anchor="middle">沿用 VGGT-SLAM 2.0，一格都没改</text>
+  <text class="m" x="540" y="354" text-anchor="middle">拿优化后的 S_i 把轨迹重算一遍</text>
+
+  <rect class="gb" x="350" y="402" width="380" height="92" rx="7"/>
+  <text class="t" x="540" y="428" text-anchor="middle" font-weight="700">Sim(3) 校正图</text>
+  <text class="m" x="540" y="450" text-anchor="middle">首帧先验标准差 1e-6，相邻链保持局部重建</text>
+  <text class="m" x="540" y="470" text-anchor="middle">每条被采纳的回环只加一条边，LM 最多一百步</text>
+  <text class="m" x="540" y="488" text-anchor="middle">只解位姿，不解尺度</text>
+
+  <rect class="box" x="770" y="402" width="200" height="92" rx="7"/>
+  <text class="t" x="870" y="430" text-anchor="middle" font-weight="700">校正后的位姿</text>
+  <text class="m" x="870" y="454" text-anchor="middle">与稠密点图</text>
+  <text class="m" x="870" y="476" text-anchor="middle">锚点没写过位姿</text>
+
+  <path class="ar2" d="M158,128 L158,142"/>
+  <path class="ar2" d="M158,200 L158,214"/>
+  <path class="ar3" d="M158,414 L158,428"/>
+  <path class="ar2" d="M290,243 L350,205"/>
+  <path class="ar3" d="M290,457 L350,460"/>
+  <path class="arr" d="M540,254 L540,286"/>
+  <path class="arr" d="M540,370 L540,402"/>
+  <path class="arr" d="M730,448 L770,448"/>
+
+  <text class="m" x="556" y="274">优化后的 S_i</text>
+  <text class="m" x="556" y="390">带尺度的位姿</text>
+  <text class="m" x="316" y="234" text-anchor="middle">尺度证据</text>
+  <text class="m" x="316" y="484" text-anchor="middle">位姿证据</text>
+
+  <text class="m" x="26" y="516">邻域对只参与检验，不产生边。锚点与回环各自落到不同的图里，所以这两条改进可以分开做消融。</text>
+</svg>
