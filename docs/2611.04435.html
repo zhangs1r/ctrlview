@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261109190453"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.04435.html?force=20261109190453" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.04435.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">自动化 · 论文精读</div>
@@ -38,10 +38,10 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <h3>1.2 一条边有两种长相</h3>
 <p>蒙皮是有厚度的曲面件，这让它在一个视角下同时露出两类边。</p>
 <p>闭边是两个相邻曲面相交出来的线。曲面在那里拐了个弯，曲率有突变，点仍然密密麻麻地铺在两边。开边是被测面与空白的交界。曲面本身没拐弯，曲率没有突变，变化的是点有没有。原文的说法是开边处没有曲率变化，但点的分布明显不同。</p>
-<figure><img src="figs/2611.04435-fig2.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　绿色是面内点，红色实线是要铣的边，黑色实线是不想要的边，黑色虚线是不可见边，δ 是蒙皮厚度。两个放大镜里，左边那个是闭边，两个面在那里相交，右边那个是开边，面在那里断掉。要铣的边由这两类拼成，端到端一条。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　绿色是面内点，红色实线是要铣的边，黑色实线是不想要的边，黑色虚线是不可见边，δ 是蒙皮厚度。两个放大镜里，左边那个是闭边，两个面在那里相交，右边那个是开边，面在那里断掉。要铣的边由这两类拼成，端到端一条。</figcaption></figure>
 <p>图 2 值得看的是它把一个判断题画成了几何题。厚度 δ 一加上去，同一片点云里就多出一圈下边。下边跟要铣的上边长得像，位置也近。原文说这两类边属性相似，很难区分。</p>
 <p>视角把这件事又推了一步。相机从一个方向扫，能看到上面那个面，也能看到朝向相机那一侧的厚度侧壁。背对相机的侧壁看不到。于是同一次扫描里，有的地方闭边和开边都在，有的地方只剩一条。原文说完整的点云在实际工业环境里很难或者根本拿不到，两类边同时出现会导致检出结果含糊。</p>
-<figure><img src="figs/2611.04435-fig1.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边结构光相机扫蒙皮，可见的上表面与可见的侧壁被采到，背面一侧不可见。中间小图是两类边的局部，左为闭边，右为开边。点云交给边检测，得到铣削边，再由刀具去掉余量，最后进入铆接装配。红虚线是空白区边界，红实线是待铣边。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边结构光相机扫蒙皮，可见的上表面与可见的侧壁被采到，背面一侧不可见。中间小图是两类边的局部，左为闭边，右为开边。点云交给边检测，得到铣削边，再由刀具去掉余量，最后进入铆接装配。红虚线是空白区边界，红实线是待铣边。</figcaption></figure>
 <p>图 1 里那条红实线的位置值得看。它画在工件的上表面边缘，不在厚度侧壁的中间，也不在下边。这跟验收的口径有关。铣削要去掉的是边缘余量，去掉之后相邻两块蒙皮之间的间隙才对得上。所以算法要交出的是上表面这一圈端到端的边，一个边点集合在这里不够用。</p>
 <h3>1.3 前人两条路，各缺一半</h3>
 <p>二维图像上的边检测是资格最老的一路。Canny 的做法是算梯度再沿梯度方向做非极大值抑制，Sobel 一类的差分算子用卷积核近似一阶导，Laplacian 用二阶导的过零点。这三种机制的共同点是在灰度图上找数值的突变。差异在于它们给出的位置长在像素网格上，精度被图像分辨率锁住，而且依赖灰度纹理。</p>
@@ -65,7 +65,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <p>第二段里还有两个小步。前一小步是 STC，给每个点算一个边概率。后一小步是 HBS，把概率高的点连成一条边。前者是逐点运算，后者是跨点的结构运算，两者的输入输出在图上分开画。</p>
 <p>数据在这条链上的形态变过三次。进 STC 的是一张没有顺序的点表，出一个同长度的概率数组。进 HBS 的是点表加概率数组，出的是若干个带顺序的点链。最后合并之后，输出的是一条点链，长度比输入的边点数少，因为修剪删掉了一部分。原文没有给这条链上每一步的点数，只在合成模型上给了输入是九万三千点这个规模。</p>
 <h3>2.2 STC 与 HBS 的分工</h3>
-<figure><img src="figs/2611.04435-fig3.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　上方是 STC 边概率检测器，输出每个点的 E(p)。中间的菱形把点分成三路，低于 E_min 的丢弃，高于 E_max 的进骨干，落在两者之间的送去算辅助线性度。下方是 HBS 的三段，骨干生成、边交叉验证、图重建与最小生成树，最后合并成铣削边。图上的节号写的是 II，正文里是 III，以正文为准。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　上方是 STC 边概率检测器，输出每个点的 E(p)。中间的菱形把点分成三路，低于 E_min 的丢弃，高于 E_max 的进骨干，落在两者之间的送去算辅助线性度。下方是 HBS 的三段，骨干生成、边交叉验证、图重建与最小生成树，最后合并成铣削边。图上的节号写的是 II，正文里是 III，以正文为准。</figcaption></figure>
 <p>图 3 值得看的是那个菱形。它是整张图唯一的分叉点，也是全部判断的入口。一条支路走&quot;概率足够高&quot;，另一条走&quot;概率说不清，看它是否落在一条线上&quot;。后一条支路的输入除了点，还有算法 1 算出来的簇标号。</p>
 <p>图上左侧还有两条标着代价的箭头，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>p</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>e</mi></msub></mrow></math></math> 回到边概率那一格。这两条线画的是图修剪阶段算出来的两种代价，它们不回灌到 E(p)，只是在修剪那一段被用到。读图时容易误以为边概率用到了这两种代价，并没有。</p>
 <h3>2.3 阶段与章节对上</h3>
@@ -78,7 +78,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <p>系统侧一条。第五条，铣削边这道工序在扫描之后、蒙皮机加工之前进行，边检测与点云采集是分开做的两道。</p>
 <p>这五条是方法能成立的边界，不能当免责声明读。第三条决定了扫描路径必须预先规划好，手持随手扫不满足匀速密度。第五条决定了这套东西的位置是量测工序，<mark>不在机床上边扫边铣</mark>。第二条把反光、涂漆、贴膜、油污这些真实表面状态全部排除在外，而航空蒙皮在装配前恰恰会经历这些。第四条最硬，它要求点云里真的存在一条物理边界，蒙皮与填角之间的过渡圆角如果被扫成一片连续曲面，这条假设就不成立。</p>
 <h3>2.5 真实测量系统</h3>
-<figure><img src="figs/2611.04435-fig9.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 9</b>　结构光相机装在机械臂末端，机械臂给出不同的测量位姿，蒙皮工件放在测量平台上。图里左侧的放大图是相机的型号外观，平台下方那个标牌写着复杂曲面机器人三维测量系统。这一套就是第四节真实工件实验用的设备。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig9.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 9</b>　结构光相机装在机械臂末端，机械臂给出不同的测量位姿，蒙皮工件放在测量平台上。图里左侧的放大图是相机的型号外观，平台下方那个标牌写着复杂曲面机器人三维测量系统。这一套就是第四节真实工件实验用的设备。</figcaption></figure>
 <p>图 9 是原文唯一一张设备实拍。三部分，结构光相机、机械臂、测量平台。相机装在机械臂末端，机械臂负责给不同的测量位姿，完成多视角扫描。被测蒙皮放在平台上，工件不动，相机绕着走。</p>
 <p>原文对机械臂只有一句，控制参数给定，本文不考虑。这句话把控制问题全部推出了范围。也就是说，这套方法假设扫描的位姿是准的、拼接是准的。位姿误差怎么进到边检测里，原文没有讨论。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　五条假设就是这套方法进产线的边界条件，第四条最容易被忽略。它要求点云里存在真实的物理边界，蒙皮与填角、蒙皮与桁条之间的过渡圆角一旦被扫成连续曲面，边就在几何上消失了，再好的检测器也检不出来。第二条把反射率按 100% 算，等于把涂漆、贴膜、油污这些表面状态排除在外，而这几样在总装现场是常态。第五条规定扫描与铣削分开做，意味着这套东西的产物是一份点云与一串边点，中间还要经过一次坐标系转换才能进铣削设备。这一次转换在原文里没有出现。</p></blockquote>
@@ -110,7 +110,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <div class="eq"><span class="eqn">(5)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003B5;</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>&#x003C0;</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mi>exp</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mo fence="false" stretchy="false">&#x02016;</mo><mrow><mi mathvariant="bold-italic">p</mi></mrow><mo>&#x02212;</mo><msub><mrow><mi mathvariant="bold-italic">p</mi></mrow><mi>s</mi></msub><mo fence="false" stretchy="false">&#x02016;</mo></mrow><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></math></div>
 <p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></math></math> 是数值采样半径，指数项让距离越远容忍越大。原文的理由是距离变大时，切线的偏差本来就该放宽一些。这一项把固定角度阈值的刚性削掉了一部分，代价是多了一个要定的参数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></math></math>。</p>
 <p>这一步的账要算清楚，因为它决定了后面所有判据的分辨率。这里没有待估的未知数，也没有最小二乘一类的解。每个点只跟自己那 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></math> 个邻居打交道，一个邻居一票，票值只有 0 与 1 两种，因此 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><mo stretchy="false">&#x00028;</mo><mrow><mi mathvariant="bold-italic">p</mi></mrow><mo stretchy="false">&#x00029;</mo></mrow></math></math> 只能落在 0 到 1 之间的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></math> 个格点上。换句话说，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math></math> 决定这个概率能分辨多细，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B4;</mi></mrow></math></math> 决定邻域看多大，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>c</mi></msub></mrow></math></math> 决定多远开始放宽。三个量都是人为定的，原文没有给取值。</p>
-<figure><img src="figs/2611.04435-svg-stc.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左格是曲面内部的点，左右两边各有邻居能配成反向直线，票数为 0。中格是闭边上的点，两条臂上的点不在同一条直线上，跨过棱的邻居配不上伙伴，票数上去。右格是开边上的点，朝外一侧一个点都没有，同样配不上，票数也上去。三格用的是同一个判据，区别只在邻域里点的分布。虚线圆是邻域半径 δ。</figcaption></figure>
+<figure><img src="figs/2611.04435-svg-stc.svg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左格是曲面内部的点，左右两边各有邻居能配成反向直线，票数为 0。中格是闭边上的点，两条臂上的点不在同一条直线上，跨过棱的邻居配不上伙伴，票数上去。右格是开边上的点，朝外一侧一个点都没有，同样配不上，票数也上去。三格用的是同一个判据，区别只在邻域里点的分布。虚线圆是邻域半径 δ。</figcaption></figure>
 <p>示意图 A 想说明一件事。闭边与开边在几何上是两回事，在这套判据下却是同一回事，都是&quot;有邻居配不上反向伙伴&quot;。<mark>一个判据同时认两种边，代价是它分不出是哪一种。</mark> 这个代价要在后面的三段里补回来，办法是分层筛选加图修剪。</p>
 <h3>3.3 骨干只留最有把握的点</h3>
 <p>复杂边上的点，边概率分布不一样。原文说角点、直线段、圆弧上的点分布不同，算出来的概率也不同。所以拿一个固定阈值去切，切不出所有边。</p>
@@ -121,7 +121,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <p>这里有个隐含前提，得先有&quot;有序&quot;。散点没有顺序，所以要聚类。</p>
 <p>这两个判据管的事不重叠。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi><mo stretchy="false">&#x00028;</mo><mrow><mi mathvariant="bold-italic">p</mi></mrow><mo stretchy="false">&#x00029;</mo></mrow></math></math> 管的是这个点像不像边上的点，线性度管的是这串点像不像一条线。前者看单点，后者看序列。交叉验证把两者乘起来用，等于要求一个点既落在边的位置上，又落在一条能连下去的分支上。这个乘法结构也是它能同时应付角点与直边的原因，角点处线性度会短暂失效，但 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math></math> 仍然高，3.5 节的第一条会把这类点保住。</p>
 <p>原文提出渐进可达聚类，缩写成 PAC，骨干是 DBSCAN。DBSCAN 的机制是按密度可达把点连成簇，两个量决定结果，可达半径 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003F5;</mi><mi>a</mi></msub></mrow></math></math> 与最小簇点数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>i</mi><mi>n</mi><mi>&#x0005F;</mi><mi>p</mi><mi>t</mi><mi>s</mi></mrow></math></math>，前者决定邻居算多远，后者决定多小的簇算噪声。差异落在投影上。PAC 在传播前把候选点先减去 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">p</mi></mrow></mrow></math></math> 再投影到单位球，只保留方向，然后在传播时要求深度（点到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">p</mi></mrow></mrow></math></math> 的距离）单调递增。于是&quot;可达&quot;带上了方向，一簇就是一条从 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="bold-italic">p</mi></mrow></mrow></math></math> 出发的射线附近的点。DBSCAN 给出的是一块，PAC 给出的是一条线的雏形。</p>
-<figure><img src="figs/2611.04435-fig5.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　每一行并行做一遍，最后把所有线性分支合并成铣削边。左列是图重建，虚线小圆是局部感受野 R_l，外面的实线大圆是图半径 R_g。中列是最小生成树，把簇内连接收窄成一棵树。右列是线性分支选择，木色框住的是被选中的两条不重叠路径。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　每一行并行做一遍，最后把所有线性分支合并成铣削边。左列是图重建，虚线小圆是局部感受野 R_l，外面的实线大圆是图半径 R_g。中列是最小生成树，把簇内连接收窄成一棵树。右列是线性分支选择，木色框住的是被选中的两条不重叠路径。</figcaption></figure>
 <p>图 5 的三列画的是修剪那一段，但第二列能说明聚类为什么要给&quot;方向&quot;。最小生成树是在簇内点上建的，如果簇是一团，树的形状就没有主方向；如果簇是一条带，树的骨架就沿着带走。</p>
 <p>伪代码按原文的算法 1 重写，一行一个动作，去掉了原文里那处读不通的判断条件。</p>
 <pre class="flow"><code>输入 候选点集 P，测点 p，最小簇点数 min_pts，可达半径 eps_a
@@ -190,7 +190,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <p>原文还给了一组相对数。以模型 1 为基准，模型 2 与模型 3 上 HBS 的误差增幅是 45.83% 与 36.11%，ED 是 93.39% 与 68.49%，MS 是 125.79% 与 116.79%。我核了一遍，这几个数就是表里误差两两相除再减一，算得对得上。</p>
 <p>表 1 有一处读法要小心。每个方法只取了一个工作点，取法按 F1 最大。所以这张表比的是三个方法各自的最优点，不是同一个阈值下的同口径比较。图 7 给的是完整的精度召回曲线，能看到各自的形状，表 1 是从曲线上摘下来的一个点。摘点比法对比较有利，因为它避开了&quot;某个方法在某个工作点上特别差&quot;这种情形。</p>
 <h3>4.3 误差色谱说明的是什么</h3>
-<figure><img src="figs/2611.04435-fig8.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　三行对应模型 1 到 3，第一列是采样出来的点云，后三列按原文图注依次是 ED、MS 与 HBS 的误差色谱。颜色从绿到红对应 0 到 1 毫米，误差超过 1 毫米的点涂成黑色，黑色点可以理解成这个点被检错了。每一列右边的放大图取的是同一处区域，蓝色箭头标出位置。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig8.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　三行对应模型 1 到 3，第一列是采样出来的点云，后三列按原文图注依次是 ED、MS 与 HBS 的误差色谱。颜色从绿到红对应 0 到 1 毫米，误差超过 1 毫米的点涂成黑色，黑色点可以理解成这个点被检错了。每一列右边的放大图取的是同一处区域，蓝色箭头标出位置。</figcaption></figure>
 <p>图 8 的价值在它把两类边的失效拆开画了。原文的读法是，ED 在特征值变化大的边上检得好，那些边上的点多半是绿的；没有特征值突变的开边被它漏掉。MS 相反，开边上的误差小，闭边上的误差大，而且闭边的高误差还会污染邻近的开边。这两个短板正好对应第一节说的两支方法各缺一半。</p>
 <p>HBS 那一列的点基本落在绿色区间。这句是原文的结论，我只能确认颜色分布的趋势，具体每个点落在哪个色阶，从平铺出来的图上读不出来。</p>
 <h3>4.4 噪声、离群点与不均匀采样</h3>
@@ -217,7 +217,7 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <p>三件事值得记。一是点数从一万加到一百万，耗时只从 0.13 秒涨到 0.82 秒，不到七倍，而点数是原来的一百倍。二是误差在五万点之后就基本平了。三是最后两行的误差一模一样，说明再加点也没有收益。原文据此说，实用的合适密度既能压时间又不损精度。</p>
 <p>这组数是本文里唯一带时间单位的数，要看清它量的是什么。它是一次点云检测的算法耗时，不是单片工件的节拍。硬件平台、单线程还是多线程、有没有用 GPU，原文一个都没有报。</p>
 <h3>4.7 真实工件上的四个数</h3>
-<figure><img src="figs/2611.04435-fig10.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 10</b>　三行分别是工件照片、扫描到的点云、检出的边。四列是 Skin 1 到 Skin 4。Skin 1 是圆板，Skin 2 是方板，这两件是标准件，报了量化误差。Skin 3 与 Skin 4 是自由曲面件，只做了可视化，没有报数。Skin 3 的表面有明显划痕与返修痕迹。</figcaption></figure>
+<figure><img src="figs/2611.04435-fig10.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 10</b>　三行分别是工件照片、扫描到的点云、检出的边。四列是 Skin 1 到 Skin 4。Skin 1 是圆板，Skin 2 是方板，这两件是标准件，报了量化误差。Skin 3 与 Skin 4 是自由曲面件，只做了可视化，没有报数。Skin 3 的表面有明显划痕与返修痕迹。</figcaption></figure>
 <p>表 6 是原文的表 VI，指标四个。误差是坐标平均距离误差，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>z</mi></msub></mrow></math></math> 是沿 z 轴的距离，用来表示平整度，Std 是标准差，S.t. 是扫描次数，为了让所有要铣的边都被扫成闭边而需要扫几遍。</p>
 <div class="scroll"><table><thead><tr><th>工件</th><th>方法</th><th>误差</th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>z</mi></msub></mrow></math></math></th><th>标准差</th><th>扫描次数</th></tr></thead><tbody><tr><td>圆板</td><td>EV</td><td>0.1124 毫米</td><td>0.0678 毫米</td><td>0.1059 毫米</td><td>23 次</td></tr><tr><td>圆板</td><td>MS</td><td>0.4912 毫米</td><td>2.7123 毫米</td><td>0.4219 毫米</td><td>11 次</td></tr><tr><td><strong>圆板</strong></td><td><strong>HBS</strong></td><td><strong>0.0112 毫米</strong></td><td><strong>0.0096 毫米</strong></td><td><strong>0.0173 毫米</strong></td><td><strong>11 次</strong></td></tr><tr><td>方板</td><td>EV</td><td>0.2015 毫米</td><td>0.0893 毫米</td><td>0.2876 毫米</td><td>25 次</td></tr><tr><td>方板</td><td>MS</td><td>0.5789 毫米</td><td>3.2310 毫米</td><td>0.5134 毫米</td><td>13 次</td></tr><tr><td><strong>方板</strong></td><td><strong>HBS</strong></td><td><strong>0.0104 毫米</strong></td><td><strong>0.0086 毫米</strong></td><td><strong>0.0141 毫米</strong></td><td><strong>13 次</strong></td></tr></tbody></table></div>
 <p>这张表里有三件事要看。</p>
@@ -293,5 +293,5 @@ arXiv:2611.04435 · 2026-11-09 · 精读约 34 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li>Wang et al., IEEE/ASME T-Mech 2022<span style="color:var(--ink3);font-size:13px">　按装配变形算余量，前提是边已知；本文从点云里认边</span></li><li>Wang et al., IEEE T-RO 2021<span style="color:var(--ink3);font-size:13px">　用实测点云排刀路，同样假设边已知；本文补的是边这一环</span></li><li>Ahmed et al., IROS 2018<span style="color:var(--ink3);font-size:13px">　非参数估计移动距离判边，对开边灵敏、对闭边失灵；本文一个判据同时认两类边</span></li><li>Bazazian et al., DICTA 2015<span style="color:var(--ink3);font-size:13px">　邻域协方差特征值比例只认曲率突变，开边在它那里不是边；本文另给开边的判据</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.04435" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.04435） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-09 19:04</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
 </div></body></html>

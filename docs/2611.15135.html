@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>三台 UR 臂拼一台手术机器人，13.7 万美元的清单，远心点误差 0.34 毫米 · CtrlView</title>
+<meta name="description" content="三台 UR 臂拼一台手术机器人，13.7 万美元的清单，远心点误差 0.34 毫米">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.15135.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">机器人 · 论文精读</div>
+<h1>三台 UR 臂拼一台手术机器人，13.7 万美元的清单，远心点误差 0.34 毫米</h1>
+<div class="meta"><b>Jiawei Ge, Chunwoo Kim, Antony Goldenberg 等</b><br>
+arXiv:2611.15135 · 2026-11-16 · 精读约 23 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-手术机器人">手术机器人</a><a class="tag" href="topics.html#t-开源研究平台">开源研究平台</a><a class="tag" href="topics.html#t-远心点约束">远心点约束</a><a class="tag" href="topics.html#t-二次规划控制">二次规划控制</a><a class="tag" href="topics.html#t-硬件同步双目采集">硬件同步双目采集</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>手术机器人做研究，第一道门是硬件。公开平台上用得最广的是 dVRK，它把退役的 da Vinci 整机改成研究设备，代码开源，手术学习方向的一批结果都出自它。整机是临床退役设备，实验室买不到，得等医院捐。绕开这条路的办法是拿工业臂自己搭，近几年出来几个开源方案，每个都缺一段东西。</p>
+<p>ARTS 交出来的是一张能下单的清单和一套能装起来的代码。病人台车上挂两台 UR5e，各带一个器械适配器，驱 da Vinci X/Xi 的腕式器械，顶上再挂一台 UR5 举 12 毫米立体内窥镜，两个光路各接一台 FLIR 机器视觉相机。操作台是两个触觉手柄加一副双目头显和一组踏板，支持塔是一台二手腹腔镜塔加一台电外科主机，监控站上有一个停止按钮。清单标价 <strong>137,320 美元</strong>，三个臂吃掉 66%，自己加工的四个件不到 4%。</p>
+<p>力气花在两件事上。一件是把可采购落到每一行物料和每一个依赖版本，裸机与容器用同一套脚本装。另一件是拿系统以外的仪器去量它，位姿重复性用光学跟踪器，手到臂的延迟用 120 帧每秒的外部相机，图像延迟用一块格雷码时钟。用系统自己的传感器证明系统好用，这条路它没走。</p>
+<p>三种参考源共用一条指令，是这套平台的主线。遥操作、脚本动作、学习策略都只输出一个工具尖端目标，下游同一套解算。<u>远心点写成二次规划的硬约束，不靠机械结构保证</u>。机械、控制、记录三层都围着这句话转。</p>
+<p>它的边界也写在同一份材料里。题目里的 autonomy 落在架构上，实验部分是遥操作、脚本运动和一次定性的缝合演示，没有一次策略推理。摘要通篇在报达到什么，没有一句说它在什么情形下不行。</p>
+<p>这节要你记住的是，它把门槛降到一张订单，精度交给外部仪器验。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 数据攒不起来，是因为硬件攒不起来</h3>
+<p>学习要数据。手术机器人学习的数据现在有三个特征，量小，来源单一，很少往外共享。原因在设备本身。临床整机是封闭系统，内窥镜图像到手上已经是处理过的视频流，时间戳在相机内部，机器人状态走厂家自己的接口，两端对不到一起。实验室要采一条带同步的图像与机器人状态，得先有一台能改的机器。</p>
+<p>Raven-II 是最早一批按研究平台设计的系统，臂、器械与电子都自己设计，后来由一个衍生公司接着卖 [6], [7]。dVRK 把退役的 da Vinci 整机改成研究设备，是现在共用得最多的平台，SRT-H 这类分层模仿学习结果就是在它上面拿到的 [3], [8]。它的限制落在硬件来源上，退役整机买不到，接入靠捐赠 [9]。</p>
+<p>开源替代方案因此转向工业臂，每个方案覆盖链条的一段。MOPS 在 UR 臂上驱动腕式 da Vinci 器械，远心点由软件保证 [10]。一个开源腹腔镜平台把 UR 臂与非腕式腹腔镜器械配在一起，接 Karl Storz 立体内窥镜，并在这套硬件上部署过学到的策略 [11]。DASH 把 da Vinci 器械接到 Unitree G1 人形和 Franka 这类串联臂上 [12]。三个方案的差别落在同一处，谁给远心点，器械带不带腕，采集端有没有硬件同步。</p>
+<p>原文把四件事列成一套完整的链条，机器人内窥镜臂、腕式器械、能量通路、硬件同步的双目采集。按 Table I 的记法，没有一个开源方案把四样凑齐。</p>
+<div class="scroll"><table><thead><tr><th>平台</th><th>臂的来源</th><th>机器人内窥镜臂</th><th>腕式器械</th><th>能量</th><th>硬件同步采集</th><th>许可</th></tr></thead><tbody><tr><td>Raven-II [6]</td><td>自研</td><td>无</td><td>无</td><td>无</td><td>无</td><td>开源</td></tr><tr><td>dVRK [7], [9]</td><td>退役临床整机</td><td>有</td><td>有</td><td>无</td><td>无</td><td>开源（部分固件闭源）</td></tr><tr><td>MOPS [10]</td><td>UR</td><td>无</td><td>有</td><td>无</td><td>未报</td><td>文中声明</td></tr><tr><td>Rodriguez 等 [11]</td><td>UR, Franka</td><td>有</td><td>无</td><td>无</td><td>无</td><td>未发布</td></tr><tr><td>DASH [12]</td><td>Unitree G1, Franka</td><td>无</td><td>有</td><td>无</td><td>无</td><td>MIT, CC BY</td></tr><tr><td><strong>ARTS</strong></td><td><strong>UR</strong></td><td><strong>有</strong></td><td><strong>有</strong></td><td><strong>有</strong></td><td><strong>有</strong></td><td><strong>Apache 2.0</strong></td></tr></tbody></table></div>
+<p>表里有两处要在意。dVRK 那一行的能量是空的，它的器械接口不驱能量器械，而临床手术里切割与止血靠的就是这一路。硬件同步那一列只有 ARTS 打了勾，其余四家或者是未报，或者是明确没有。<mark>四样凑齐的开源方案，此前没有</mark>。</p>
+<h3>1.2 这笔交换放弃了什么</h3>
+<p>拿工业臂拼装，放弃的东西要比拿到的多。临床合规、灭菌复用、力反馈、临床级的机械精度，一样都没有。位姿重复性上，ARTS 是 <strong>0.14 到 0.25 毫米</strong>，dVRK Classic 在同一套协议下三个位姿做到 0.09 到 0.11 毫米，另外两个位姿是 0.35 与 1.24 毫米。</p>
+<p>换到的东西有四项。所有件都能买，清单带价；原始 Bayer 图像直接从相机进软件，中间没有视频编码；左右相机的曝光差由一块同步板量出来，不靠软件时间戳估；电外科主机接进了指令接口，能量使用能随图像与机器人状态一起录。</p>
+<p>这笔交换在数据采集上划算，在需要临床级精度的实验上不划算。原文对这一点说得克制，只用了 comparable 一个词，没有展开。读者如果打算拿它做机械精度的标定研究，0.14 到 0.25 毫米就是这套硬件的天花板。</p>
+<p>这四项彼此有依赖。能量器械本身是腕式器械，能量的开关要落在器械的指令接口里，否则软件没法在动作走到某一段时打开电流。镜头由第三条臂举着，镜头的位姿因此是可控的，这是后面能建手眼关系的前提。左右两幅图的时间差决定立体这一路能不能用。少一项，另外三项的价值都打折。</p>
+<h3>1.3 这篇要解的是什么</h3>
+<p>一句话说完。把一台能驱腕式器械、能供能量、能拿原始双目图像、能硬件同步记录的手术机器人，做成一张任何实验室都能下单、能照着装、装完数还对得上的清单。</p>
+<p>难的地方不在任何一个模块，在四件事必须同时成立。</p>
+<p>先说远心点。器械从一个几毫米的切口进腹，杆在切口处被腹壁夹住，能动的只有沿杆的进出与绕切口的三维转动。这个被钉住的点叫远心点，它在物理上由腹壁给出。控制器若不管它，工具尖端走到哪里，杆就在切口里撬到哪里，切口被拉大，器械也可能别在腹壁上。用机械结构做远心点是一路，da Vinci 的早期设计就是机械远程中心；用软件做是另一路，把远心点写成优化里的两行约束。后一路对臂的构型没有要求，代价是这两行必须每周期都满足。</p>
+<p>再说腕与钳。腕俯仰、绕杆滚转、左右钳口都是电机驱动的独立自由度，它们与 UR5e 的六个关节串在同一条运动链上。要让一个工具尖端目标同时定住臂、腕、钳，这些自由度就必须进同一条指令接口。否则任务层只能管到杆的末端，钳口得另开一路控制，两路在时间上对不齐。</p>
+<p>第三件是图像的时间。立体匹配与深度要求两台相机在同一时刻曝光。这个时刻差在软件时间戳里只能估，估出来的误差量级常常就是几毫秒，等于把 30 Hz 的一帧整个吃掉。用一块板把两个曝光时刻记在同一个计数器上，这个差就变成量出来的。</p>
+<p>第四件是停。台车上三条臂带着器械与镜头，操作的人在几米外的操作台上，中间隔着网络与软件。要让人敢在上面跑策略，停的这条链得绕开软件。</p>
+<p>这节要你记住的是，硬件买不到，数据就攒不起来。</p>
+<hr>
+<h2>二、总体结构</h2>
+<h3>2.1 四站的分法</h3>
+<p>图 1 是四站的全景。病人台车是一个 Vention 立柱，两台 UR5e 在两侧各成 45 度挂着，顶上一台 UR5 CB3。台车上还放着主计算机与一块安全继电器。支持塔是一台二手腹腔镜塔，显示器、光源、排烟、冲洗吸引泵、电外科主机都在上面。操作台有两个 Haply Inverse3 手柄，握把上加了 3D 打印的指套，前面一副 GOOVIS G3 Max 双目头显，脚下三个遥操作踏板加两个能量踏板。监控站只有启动、监视和一个停止按钮。</p>
+<figure><img src="figs/2611.15135-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　病人台车带两条器械臂与一条内窥镜臂，支持塔放电外科与辅助设备，操作台给触觉输入与双目显示，监控站放停止按钮。</figcaption></figure>
+<p>这套分法照抄了 da Vinci 与 dVRK 的物理布局，好处是买件、摆位、术语都有参照，坏处是把算力这一层藏进了台车，控制主机与记录主机是同一台机器。</p>
+<p>传感器、执行器、算力三样单独列出来，这一栏的读者最关心这三样能不能搬走。</p>
+<div class="scroll"><table><thead><tr><th>类别</th><th>具体件</th><th>关键参数</th><th>出处</th></tr></thead><tbody><tr><td>执行器</td><td>UR5e × 2（PSM）</td><td>6 DoF，关节速度接口 500 Hz</td><td>§II-A</td></tr><tr><td>执行器</td><td>UR5 CB3（ECM）</td><td>6 DoF，位置接口 125 Hz</td><td>§II-A</td></tr><tr><td>末端</td><td>da Vinci X/Xi 器械</td><td>绕杆滚转 1 + 腕俯仰 1 + 钳口 2，含单极与双极</td><td>§II-D</td></tr><tr><td>末端</td><td>12 mm 立体内窥镜</td><td>da Vinci Si 内窥镜，两个光路各接一台相机</td><td>§II-C</td></tr><tr><td>传感</td><td>FLIR Blackfly S BFS-U3-63S4C × 2</td><td>1536×1024 原始 Bayer，30 Hz，带设备时间戳</td><td>§II-C</td></tr><tr><td>传感</td><td>Haply Inverse3 × 2</td><td>手柄位置 500 Hz，姿态与按键走无线</td><td>§III-B</td></tr><tr><td>传感</td><td>霍尔元件 + 磁铁</td><td>钳口开合，约 90 ms 更新，台阶 4.7 度</td><td>§III-B, §VI</td></tr><tr><td>传感</td><td>头显在位传感器</td><td>只用来使能与冻结离合</td><td>§III-B</td></tr><tr><td>执行</td><td>ASG-300 电外科主机</td><td>单极与双极，踏板经自研能量转接</td><td>§II-A, §II-D</td></tr><tr><td>算力</td><td>单台计算机</td><td>Ubuntu 24.04 + 实时内核，型号未给</td><td>§II-B</td></tr><tr><td>安全</td><td>安全继电器 + 停止按钮</td><td>Category 2 停，三台臂同时停</td><td>§II-E</td></tr></tbody></table></div>
+<p>算力那一格是空的。全文只写单台计算机、Ubuntu 24.04、实时内核、实时优先级绑在独占核上，CPU 与 GPU 的型号、核数、内存都没有。实时性测试是在 CPU 与 GPU 同时加载的条件下做的，说明机器上有一块 GPU，具体是什么没写。这一格对复用者最要紧，因为 19 微秒的调度延迟只在那一台机器上成立。</p>
+<p>从开机到能操作，顺序是这样的。摆位，台车推到床边，三台臂按术前规划摆到大致姿态，器械经套管插进训练箱。接合，操作者戴上头显，手柄姿态与器械姿态进到 10 度以内才接合，接合瞬间的关节角被记成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub></mrow></math></math>。遥操作，左踏板管离合，中踏板把主手交给镜头，两个能量踏板按需要打开电流。记录，两路图像与机器人状态分别写进 MCAP，能量事件作为独立消息进同一条流。停止，监控站上的人按下按钮，三台臂同时进入 Category 2 停。</p>
+<h3>2.2 软件的分层与节拍</h3>
+<p>软件跑在一台机器上，栈是 ROS 2 Jazzy 与 ros2 control。工作空间按 ROS 2 的惯例分层，ROS 2 本体是 underlay，锁版本的第三方驱动是第一层 overlay，ARTS 的包在上一层，任务应用在最上面。写新应用不动下面几层，这条约束在装的时候比在写的时候更要紧。</p>
+<p>每条臂各有一个控制器管理器，PSM 跑 500 Hz，ECM 跑 125 Hz，各自绑在独占的核上并给实时优先级。为什么 ECM 只要 125 Hz，原文没有解释。</p>
+<h3>2.3 阶段与章节对上</h3>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>台车与器械装配</td><td>§II-A, §II-D</td><td>BOM 清单、UR5e 与 UR5 CB3、da Vinci X/Xi 器械与器械模块</td><td>三条可驱动的臂，腕与钳进同一条指令接口</td></tr><tr><td>双目采集</td><td>§II-C</td><td>12 mm 立体内窥镜、两台 FLIR 相机、自研同步板</td><td>1536×1024 原始 Bayer、逐帧左右曝光偏差、设备时钟</td></tr><tr><td>能量通路</td><td>§II-D</td><td>电外科主机、单极与双极器械、能量转接</td><td>可由踏板或软件切换的能量激活，带来源记录</td></tr><tr><td>安全链</td><td>§II-E</td><td>停止按钮、安全继电器、三台臂的安全输入</td><td>Category 2 停，保持位姿，单独复位才恢复</td></tr><tr><td>控制层级</td><td>§III-A</td><td>参考源的工具尖端目标、关节读数</td><td>九个关节速率，再积分成关节位置</td></tr><tr><td>远心点与优化</td><td>§III-C</td><td>目标位姿、前馈速度、远心点、插入下界</td><td>式 4 的解，式 1 到 3 满足</td></tr><tr><td>限幅与投影</td><td>§III-A</td><td>关节速率</td><td>Ruckig 限幅后的关节位置，闭式投回式 1 与 2</td></tr><tr><td>遥操作</td><td>§III-B</td><td>手柄位姿 500 Hz、踏板、头显在位</td><td>缩四倍的工具尖端目标、离合与换手状态</td></tr><tr><td>记录</td><td>§II-C</td><td>图像、机器人状态、能量事件</td><td>两份 MCAP，时间戳不重写，离线按相机时钟拼接</td></tr><tr><td>评测</td><td>§IV</td><td>光学跟踪器、外部相机、FLS 任务</td><td>Table II 的十二行指标与六人任务数据</td></tr></tbody></table></div>
+<p>表里有一条依赖关系值得单看。<mark>图像与机器人状态写进两份独立的 MCAP，写入时不改任何时间戳</mark>，拼接放到离线做。这个选择让在线系统少一层同步负担，代价是任何在线学习都得自己先把两路拼起来。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　四站的分法把算力藏进了台车，这一层要单独算账。控制主机、记录主机、监控站上的启动脚本在同一台机器上，机器的故障域与机械的故障域没分开，主机一卡三台臂都在等。做采集时这不是问题，做长时程自主实验时会变成问题，因为记录进程与实时控制争的是同一批核。原文没有为此做隔离，只把实时优先级给了控制器。</p></blockquote>
+<p>这节要你记住的是，四站是照着 da Vinci 摆的，算力只有一台。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 一条指令链，三种参考源</h3>
+<p>整台机器的控制只有一条链。最上面是参考源，遥操作跟随、学习策略或目标点移动器，三者都只做一件事，发布一个工具尖端目标，六维位姿加一个前馈速度。中间是任务层，用分辨率控制算关节速率，前馈速度加上位姿误差的增益，再受远心点与关节限位约束。下面是执行层，把速率积成位置，逐关节限速、限加速度、限加加速度，投回远心点约束，按周期下发。</p>
+<p>链上三个外部库各有分工。Pinocchio 算正运动学与雅可比，它给的是关节空间到任务空间的映射，不含任何约束求解 [15]。ProxQP 解式 4 那个二次规划，它只管解这个规划，远心点与限位是喂给它的约束行 [16]。Ruckig 做加加速度受限的在线轨迹生成，它逐关节独立限幅，不知道远心点这回事 [17]。三者的边界划得很干净，代价是最后要补一步投回。</p>
+<pre class="flow"><code>每个 2 ms 周期
+  参考源发布工具尖端目标（跟随、策略输出或目标点）
+  正运动学（Pinocchio）算 B 的位姿与 J_B
+  由实测关节算 λ、杆到远心点的偏移、杆自转 ψ
+  解式 4（ProxQP）得到九个关节速率
+  积分成关节位置
+  Ruckig 逐关节限速、限加速度、限加加速度
+  闭式投回式 1 与 2
+  下发 speedj（PSM）或 servoj（ECM）</code></pre>
+<p>下发接口这一处有取舍。PSM 用关节速度接口 speedj，ECM 用位置接口 servoj。原文写了原因，PSM 上做过 A/B，速度接口跟主手的滞后更小；ECM 在远心点约束下用速度接口会震荡。同一台机器上两种接口并存，原因是每条臂的动力学不一样。</p>
+<p><mark>遥操作与自主只差参考源这一处</mark>，所以两者录下来的动作是同一个量，绝对的工具尖端目标。这一条对学习很关键，人示教与策略回放写进同一种动作表示，不需要在中间做转换。</p>
+<h3>3.2 九个关节对九条条件</h3>
+<p>每台 PSM 有十个自由度，六个来自 UR5e，四个来自器械，绕杆滚转、腕俯仰、左右钳口各一个。控制器只用其中九个。两个钳口在运动学上只以均值进入，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B8;</mi><mn>9</mn></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>j</mi><mi>L</mi></msub><mo>&#x0002B;</mo><msub><mi>j</mi><mi>R</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></math>，开合 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><msub><mi>j</mi><mi>L</mi></msub><mo>&#x02212;</mo><msub><mi>j</mi><mi>R</mi></msub></mrow></math></math> 不移动钳口基座那个框架，所以它不进解算，当指令直接下发。</p>
+<p>九个关节要满足九条条件。六条是任务行，钳口框架 B 的位姿；三条是约束行，两条把杆按在远心点上，一条禁止 UR5e 用自身关节转杆。<mark>九个未知数对九条条件，解唯一</mark>。</p>
+<p>这笔账写成算式是这样的。未知数九个，就是九个关节速率；任务行六条，每个刚体位姿六维；约束行三条；<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>&#x0002B;</mo><mn>3</mn><mo>&#x0003D;</mo><mn>9</mn></mrow></math></math>。少一条就留下一维零空间，多一条就过约束，二次规划里只能取加权最小二乘意义上的折中。ECM 那一侧同理，六个关节，两条远心点行加四条任务行，末端位置三行、绕杆滚转一行，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x0002B;</mo><mn>4</mn><mo>&#x0003D;</mo><mn>6</mn></mrow></math></math>。</p>
+<p>观测这一侧只有关节编码器。一个周期里最多拿到九个关节角，它们不增加方程数，只用来算残差、插入深度、杆的偏移与自转。方程数由任务与约束的条数决定，观测再多也不涨，这是这套控制器与状态估计器的根本区别。</p>
+<p>十个自由度对九条条件，这里差的那一个自由度去哪了，是这套设计的关键一步。若让两个钳口各自进解算，未知数变成十个，条件仍是九条，就留下一维零空间，而那一维恰好是钳口开合。开合不移动钳口基座的位姿，把它留在优化里只会让解不唯一，还多一个要调的权重。作者把它从解算里拿出来直接当指令下发，剩下九个自由度正好被九条条件定住。这笔账解释了文中为什么反复出现九这个数。</p>
+<p>正运动学用指数积写成</p>
+<div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><mi>T</mi><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mn>1</mn></msub><msub><mi>&#x003B8;</mi><mn>1</mn></msub></mrow></msup><mo>&#x022EF;</mo><msup><mi>e</mi><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mn>9</mn></msub><msub><mi>&#x003B8;</mi><mn>9</mn></msub></mrow></msup><mspace width="0.167em" /><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><msub><mi>T</mi><mn>0</mn></msub></mrow></math></math></div>
+<p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mi>i</mi></msub></mrow></math></math> 是第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math> 个关节的旋量，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><msub><mi>T</mi><mn>0</mn></msub></mrow></math></math> 是零位时 B 的位姿。关节 1 到 6 是 UR5e 的，7 是器械滚转，8 是腕俯仰，9 是钳口均值。该式在原文中无编号。</p>
+<figure><img src="figs/2611.15135-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　关节 1 到 6 属于 UR5e，7 是器械滚转，8 是腕俯仰，9 是钳口均值。远心点帧 R 在杆的远端、关节 7 之前，z 轴沿杆。</figcaption></figure>
+<p>图 2 里有两件事要看准。R 在器械滚转之前，所以 R 的姿态不含关节 7 的转角，这是式 3 只含关节 1 到 6 的原因。杆上与远心点重合的那一点在 R 里距原点 λ，它只允许沿杆滑动。</p>
+<h3>3.3 三条约束行各挡什么</h3>
+<p>远心点帧 R 在杆的远端，z 轴沿杆。那一点在 R 里的速度是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mrow /><mrow><mi>R</mi></mrow></msup><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>p</mi></msub><mo>&#x0003D;</mo><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub><mo>&#x0002B;</mo><msub><mover><mrow><mi>&#x003C9;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub><mo>&#x000D7;</mo><mi>&#x003BB;</mi><msub><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>z</mi></msub></mrow></math></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003C9;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math> 是 R 的线速度与角速度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>z</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><msup><mo stretchy="false">]</mo><mrow><mi>&#x00054;</mi></mrow></msup></mrow></math></math>。要求它的 x 与 y 分量抵消杆相对远心点的实测偏移，得到两行</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>x</mi><mrow><mi>&#x00054;</mi></mrow></msubsup><msub><mi>J</mi><mrow><mi>&#x003BD;</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x0002B;</mo><mi>&#x003BB;</mi><msubsup><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>y</mi><mrow><mi>&#x00054;</mi></mrow></msubsup><msub><mi>J</mi><mrow><mi>&#x003C9;</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>k</mi><mi>r</mi></msub><msub><mi>d</mi><mi>x</mi></msub></mrow></math></math></div>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>y</mi><mrow><mi>&#x00054;</mi></mrow></msubsup><msub><mi>J</mi><mrow><mi>&#x003BD;</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x02212;</mo><mi>&#x003BB;</mi><msubsup><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>x</mi><mrow><mi>&#x00054;</mi></mrow></msubsup><msub><mi>J</mi><mrow><mi>&#x003C9;</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>k</mi><mi>r</mi></msub><msub><mi>d</mi><mi>y</mi></msub></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mrow><mi>&#x003BD;</mi></mrow></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mrow><mi>&#x003C9;</mi></mrow></msub></mrow></math></math> 把关节速率映到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003C9;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>x</mi></msub></mrow></math></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>y</mi></msub></mrow></math></math> 是偏移在 R 里的两个分量，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mi>r</mi></msub></mrow></math></math> 是反馈增益。</p>
+<p>右端项是这两行的要点。按纯运动学推导，右端取零，跟踪误差留下的一点偏移会一直留着，永远不衰减；右端加上 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><msub><mi>k</mi><mi>r</mi></msub><mover><mrow><mi>d</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow></math></math>，偏移每周期缩一点。原文这句写在式 1 与式 2 之间，是这两行的设计理由。</p>
+<p>插入深度 λ 每周期由实测几何算出来，下界给 <strong>5 毫米</strong>，器械不能被抽回套管里。这一条把 λ 从常量变成了在线量，也让插入方向有了硬边界。</p>
+<p>λ 的来源要写清。原文只说它每周期由实测几何算出，没有给公式，也没有给标定手段。能确定的是它不靠器械上的刻度，也不靠术前输入，而是由当前关节角与器械的固定几何推出来。下界 5 毫米的作用是防抽回，器械退到套管里之后视野与力都没有了，还可能顶到套管内壁。</p>
+<p>第三行管的是自转</p>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>z</mi><mrow><mi>&#x00054;</mi></mrow></msubsup><msub><mi>J</mi><mrow><mi>&#x003C9;</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x0003D;</mo><mo>&#x02212;</mo><msub><mi>k</mi><mrow><mi>&#x003C8;</mi></mrow></msub><mi>&#x003C8;</mi></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C8;</mi></mrow></math></math> 是接合以来 UR5e 转出来的杆自转角。因为 R 在器械滚转关节之前，式 3 只含关节 1 到 6；关节 7 的轴与杆重合，杆的所有自转由它出。原文写，去掉这一行时观察到 UR5e 频繁自碰撞，臂用自己的肘与肩去拧杆，拧到邻臂身上。</p>
+<p>这三行的共同点是都被写成硬约束，不是罚项。罚项在增益调不好时会漏，硬约束不会。代价是可行性，一旦目标位姿与远心点冲突到无解，二次规划要给一个明确的失败处理，原文没有写这一处怎么兜。</p>
+<h3>3.4 式 4 里每一项在挡什么</h3>
+<p>任务层的每个周期解一个二次规划</p>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mo>min</mo><mrow><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover></mrow></msub><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x02016;</mo><mi>W</mi><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>J</mi><mrow><mi>B</mi></mrow></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mrow><mi>&#x003BE;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0002B;</mo><mi>K</mi><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo stretchy="true" fence="true" form="postfix">&#x02016;</mo></mrow><mrow><mn>2</mn></mrow></msup><mo>&#x0002B;</mo><mi>&#x003BC;</mi><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x02016;</mo><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x02212;</mo><msub><mi>k</mi><mi>p</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub><mo>&#x02212;</mo><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x02016;</mo></mrow><mrow><mn>2</mn></mrow></msup></mrow></math></math></div>
+<p>约束是式 1 到 3、插入下界、关节速度与位置限位。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>B</mi></msub></mrow></math></math> 是 B 的体雅可比，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow></math></math> 是体系下的位姿误差，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi><mo>&#x0003D;</mo><mo>diag</mo><mo stretchy="false">&#x00028;</mo><msub><mi>k</mi><mrow><mi>&#x003C9;</mi></mrow></msub><msub><mi>I</mi><mn>3</mn></msub><mo>&#x0002C;</mo><msub><mi>k</mi><mrow><mi>&#x003BD;</mi></mrow></msub><msub><mi>I</mi><mn>3</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></math> 是任务权重。第二项把关节往接合时刻记录的姿态 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub></mrow></math></math> 拉，系数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>k</mi><mi>p</mi></msub></mrow></math></math>。</p>
+<p>把初值、驱动残差与兜底三件对一遍。初值来自上一周期积分出的关节位置，位置误差用当前关节角与目标位姿算；驱动残差是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>J</mi><mi>B</mi></msub><mover><mrow><mover><mrow><mi>&#x003B8;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover></mrow><mo>&#x002D9;</mo></mover><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mrow><mi>&#x003BE;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mrow><mi>f</mi><mi>f</mi></mrow></msub><mo>&#x0002B;</mo><mi>K</mi><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo stretchy="false">&#x00029;</mo></mrow></math></math>，前馈来自参考源，误差项来自当前位置；兜底有三样，姿态项把关节拉回接合姿态，远心点两行把杆按在套管口，关节限位挡住越界。原文写，开启远心点时九个关节对九条条件，解唯一，姿态项只在奇异与限位附近起作用。这句话是这套控制器的信心来源，也是它的边界，姿态项一旦频繁起作用，说明目标已经顶到限位。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math></math> 的数值原文没有给。能确定的是两个权重往哪个方向使劲，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></math> 越大任务跟得越紧，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BC;</mi></mrow></math></math> 越大姿态越不容易被推偏，两者在奇异与限位附近会打架。奇异附近雅可比掉秩，六条任务行里有方向给不出速度，姿态项就变成唯一能定住那一维的东西，原文把它写成只在奇异与限位附近起作用，说的就是这件事。</p>
+<p>限幅那一步要单独说。Ruckig 逐关节独立限速、限加速度、限加加速度，它不知道远心点这回事，滞后会把杆推出套管口。所以限幅之后要把结果闭式投回式 1 与 2，投回是解析的，没有迭代。这一步是整套设计里最容易在复现时漏掉的，漏掉的表现是静止时看着没问题，快动时杆在套管口蹭。</p>
+<h3>3.5 遥操作里那些不显然的约定</h3>
+<p>手柄以 500 Hz 报位置，VerseGrip 的姿态与按键走一条更慢的无线流。钳口靠一个 3D 打印的握把，握把转动磁铁经过霍尔元件，读数映射成开合。手柄运动缩四倍映射到内窥镜视野里的器械尖端，手柄速度前馈给任务层。</p>
+<p>三条踏板的约定值得单列，因为它们决定操作手感。左踏板是离合，只在头显的在位传感器检测到人时使能，头离开视野时两只手柄一起冻结。中踏板把两个主手交给内窥镜臂，两手共同的那部分运动移镜，两手连线的转角绕光轴滚转，一条触觉条维持两手间距。器械臂重新接合要求手柄姿态与器械差在 <strong>10 度</strong>以内，否则器械会跳一下。</p>
+<p>这三条都是 da Vinci 的惯例，抄惯例的好处是外科医生上手快，坏处是把安全依赖压在传感器上。头显的在位检测一旦慢半拍，离合就慢半拍，器械还在动。这一条原文自己承认了，放在局限里。</p>
+<h3>3.6 器械与能量，以及腕为什么必须在指令接口里</h3>
+<p>器械用 da Vinci X/Xi 的腕式器械，含单极与双极能量器械。器械模块与能量转接用 McDonough 等人的那套设计 [14]，它能驱这些器械，能量器械也在内，并让外科医生的踏板或软件切换电外科主机。</p>
+<p>器械的四个自由度与 UR5e 的六个串成一条链，从基座到钳口一共十个关节，正运动学按这条链算。链长带来一个后果，同样的关节角误差在越远的尖端上放大越多，杆长因此会影响重复性。适配器把器械的自由杆长设成 dVRK PSM 的长度，两边比较重复性时这一点是同一个值。</p>
+<p>两件事在系统层面要紧。腕与钳进了臂的指令接口，一个工具尖端目标同时定臂、腕、钳，这是 3.2 那笔九关节账能成立的前提；如果器械只是挂在臂上的被动工具，任务层就管不到腕与钳，一个工具尖端目标也就定不住钳口的姿态。能量激活带来源发布，与机器人状态、图像一起录，能量使用成为数据的一部分，这一格 dVRK 与另外三个开源方案都没有。</p>
+<h3>3.7 哪些量被标死，哪些量每周期现算</h3>
+<p>这是这套平台最该被读者记住的一张表。开源平台的复用者拿到代码之后要问的就一件事，装完之后哪些量还要自己动。</p>
+<div class="scroll"><table><thead><tr><th>量</th><th>在线还是离线</th><th>从哪来</th><th>出处</th></tr></thead><tbody><tr><td>器械自由杆长</td><td>离线</td><td>适配器把长度设成 dVRK PSM 的长度</td><td>§IV-A</td></tr><tr><td>运动学参数（旋量、零位位姿）</td><td>离线</td><td>出厂模型，论文未写标定流程</td><td>§III-C</td></tr><tr><td>器械零点</td><td>离线，加一次目视微调</td><td>自动回零后人对一下，跨器械差几度</td><td>§VI</td></tr><tr><td>接合姿态 θ₀</td><td>每个接合瞬间记录</td><td>当时的关节角</td><td>§III-C</td></tr><tr><td>远心点位置</td><td>人工摆位</td><td>套管端口处</td><td>§IV-A</td></tr><tr><td>插入深度 λ</td><td>在线，每周期</td><td>实测几何</td><td>§III-C</td></tr><tr><td>杆到远心点的偏移</td><td>在线，每周期</td><td>实测关节加正运动学</td><td>§III-C</td></tr><tr><td>杆自转 ψ</td><td>在线累积</td><td>接合以来的关节 1 到 6</td><td>§III-C</td></tr><tr><td>九个关节速率</td><td>在线，500 Hz</td><td>式 4</td><td>§III-C</td></tr><tr><td>相机内参与双目几何</td><td>离线</td><td>论文未写怎么标</td><td>无</td></tr><tr><td>左右相机的曝光差</td><td>硬件量出来</td><td>同步板的 80 MHz 计数器</td><td>§II-C</td></tr><tr><td>图像与机器人数据的对齐</td><td>离线</td><td>两份 MCAP 各带设备时钟</td><td>§II-C</td></tr></tbody></table></div>
+<p>读完这张表能下一个判断，整套系统里没有一个滤波器在估状态。没有 EKF，没有 UKF，没有因子图。<u>所谓在线，只有实测几何给出的三个几何量与每周期一次二次规划</u>。器械零点、运动学参数、接合姿态、远心点位置全是常量，出了偏差要人回去重标，系统自己不知道。</p>
+<p>表里有两行是空的。相机内参与双目几何，原文没有写怎么标。手眼关系，也就是相机系到机器人基座系的那个变换，全文一次都没有出现。录下来的数据因此是两路各自可信，彼此的几何关系要使用者自己建立。做遥操作研究这不是问题，人在环里；做视觉伺服或跨模态学习，这是上手要补的第一件事。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这条分工决定了它的失效方式，也决定了它能接什么课题。没有状态估计，就没有估计发散这类失效，误差只能从四处来，运动学标定、适配器与杆的柔顺、器械零点、跟踪器噪声。反过来，任何需要把一个没写在模型里的量学出来的研究，比如器械柔顺、组织力、负载辨识，这套平台不提供那一层，得自己加。选它之前先想清楚要的是控制精度还是估计能力，这两件事在这套设计里是分开的。</p></blockquote>
+<h3>3.8 安全分了三层</h3>
+<p>硬件一层是监控站的停止按钮，经安全继电器接到三台臂控制器的安全输入，按下是 Category 2 停，电机带电、保持位姿、不下垂，要单独复位才恢复。每台臂的示教器急停仍然直接断电。电外科主机不在这一层，它停在自己的电源开关上。</p>
+<p>软件一层是碰撞监视，把臂杆、适配器、器械近端、内窥镜、立柱都包成胶囊与球，任意两个进到 <strong>20 毫米</strong>以内就停所有臂。这一层跑在控制计算机上，依赖控制计算机活着。</p>
+<p>两层的关系要看清。按钮那一层与软件无关，控制计算机挂了它仍然有效，这是它存在的理由。碰撞监视在软件里，是保护而非安全认证，原文把它写在安全一节但没说它经过任何认证。</p>
+<p>停的时序走一遍。按钮断开安全继电器的回路，继电器把三台臂控制器的安全输入拉低，控制器按 Category 2 的规程减速，在电机带电的状态下停住并保持位姿，之后要单独复位才恢复。这条路的响应落在臂控制器侧，不由控制计算机决定。软件层的碰撞监视是另一条路，它发现两件包络进到 20 毫米以内，直接命令所有臂停住，这条路依赖控制计算机活着。</p>
+<p>这节要你记住的是，标死的量多，每周期现算的只有关节速率。</p>
+<hr>
+<h2>四、结果</h2>
+<p>所有实验都在真机上做，没有一条仿真曲线。原文在实验设计开头写了一句，全部实验在本装置的真臂上运行。下面每个数都带上取得条件，跨表比较时不要把这些条件混掉。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>数值</th><th>取数条件</th><th>原文目标</th></tr></thead><tbody><tr><td>最坏调度延迟</td><td><strong>19 微秒</strong></td><td>cyclictest，独占核，CPU 与 GPU 同时加载，300 秒</td><td>小于 200 微秒</td></tr><tr><td>500 Hz 环路抖动</td><td>3.8 %</td><td>单台 PSM 脚本运动，10 分钟 314142 个周期</td><td>小于 10 %</td></tr><tr><td>每同步脉冲的帧数</td><td>100 %</td><td>30 Hz 触发，录 30.5 分钟，两台相机各 54827 帧</td><td>不小于 99 %</td></tr><tr><td>左右相机曝光差</td><td>2.7 ± 3.2 微秒</td><td>同步板计数器，最坏 11 微秒</td><td>小于 1 毫秒</td></tr><tr><td>手到臂延迟</td><td><strong>58 与 54 毫秒</strong></td><td>120 帧每秒外部相机，两个 take，互相关取峰</td><td>不大于 100 毫秒</td></tr><tr><td>相机到显示器</td><td>68 毫秒</td><td>格雷码时钟，60 Hz 显示器，5 分钟</td><td>不大于 100 毫秒</td></tr><tr><td>ISO 9283 位姿重复性</td><td><strong>0.14 到 0.25 毫米</strong></td><td>五个示教位姿各 30 次，远心点关，不装套管，杆长按 dVRK 设</td><td>未设</td></tr><tr><td>dVRK Classic 同协议</td><td>0.09 到 1.24 毫米</td><td>装套管，按标准配置，同跟踪器同标记</td><td>未设</td></tr><tr><td>物理远心点误差</td><td><strong>0.34 到 0.37 毫米</strong></td><td>远心点设在腕俯仰轴后 100 毫米，三次 5 分钟随机摆动，最多 15 度俯仰与 10 度滚转</td><td>不大于 1 毫米</td></tr><tr><td>运动学远心点偏差</td><td>0.026 到 0.027 毫米</td><td>脚本运动，中位数</td><td>不大于 0.1 毫米</td></tr><tr><td>10 毫米每秒的停止距离</td><td>0.72 ± 0.01 毫米</td><td>每种速度按 10 次</td><td>未设</td></tr><tr><td>20 毫米每秒的停止距离</td><td>1.46 ± 0.01 毫米</td><td>同上</td><td>未设</td></tr><tr><td>100 毫米每秒的停止距离</td><td>7.76 ± 0.06 毫米</td><td>同上</td><td>未设</td></tr><tr><td>停后漂移</td><td>不大于 0.014 毫米</td><td>保持阶段</td><td>未设</td></tr></tbody></table></div>
+<p>第四列是原文自己设的门槛。十四行里八行有目标值，位姿重复性、dVRK、三档停止距离与停后漂移这六行空着。有目标的八行都通过了，其中 19 微秒对 200 微秒、2.7 微秒对 1 毫秒、58 与 54 毫秒对 100 毫秒都是差一个量级的宽裕，0.34 到 0.37 毫米对 1 毫米是两倍多的余量。</p>
+<h3>4.1 实时性与采集</h3>
+<p>独占核上的最坏调度延迟是 <strong>19 微秒</strong>，是 2 毫秒控制周期的 0.9 %。目标是 200 微秒，差了一个量级。PSM 的控制环实测 499.99 Hz，周期 2000 ± 77 微秒，抖动 3.8 %，启动之后没有丢周期。这一段的条件要看清，那 10 分钟跑的是脚本运动，用的是较早的、不带远心点的逆运动学控制器。也就是说 3.8 % 这个数不含式 4 的求解开销，带远心点的环路抖动原文没有单报。</p>
+<p>双目这一路录了 30.5 分钟，两台相机各 54827 帧，对应 54827 个同步脉冲，脉冲序号、图像时间戳、设备时钟记录都没有缺口。左右曝光差 <strong>2.7 ± 3.2 微秒</strong>，最坏 11 微秒，比 33 毫秒的帧周期低三个数量级。同步板的分辨率是 12.5 纳秒，这个差是量出来的，不是估出来的。</p>
+<h3>4.2 延迟，以及它跟谁比</h3>
+<p>手到臂的滞后在两个可用 take 里是 <strong>58 与 54 毫秒</strong>，测法是用 120 帧每秒的相机把手柄与器械适配器拍进同一帧，互相关取峰。相机到显示器的视频延迟是 68 毫秒，显示器 60 Hz。头显那一路没有测，原文写的是未测量。</p>
+<p>延迟花在哪里，原文拆过一次。只把下发的接口从 servoj 换成 speedj，其余不动，手到臂从 84 毫秒降到 58 毫秒，从关节指令到实测关节运动的这一段也跟着掉到个位数毫秒。原句在这里被解析成了两组并列的数，34 与 40 毫秒对 4 与 9 毫秒，读者要按两个 take 读。</p>
+<p>跟 DASH 比这一格要小心。DASH 在同一类测法上报 <strong>20.3 ± 15.7 毫秒</strong>，比 ARTS 快一倍多 [12]。ARTS 这边把 UR5e 控制器带着器械适配器这块负载的运动响应也算进了 58 毫秒，DASH 那边是另一台臂、另一种负载。两个数放在一起能说明的只有一件事，58 毫秒里有一段是臂本身的响应，不是软件堆出来的。要真比，得在同一个负载下量。</p>
+<h3>4.3 重复性与远心点误差</h3>
+<p>ISO 9283 的位姿重复性在五个示教位姿上是 <strong>0.14 到 0.25 毫米</strong>。把每个位姿 30 次到达位置相对质心的距离汇到一起是 0.078 ± 0.043 毫米，最大 0.21 毫米，姿态重复性每轴 0.10 到 0.45 度。<mark>这一组是关掉远心点、不装套管跑出来的</mark>，适配器把器械自由杆长设成 dVRK PSM 的长度。</p>
+<p>dVRK Classic 在同一套协议下是另一种分布。三个位姿做到 <strong>0.09 到 0.11 毫米</strong>，另外两个位姿是 0.35 与 1.24 毫米，那两个位姿里各有一次循环偏了 0.55 与 2.08 毫米。汇到一起是 0.063 ± 0.172 毫米，均值比 ARTS 好，方差比 ARTS 大一个量级。</p>
+<p><mark>这一格要双向读</mark>。多数位姿上 dVRK 更紧，0.09 到 0.11 对 0.14 到 0.25，差 0.03 到 0.16 毫米。ARTS 的长处是没有离群周期，标准差 0.043 对 0.172 毫米。做模仿学习时，一个偶发的 2 毫米跳变比一个稳定的 0.2 毫米偏差更伤，这是原文的论点，也是它唯一能站稳的比较角度。</p>
+<p>物理远心点误差在三次 5 分钟试验里是 0.34 ± 0.17、0.35 ± 0.18、0.37 ± 0.18 毫米，最大值 1.09 毫米，拟合出的支点漂移小于 0.01 毫米每分钟。条件是远心点开，支点设在腕俯仰轴后 100 毫米，杆在最多 15 度俯仰与 10 度滚转里随机摆动。</p>
+<p>同一个远心点，运动学偏差的中位数是 <strong>0.026 毫米</strong>，比物理误差小约 13 倍。原文对这个差距的解释是两把尺子量的不是同一个量，运动学值假定关节读数与运动学模型都准，跟踪器那一侧还看到运动学标定误差、适配器与杆的柔顺、跟踪器自己的噪声。两个数都要报，因为对手报的也是这两个口径。[11] 报的运动学偏差中位数是 0.035 到 0.079 毫米，覆盖体模、离体与活体三种试验，ARTS 在自由空气里是 0.026 到 0.027 毫米，任务中是 0.022 到 0.034 毫米；DASH 报的物理支点误差是 3.37 ± 2.44 与 2.64 ± 1.54 毫米。</p>
+<p>这两组对比各有条件差。[11] 的活体试验里有组织与套管力，ARTS 全部在自由空气里，没有套管。这两句原文自己写了，写在讨论段，没有写进局限。</p>
+<h3>4.4 急停</h3>
+<p>停止距离随速度近似线性增长，10 毫米每秒时 0.72 ± 0.01 毫米，20 毫米每秒时 1.46 ± 0.01 毫米，100 毫米每秒时 7.76 ± 0.06 毫米，每种速度按 10 次。保持阶段器械漂移最多 0.014 毫米，停住之后不下垂，这一点与 Category 2 停的定义对得上。</p>
+<p>一处要说明。原文写的是四种工具速度，括号里只给出三个值，10、20 与 100 毫米每秒。第四个速度在解析里丢了，这一格数不全。</p>
+<h3>4.5 六个人的 FLS 取环任务</h3>
+<p>六名操作者各做一次录制的 FLS 取环任务，三名专家有两年以上手术机器人遥操作经验，三名新手没有。每人先练 5 分钟，任务是六个三角片用一把持针器夹起，在空中交给另一把，再放到对侧柱上，远心点开在腹腔镜训练箱的套管口，限时 300 秒。</p>
+<p>三名专家全部完成，93.2 到 144.8 秒，平均 <strong>121.5 秒</strong>，一次没掉。两名新手完成，162.1 与 219.1 秒；第三名到 300 秒时转过五个，视线内掉了一个。全程没有三角片掉出视野，碰撞监视一次都没有停臂。<mark>任务中的运动学远心点偏差与脚本运动时同量级</mark>，中位数 0.022 到 0.034 毫米，按每条臂每次试验算，最大 0.252 毫米。这一格是全文最有力的一处，说明远心点约束在人自由操作时也守住了。</p>
+<p>一名新手的试验因为手柄停止发送数据被排除，换了另一名新手重做。原文把这句写在实验设计里，没有展开。</p>
+<figure><img src="figs/2611.15135-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　左边是缝合，右边是取环，关键帧自上而下按时间排列，外部相机拍摄。</figcaption></figure>
+<p>缝合只有一名专家做了一次，两个持针器，缝在缝合垫上，原文定性为演示。图 3 左列是那一次的序列帧，右列是取环的序列帧。它能证明这台机器能双手配合完成缝合动作，不能证明缝合做得好，因为既没有针距也没有打结质量的量。</p>
+<p>这节要你记住的是，所有数字都在真机上，量具都是外部仪器。</p>
+<hr>
+<h2>五、局限</h2>
+<p>论文自己承认四条，都在第六节最后一段。逐条对着原文说，强度不改。</p>
+<ol><li>器械零点。原文写零点来自自动回零加一次目视微调，同一把器械能重复，不同器械之间差几度。原文的判断是这对跨器械学习是个混淆项，按器械类型的对位工装留作未来工作。原文没有给这个偏差的分布。</li><li>钳口读数的更新率。霍尔元件的读数大约每 <strong>90 毫秒</strong>更新一次，每步 4.7 度钳口开合。原文写这限制了快速抓取，未来与握把和手柄的设计方一起把更新率提上去。</li><li>头显在位传感器的延迟。原文写在位传感器报告外科医生离开时有可感知的延迟，延迟多大没有测，这段时间里器械还能动。这一条是离合的安全前提，原文只承认存在，没有量化。</li><li>没有被独立小组重建或安装过。原文写 ARTS 是为复现设计的，但还没有第二个小组重建过，合作方的第二套站点已在计划中，用来检验 BOM、文档与安装路径。</li></ol>
+<p>下面几条论文未将其列为局限，是编者读完补上的。先把一句判断放在前面，<mark>可复现这三个字还没有第二套站点背书</mark>，上面第四条局限本身已经说明了这一点。</p>
+<p>第一条是摘要里没有失效条件。摘要通篇在报达到什么，500 Hz、12 微秒、58 毫秒、68 毫秒、0.14 到 0.25 毫米、0.34 到 0.37 毫米，没有一句说它在哪种情形下不行。四条局限全部收在讨论的最后一段，摘要与结论各一句都没有。这是这一篇在边界交代上最薄的地方。</p>
+<p>第二条是力。手柄叫触觉设备，全文没有写力反馈怎么闭合，也没有写任何一处力测量，工具与组织之间的力不在记录里。要做缝合张力、组织刚度这类研究，这一路得自己加。</p>
+<p>第三条是没有跑过学习策略。架构里给学习策略留了参考源这个位置，实验部分一次策略推理都没有，只有遥操作、脚本运动与一次定性缝合。题目是自主研究平台，证据停在遥操作这一层。</p>
+<p>第四条是算力没写。单台计算机、Ubuntu 24.04、实时内核、独占核，型号、核数、内存都没有。19 微秒这个数只在那一台机器上成立，换机器要重测。</p>
+<p>第五条是 137,320 美元这个数的构成。<mark>件按可采购报价算，临床设备按二手算，停产的 UR5 CB3 按 UR5e 计价</mark>，三个臂占 66 %，自加工件不到 4 %。这不是一张采购发票，落地价会随地区、汇率与二手市场变。</p>
+<p>第六条是与 dVRK 的对比条件不完全对等。ARTS 关掉远心点、不装套管，适配器把自由杆长设成 dVRK 的长度；dVRK 装着套管按标准配置跑。原文把条件写清楚了，没有把这一条列进局限。读者拿 0.14 到 0.25 与 0.09 到 1.24 直接比时要知道这一点。</p>
+<p>第七条是时间同步只做到左右相机之间。相机与 UR 控制器各记各的设备时钟，跨设备的对齐放到离线，58 毫秒里有多少来自时钟差没有拆。对学习数据来说，跨设备对齐往往比左右相机之间的微秒级偏差更要紧。</p>
+<p>第八条是样本量。六名操作者各一次试验，没有重复测量，没有统计检验，一名新手因为手柄停止发数据被换掉。这一段能说明系统可用，不能说明它的操作性能在人群分布上如何。</p>
+<p>第九条是手眼关系。全文没有出现相机系到机器人基座系的标定，也没有在线估这个变换，相机内参与双目几何同样没有交代。平台卖的是数据采集，这一路缺着，采到的图像与机器人状态各自准确，两者之间的几何关系得使用者自己建。做视觉伺服或跨模态学习的人，这一步要排在装完机器之后的第一位。</p>
+<p>这节要你记住的是，四条自认的局限都在器件层，系统层的边界没人提。</p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做得对的地方有三处。</p>
+<p>第一处是买而不是造。清单、二手临床设备、停产件按替代型号计价，把可复现落到一张能下单的纸面。dVRK 那一路做不到这件事，它的硬件来源是捐赠，捐赠不可复制。区别落在可得性上，成本反倒是次要的。</p>
+<p>第二处是拿外部仪器自证。跟踪器、外部相机、格雷码时钟，三样都不在系统里，量出来的数不会被自己的传感器污染。Table II 里八行带目标值，读者能看出每一格是宽裕还是勉强。停止距离那一行没有目标值，20 毫米每秒时 1.46 毫米，100 毫米每秒时 7.76 毫米，后者离任何临床可接受的门槛都还远。</p>
+<p>第三处是硬件同步那一格。左右相机的曝光时刻由一个 80 MHz 计数器记下，分辨率 12.5 纳秒，2.7 微秒的差是量出来的。这一格对手眼数据集的可用性影响比很多人想的大，因为立体匹配与深度估计的误差会直接吃进这个差。</p>
+<h3>与三个替代方案的机制差</h3>
+<p>把三个开源方案按机制摆一排，ARTS 的位置就出来了。MOPS 有腕式器械与软件远心点，缺机器人内窥镜臂与硬件同步，采集端要靠外接视频。Rodriguez 那一套有内窥镜臂与策略部署的经验，器械不带腕，也没有能量。DASH 把器械接到人形与串联臂上，覆盖面最广，缺内窥镜臂、能量与同步。ARTS 四样都占，代价是把机械精度降到了工业臂的水平。远心点的实现也分两类，机械式与软件式，ARTS 与 MOPS 都属于后一类，这一类的好处是换臂不用换结构，坏处是远心点得靠控制器每周期补上。</p>
+<p>存疑的地方有四处。</p>
+<p>第一处是题目与证据的落差。autonomy 写在平台名字里，实验里没有一次策略驱动。它的价值在于让策略能跑这件事有硬件基础，论文没有证到那一步。这个落差来自节奏，平台论文通常先交硬件，后交自主。</p>
+<p>第二处是 137,320 这个数怎么读。三个臂占 66 %，说明决定预算的是臂；自加工件不到 4 %，说明开源省下的钱很少，省下的是可得性与接口。读者容易把它读成便宜，这个读法与清单不符，臂本身就吃掉三分之二。</p>
+<p>第三处是重复性输给 dVRK 的解释。ARTS 在五个位姿上是 0.14 到 0.25，dVRK 有三个位姿做到 0.09 到 0.11。原文的说法是同量级、且没有离群周期，这个说法成立。读者要知道 dVRK 那两个差位姿（0.35 与 1.24）来自各一次偏了 0.55 与 2.08 毫米的循环，那是它自身的离群。反过来，ARTS 在多数位姿上确实更松，这一点原文说得很轻。</p>
+<p>第四处是 58 毫秒的口径。它包含 UR5e 控制器带适配器负载的运动响应，DASH 的 20.3 毫秒是另一台臂、另一种负载，两个数放在同一段里容易被并排读。要做真正的对比，得在同一台臂上换接口、换负载各量一次。</p>
+<h3>它的边界在哪</h3>
+<p>这套平台能用在哪，三句话能划出来。</p>
+<p>要做与力有关的研究，比如组织刚度、缝合张力、力反馈遥操作，它没有力这一路，记录里也没有力，得先加传感器。</p>
+<p>要做长时程自主或需要临床合规的实验，它没有灭菌路径、没有临床许可、没有被第二个小组复现过，三条都缺。</p>
+<p>要做机械精度的极限标定，<u>0.14 到 0.25 毫米的重复性与 0.34 到 0.37 毫米的物理远心点误差就是天花板</u>，再往下是臂与适配器的机械问题，不是算法问题。</p>
+<p>它想往哪走，原文只写了一句，第二套站点在合作方落地，用别人的手检验 BOM、文档与安装路径。这是可复现这个词唯一能被证伪的方式，也是这篇之后最该看的结果。</p>
+<p>这节要你记住的是，它的价值在把门槛降下来，不在把精度做上去。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<ul><li>在它上面真跑一次策略。哪怕只是取环任务的开环回放加视觉伺服，也比现在多一格证据，而且这一步能直接检验那条共用的动作接口是否够用。</li><li>把物理远心点误差拆开。0.34 毫米里运动学标定、适配器柔顺、杆的弯曲、跟踪器噪声各占多少，用换件法测，这是这套硬件最值得知道的一个分解。</li><li>按器械类型做对位工装。这是论文自己指的未来工作，成本低，收益直接，也是跨器械学习的前提条件。</li><li>换掉钳口那一路。90 毫秒、4.7 度的台阶是这套系统最硬的一处短板，光学或磁编码器都能做，或者把开合从指令接口里拿出来单独做一路控制。</li><li>把力加进来。工具轴上贴应变片，或是在适配器与器械之间加一个六维力传感器，记录里多一路，力相关的研究才有起点。</li><li>把第二套站点的安装过程录成带时间的检查表。可复现的瓶颈常在文档而不在硬件，这一步能给出证据。</li><li>两台 ARTS 做双机数据采集。同步板是现成的，缺的是跨设备的时钟统一，先把相机与 UR 控制器对到同一个时钟源。</li><li>量一次 58 毫秒里时钟对齐占多少。把外部相机换成硬件触发，与现有测法对比，这一格能定下延迟数字的可信区间。</li></ul>
+<div class="fine">以上几条是即时联想，没有实验、没有查证，只当选题线索。</div>
+<p>这节要你记住的是，先补力与时钟，再谈自主。</p>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>MIS</td><td>微创手术，经小切口或自然腔道进入体内操作</td></tr><tr><td>RAS</td><td>机器人辅助手术，用机械臂替代人手持器械</td></tr><tr><td>dVRK</td><td>da Vinci 研究套件，把退役临床整机改成研究平台</td></tr><tr><td>RCM</td><td>远心点，器械杆绕之转动的固定点，通常在套管口</td></tr><tr><td>PSM</td><td>病人侧机械臂，本文指带器械的 UR5e</td></tr><tr><td>ECM</td><td>内窥镜机械臂，本文指举镜头的 UR5 CB3</td></tr><tr><td>DoF</td><td>自由度，一个独立可动的方向</td></tr><tr><td>腕式器械</td><td>末端带腕关节的器械，能绕两个轴摆</td></tr><tr><td>非腕式器械</td><td>末端没有腕关节的腹腔镜器械，只有开合</td></tr><tr><td>器械模块</td><td>驱动 da Vinci 器械四个自由度的自研接口件</td></tr><tr><td>能量转接</td><td>把电外科主机接到器械与踏板之间的自研件</td></tr><tr><td>电外科主机</td><td>提供切割与凝血电流的设备，本文用 ASG-300</td></tr><tr><td>单极与双极</td><td>两种能量通路，前者电流经人体回流，后者只在钳口两端</td></tr><tr><td>立体内窥镜</td><td>双光路的内窥镜，两个通道各成一幅图</td></tr><tr><td>原始 Bayer</td><td>相机传感器未去马赛克的原始数据</td></tr><tr><td>曝光频闪</td><td>相机曝光期间输出的脉冲，用来量曝光时刻</td></tr><tr><td>硬件同步</td><td>用同一块板与同一个计数器把两台相机的时刻钉在一起</td></tr><tr><td>同步板</td><td>本文自研的触发与计时板，80 MHz 计数器</td></tr><tr><td>设备时钟</td><td>设备自己记的时间基准，事后用来对齐</td></tr><tr><td>MCAP</td><td>rosbag2 的一种记录文件格式</td></tr><tr><td>underlay 与 overlay</td><td>ROS 2 的工作空间分层，下层不被上层修改</td></tr><tr><td>ros2 control</td><td>ROS 2 的控制器管理框架</td></tr><tr><td>实时内核</td><td>带抢占补丁的 Linux 内核，用来压调度延迟</td></tr><tr><td>独占核</td><td>把某个 CPU 核隔离出来只跑实时任务</td></tr><tr><td>调度延迟</td><td>任务就该跑与实际开始跑之间的时间差</td></tr><tr><td>抖动</td><td>周期长度的标准差相对周期的比例</td></tr><tr><td>工具尖端目标</td><td>器械末端的六维位姿加前馈速度，本文唯一的指令</td></tr><tr><td>参考源</td><td>产生工具尖端目标的上游，遥操作、策略或目标点</td></tr><tr><td>分辨率控制</td><td>用雅可比把任务空间速度映成关节速度</td></tr><tr><td>体雅可比</td><td>把关节速率映到末端体速度的矩阵</td></tr><tr><td>前馈速度</td><td>参考源直接给出的速度，不等误差积累</td></tr><tr><td>二次规划</td><td>目标为二次、约束为线性的优化问题</td></tr><tr><td>硬约束</td><td>必须满足的约束，与罚项相对</td></tr><tr><td>零空间</td><td>不影响任务的一组关节运动方向</td></tr><tr><td>过约束</td><td>条件多于未知数，只能取折中解</td></tr><tr><td>姿态项</td><td>把关节拉向某个参考姿态的二次项</td></tr><tr><td>加加速度</td><td>加速度的变化率，限它能让运动平顺</td></tr><tr><td>闭式投回</td><td>用解析式把结果重新满足约束，不迭代</td></tr><tr><td>speedj 与 servoj</td><td>UR 控制器的关节速度接口与关节位置接口</td></tr><tr><td>指数积</td><td>用旋量指数写正运动学的一种形式</td></tr><tr><td>旋量</td><td>描述一个关节轴的方向与位置的六维量</td></tr><tr><td>奇异位形</td><td>雅可比掉秩的位姿，某些方向给不出速度</td></tr><tr><td>罚项</td><td>允许软违反、按权重扣分的代价项</td></tr><tr><td>器械适配器</td><td>把 UR 臂的接口接到 da Vinci 器械输入盘上的自研件</td></tr><tr><td>示教器</td><td>厂商随机配送的手持操作盒，带急停与手动移动</td></tr><tr><td>标定</td><td>用外部量具把模型里的一批常量定下来</td></tr><tr><td>插入深度</td><td>远心点到器械腕关节沿杆的距离，本文记 λ</td></tr><tr><td>Category 2 停</td><td>电机带电的受控停止，停住后保持位姿</td></tr><tr><td>安全继电器</td><td>独立于软件的硬件停链</td></tr><tr><td>碰撞监视</td><td>用胶囊与球包住机构，近距离即停的软件保护</td></tr><tr><td>ISO 9283</td><td>工业机器人性能测试标准，本文用它量位姿重复性</td></tr><tr><td>位姿重复性</td><td>多次回到同一位姿的离散程度，记 RP</td></tr><tr><td>光学跟踪器</td><td>用相机跟标记测位姿的外部仪器，本文用 fusionTrack 500</td></tr><tr><td>手眼关系</td><td>相机坐标系到机器人基座坐标系的固定变换，本文未给</td></tr><tr><td>支点误差</td><td>跟踪器测到的杆绕之转动的点与理想远心点的偏差</td></tr><tr><td>运动学偏差</td><td>由关节读数与模型算出的杆到远心点的距离</td></tr><tr><td>FLS</td><td>腹腔镜手术基础技能考核，本文用它做取环任务</td></tr><tr><td>取环任务</td><td>六个三角片在两把器械间传递并放到对侧柱上</td></tr><tr><td>套管口</td><td>器械进腹壁的通道，远心点通常设在这里</td></tr><tr><td>在体位传感器</td><td>头显里检测人是否在看的那一路</td></tr><tr><td>离合</td><td>手柄与器械脱开的一档，松开时器械不动</td></tr><tr><td>BOM</td><td>物料清单，本文带价，合计 137,320 美元</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2610.05792" target="_blank" rel="noopener">DASH</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.05792　把 da Vinci 器械接到人形与串联臂上，没有机器人内窥镜臂、没有能量器械、没有硬件同步；物理支点误差 3.37 毫米量级，但手到臂延迟 20.3 毫秒优于本文的 58 毫秒</span></li><li><a href="https://arxiv.org/abs/2603.08490" target="_blank" rel="noopener">开源腹腔镜研究平台</a><span style="color:var(--ink3);font-size:13px">　arXiv:2603.08490　有内窥镜臂并部署过学到的策略、含活体试验；本文只在自由空气里验，运动学远心点偏差 0.035 到 0.079 毫米更小</span></li><li><a href="https://arxiv.org/abs/2604.21017" target="_blank" rel="noopener">Open-H-Embodiment</a><span style="color:var(--ink3);font-size:13px">　arXiv:2604.21017　给的是医疗机器人数据规模而不是硬件平台，正好是本文想解决的数据瓶颈那一侧</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.15135" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.15135） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+</div></body></html>

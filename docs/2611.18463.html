@@ -1,0 +1,222 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>掩码只插在真会漏的那几步，24 个密码例程平均快 4.03% · CtrlView</title>
+<meta name="description" content="掩码只插在真会漏的那几步，24 个密码例程平均快 4.03%">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.18463.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">隐私与安全 · 论文精读</div>
+<h1>掩码只插在真会漏的那几步，24 个密码例程平均快 4.03%</h1>
+<div class="meta"><b>Swarn Priya</b><br>
+arXiv:2611.18463 · 2026-11-16 · 精读约 22 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-推测执行">推测执行</a><a class="tag" href="topics.html#t-选择性加固">选择性加固</a><a class="tag" href="topics.html#t-安全类型系统">安全类型系统</a><a class="tag" href="topics.html#t-LLVM IR">LLVM IR</a><a class="tag" href="topics.html#t-机器检查证明">机器检查证明</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>一段 C 写的 Poly1305，教科书意义上守规矩。没有依赖密钥的分支，没有依赖密钥的数组下标。跑起来时序看起来很干净。问题出在 CPU 猜错分支的那几十个周期里。分支预测器被训练到相信边界检查会通过，边界检查按猜的方向判成通过，后面的 load 已经在跑了。等发现猜错，那次越界的 load 已经把密钥所在的内存拉进了缓存。攻击者量一次时间，密钥的一位就出来了。</p>
+<p>推测加载加固这条线做的事，是给「我正在猜错」这个状态建一个标志位，让每个可疑的 load 结果都变成这个标志位的函数。猜对时值不变，猜错时值被压成一个固定常量，后面的地址计算就不再依赖秘密。代价落在「每个」上。一整段密码代码里真正会漏的 load 只是少数，全加掩码就多出寄存器压力和一串本可省掉的指令。</p>
+<p>VellSSLH 动手的地方就在这里。程序员在 C 源码上标出哪些输入是 Public 哪些是 Secret。编译器沿着控制流把标签推到每一个中间值上，得到一个三档分类，其中一档是「正常执行公开、推测时可能秘密」，这一档叫 Transient。掩码只插在 Transient 值真的走到能被看见的地方之前。<u>它改的是指令流里的数据依赖，前面没有加载器也没有缓存要改</u>。</p>
+<p>数字。24 个密码例程，bare-metal Intel，九次随机布局试验，几何平均比 LLVM 的推测加载加固快 <strong>4.03%</strong>。X25519 快 <strong>22.69%</strong>，相对不加固只多 <strong>1.86%</strong>。三个几十纳秒的固定核反而慢 <strong>3.83%</strong> 到 <strong>8.02%</strong>。</p>
+<p>一句要紧的边界先放在这里。论文里机器检查过的定理停在 LLVM IR。从 IR 到二进制那一段，是一组条件式论证加有限界的二进制分析，24 个对象里只有 8 个拿到明确结论。读这篇的时候，这条分界线比 4.03% 更该记住。</p>
+<p>这节要你记住的是，掩码只加在会漏的那一步，其余交给类型推断。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 常数时间管的是正常执行</h3>
+<p><u>常数时间指分支与地址都不依赖秘密</u>。这条定义很长一段时间够用，因为它把可观测差异堵在架构层面。Spectre v1 换了提问方式。攻击者训练好分支预测器，让一条边界检查走错方向，猜测执行窗口里的指令继续往下跑，窗口内的越界判断按错误的方向算出来是通过。于是本来公公开的一段检查代码，在猜错的那一瞬间变成了一次读密钥的许可。</p>
+<p>论文把这件事写成一份明确的合同，分三问。攻击者知道程序文本、公开输入，能观测分支决策、内存地址、公开返回值以及被授权的解密点。攻击者能做的干预是两件，让条件分支走反方向，以及把一个本来不可读的推测内存访问重定向到另一处可读地址。目标是从观测差异反推秘密输入。这套要求有个名字，推测常数时间，简称 SCT。</p>
+<p>这份合同有两个细节要留意。推测内存访问只有在请求的地址不可读时才允许重定向，合法访问不能因为正在执行推测就被随便搬走。可观测记录里记的是原始请求地址，不是重定向之后的地址。这两条决定了后面 Transient 这个类型到底在替谁挡刀。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　把这三问翻成控制里的说法会更熟。攻击者知道系统结构、公开输入与部分状态，能对控制流注入一个有方向的扰动，目标是让输出差异可辨识。这和故障诊断里的可检测性问题是同构的，差别在扰动由对手主动挑，而且扰动只作用在推测窗口那几十个周期里。控制里的可观性问「从输出能不能反推状态」，这里的 SCT 问「换掉秘密能不能改变输出集合」，两者是同一类问题的两种问法。原文没有用这套语言，这套语言能帮读者判断它的假设松紧。</p></blockquote>
+<h3>1.2 全量加固与它的代价</h3>
+<p>LLVM SLH 是推测加载加固在 LLVM 里的实现，后面就把这层加固简称 SLH。它的机制不复杂。它维护一个谓词，记录「当前是不是在猜错」，让这个谓词沿着栈指针一路带着，在每个 load 之后把结果与谓词绑成一条依赖。差异落在覆盖面上，它按指令形状给每个可能受影响的 load 结果加固，不问这个值会不会走到公开观测。</p>
+<p>Ultimate SLH 是同一套 post-load 加固的加强版，把保护面扩到执行时间依赖操作数的指令。差异落在保护对象上，它护的是指令的时间行为，本文护的是值到观测的那条路径。本文只要求除法的操作数公开，其余变时间指令不在保证里。</p>
+<p>Blade 走的是另一条路，在 Cranelift 与 WebAssembly 上用 transient 与 stable 两类标签做数据流分析，用最小割选出该插保护的位置。差异在放置目标与宿主，它求的是掩码数量的最小值，本文的放置是启发式，原文明说既不声称掩码最少也不声称相对 Blade 最优。</p>
+<p>这些系统共同面对一个取舍。护得全，代价是每个 load 都要付费；护得少，代价是要先知道哪些值真会漏。要知道这件事，就得有一份类型信息。</p>
+<h3>1.3 选择性加固的前史</h3>
+<p>Spectre Declassified 第一次把「选择性」讲清楚，也讲了故意披露与推测执行怎么互相影响。差异在交付物上，它给的是方法与论证，本文给的是一个可执行检查器加两条保持定理。</p>
+<p>Jasmin 那条线更近。Typing High-Speed Cryptography against Spectre v1 在 Jasmin 语言里给每个值 normal 与 speculative 两套标签。再配一套 flag 时序状态与三个加固原语。这套东西本文直接沿用。差异在载体上，Jasmin 把寄存器与栈交给程序员显式写出，C 经 LLVM 得到的 IR 有 SSA 汇合、poison、指针来源与自动寄存器分配，这些都要重做。</p>
+<p>还有一条对照值得放进来。LightSLH 用抽象解释加一个把加固考虑进去的不动点，自己决定每个程序点该插什么。差异在分工上，本文把「决定插哪里」交给类型推断，把「插得对不对」交给一个独立的复核者，另外把编译器自己插入的 load 引发的 reload 当成后端义务单独处理。</p>
+<h3>1.4 LLVM 把这件事变难的四层</h3>
+<p>先交代两个 LLVM 的写法。SSA 是静态单赋值，每个值只赋一次；控制流汇合的地方用 PHI 节点，从各条入边里选一个值。</p>
+<p>第一处是 SSA 汇合点上的 flag。原文给了一段错法。左边 <code>mL = set_msf(m,c,true)</code>。右边 <code>mR = set_msf(m,c,false)</code>。汇合处写成 <code>phi [mL,left], [0,right]</code>，再把这个结果交给 <code>protect</code>。如果条件为真但执行走了右边，<code>mR</code> 会是全一，PHI 却选了 0，保护被丢掉。改成 <code>[mR,right]</code> 才对。LLVM 的验证器对两个版本都放行，因为它只看整数 PHI 的形状，不看这个整数代表哪一条入边。</p>
+<p>第二处是 poison。poison 是 LLVM 里表示「这个结果无效」的占位值，多数指令把它原样传下去。如果 <code>protect</code> 实现成普通的 <code>or</code>，一个 poison 输入进来，出去还是 poison，而不是固定的全一。所以 <code>protect</code> 必须有自己的语义，在原文的模型里，flag 置位时无论输入是什么都产出全一。</p>
+<p>第三处是自动 spill。Jasmin 里寄存器与栈是程序员划的，LLVM 在 IR 检查之后才决定谁溢出。一个 Public 值在推测期间被 reload 回来，可能已经是 Transient；更糟的是 reload 一个干净的误预测标志位，会把后面的保护全部关掉。这个标志位后面简称 MSF。</p>
+<p>第四处是指针身份。两根指针的位相同，不代表访问权限相同，分配来源与权限也要对。干净 flag 下的保护保留原指针，置位时可能造出一根不同的指针，也可能直接失败。原文把这两种结局都算进安全证明与架构保持证明，不把指针当数学整数处理。</p>
+<h3>1.5 这篇的取舍</h3>
+<p>相对全量加固，它省下掩码，付出的是类型推断与一个检查器。相对 Jasmin 那条全验证路线，它吃下 C 生态，付出的是要处理 LLVM 的一堆边角。这两条取舍都不免费。</p>
+<p>最大的代价写在摘要里。机器检查的保证停在 LLVM IR，往下的每一步都要额外的假设，这些假设有的被检查了，有的没有。第三节末尾会把这些假设按层摆出来。</p>
+<p>这节要你记住的是，常数时间管正常执行，猜错那条路要另外管。</p>
+<hr>
+<h2>二、总体结构</h2>
+<p>图 1 是整条流水线，画法本身就是这篇的论点。三个虚线框从上到下排开，每个框的边界不是装饰。</p>
+<figure><img src="figs/2611.18463-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　最上面一个虚线框是信任前端，C 注解经 Clang 归一化成 LLVM IR 再解析进 Vellvm 的 AST。中间绿框是 Rocq 覆盖的 IR 段。最下面虚线框是条件式后端，一直延伸到二进制与有限界分析。</figcaption></figure>
+<p>中间那个绿框里有一条先查后改的路。第一次 <code>VellSCT</code> 跑在原 IR 上，接受就原样输出，图上的红字写的是 safe 与 keep module unchanged。不接受才往左走，先推断安全标签，再插入 MSF 操作，然后在新 IR 上再跑一次 <code>VellSCT</code>，失败就拒绝输出。这个「先查，查不过才改，改完再查」的顺序很要紧，它让检查器成为唯一的把关人，插入算法只是尽力而为。</p>
+<p>底下那个虚线框从后端一直画到二进制评估，旁边写的是 Spectector 的有限界分析与本机功能测试。这一格没有算进被证明的范围，里面的每一条都要靠假设接上去。</p>
+<p>把环节与章节对上，排成一张表。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>注解与归一化</td><td>§6.1</td><td>带 SSLH_PUBLIC 与 SSLH_SECRET 的 C</td><td>归一化 LLVM IR，契约已带过来</td></tr><tr><td>解析进 AST</td><td>§3.1</td><td>LLVM IR</td><td>OCaml 里的 Vellvm AST</td></tr><tr><td>首次检查</td><td>§4.2 §4.3</td><td>AST 与入口契约</td><td>接受则原样输出，否则进插入</td></tr><tr><td>类型推断</td><td>§4.1 §4.2</td><td>契约与 CFG</td><td>每个 SSA 值的 P T S 标签、每个块的 pc 标签</td></tr><tr><td>插入</td><td>§4.4 §4.5</td><td>标签与 flag 时序</td><td>加了 init set protect 与 flag PHI 的 IR</td></tr><tr><td>复核</td><td>§4.5</td><td>插入后的 IR</td><td>通过出二进制，失败则拒绝</td></tr><tr><td>后端 lowering</td><td>§6.3</td><td>通过的 IR</td><td>x86-64 或 AArch64 汇编，入口 fence 与掩码</td></tr><tr><td>验证</td><td>§7.5</td><td>二进制</td><td>有限界分析结论与功能测试结果</td></tr></tbody></table></div>
+<p>表里有一处容易读漏。复核那一行是独立重算约束的，它不信任插入算法给出的任何中间结论，包括标签本身。原文对这件事的说法是 emitted LLVM is verified, serialized, parsed again and freshly checked。序列化之后再解析一遍这一步看着啰嗦，它挡的是打印与解析之间的失真。</p>
+<p>还有一条链要交代。绿框里的检查器从 Rocq 定义里抽取出来编译成 OCaml，没有另写一份实现。抽取这一步本身在信任范围内，原文把它与解析、打印并列。这是机器检查证明类工作共同的软肋，证明在 Rocq 里，跑起来的是抽取产物。</p>
+<p>图 1 里还有一条不显眼的线。绿框左边写着 reject, no output，也就是拒绝时不产出任何东西。这条对使用者的意义比看上去大，被判 not SCT 的程序没有「加固后的折中版本」可用，要么改代码，要么改契约。</p>
+<p>这节要你记住的是，绿灯只覆盖中间那段 IR，两头都是借来的假设。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 一个值带两套标签</h3>
+<p>论文给每个值配一对标签，一个说正常执行时它算公开还是秘密，一个说推测执行时它算公开还是秘密。用 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D5AB;</mi></mrow></math></math> 表示公开，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D5A7;</mi></mrow></math></math> 表示秘密，序是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D5AB;</mi><mo>&#x02264;</mo><mi>&#x1D5A7;</mi></mrow></math></math>，那么一个安全类型就是一对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003C4;</mi><mi>n</mi></msub><mo>&#x0002C;</mo><msub><mi>&#x003C4;</mi><mi>s</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math>，且 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>&#x003C4;</mi><mi>s</mi></msub></mrow></math></math>。</p>
+<div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D5AF;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x1D5AB;</mi><mo>&#x0002C;</mo><mi>&#x1D5AB;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x1D5B3;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x1D5AB;</mi><mo>&#x0002C;</mo><mi>&#x1D5A7;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x1D5B2;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>&#x1D5A7;</mi><mo>&#x0002C;</mo><mi>&#x1D5A7;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math></div>
+<p><mark>三档里只有 T 是可以被掩码修好的</mark>。P 值本来就不用管，S 值掩不掉，因为它在正常执行里也是秘密，掩掉就等于改了程序行为。于是保护规则写得出来，<code>protect(P) = P</code>，<code>protect(T) = P</code>，<code>protect(S) = S</code>。检查器只允许可观测操作数在规划阶段看正常分量是公开的，在检查阶段要求两个分量都是公开的。翻译成一句话，Transient 可以被修，Secret 只能被拒。</p>
+<p>这里可数的东西有四样。SSA 变量各带 1 条类型约束，基本块各带 1 个控制标签 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mi>c</mi></mrow></math></math>，被跟踪的指针各带 1 个内存内容标签 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mi>q</mi></msub></mrow></math></math>，条件分支的两条出边各要 1 条 flag 更新。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x000D7;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>4</mn></mrow></math></math> 种标签组合里，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C4;</mi><mi>n</mi></msub><mo>&#x02264;</mo><msub><mi>&#x003C4;</mi><mi>s</mi></msub></mrow></math></math> 这条约束去掉了 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x1D5A7;</mi><mo>&#x0002C;</mo><mi>&#x1D5AB;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 这一种「正常执行秘密、推测时反而公开」的组合，剩 3 种。一个 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math> 个前驱的 PHI 要 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math> 条入值约束，二入边的汇合点是最常见的情形，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math></math>。整个函数只维护 1 个当前 MSF，最多同时有 1 个待更新的 pending，所以 flag 这一侧的未知量恒为 1。</p>
+<p>为什么两档够用。这条线要回答的问题只有一个，这个值能不能被攻击者看见。看得见与看不见之外没有第三档，所以格只有两点。多出来的表达力放在别处，用 flag 的时序去描述「现在能不能保护」，而不给类型本身再加维度。</p>
+<h3>3.2 类型从哪来，三层来源</h3>
+<p>类型信息有三个来源，可靠程度依次往下掉。</p>
+<p>第一层是人的注解。标量输入用 <code>SSLH_PUBLIC</code> 或 <code>SSLH_SECRET</code>，返回值也有契约。指针契约要把地址与内容分开，比如 <code>SSLH_SECRET_DATA</code> 把内存内容标成秘密，指针本身仍可公开。调用者有义务满足这些契约。</p>
+<p>第二层是编译器推断，跑的是一个在整个 CFG 上联立的不动点。三件套里的初值是这样定的。整数与布尔常量、null 指针一开始都是 P，裸的 <code>undef</code> 与 <code>poison</code> 操作数直接被拒。Public 注解只说明正常执行公开，不自动让这个值在推测时也公开，Secret 注解两档都是 S。</p>
+<p>驱动它的残差有四种。算术把操作数类型与控制标签 join 起来，PHI 把各入边类型与本块控制标签 join 起来，分支把守卫类型传给后继，<code>store</code> 抬高所有被跟踪指针的内存标签。最后这条是全局的，求解是不敏感的，所以后面的一次 <code>store</code> 也会抬高前面某次 <code>load</code> 的标签。</p>
+<p>兜底靠三条。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D5AF;</mi><mo>&#x02264;</mo><mi>&#x1D5B3;</mi><mo>&#x02264;</mo><mi>&#x1D5B2;</mi></mrow></math></math> 这个序保证 join 有唯一结果，<mark>一次 load 的结果至少是 T</mark>，因为一次无效的推测访问可能被重定向到秘密内存，内存标签不随程序点变化则让一次求解就够，不必对每个程序点重新收敛。第三条是拿精度换简单，第四节里 SHA3 与 SHAKE 变慢就出在这里。</p>
+<p>第三层是被信任的策略。故意披露由一份 declassification 策略授权，比如 Secretbox open 要公布认证是否通过，Kyber 的矩阵采样值被当公开而噪声种子、密钥、共享秘密保密。外部服务的契约也是策略，<code>randombytes</code> 的实现不在被检查的 IR 里，请求的地址与长度必须公开，输出的字节算 S。这两样都是声明的策略，没有被证过。</p>
+<p>解密给出的类型是 T 而不是 P，这一点很容易看错。正常执行里披露之后，这个值确实对攻击者公开了。推测执行里程序可能正拿着错误的值在跑，披露出来的结果仍然可能依赖秘密。所以 <code>declassify(S)</code> 得到 T，后面如果还要拿它去分支，仍然要先保护。原文的说法是，正常执行里披露把值给了攻击者，推测执行里什么也没给。</p>
+<h3>3.3 三个原语与一条单向蕴含</h3>
+<p>MSF 是那个表示是否在猜错的标志位，编码成 0 表示干净，编码成 −1 也就是 64 位全一表示置位。检查器维护的不变量是单向的，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><mrow><mi mathvariant="sans-serif">t</mi><mi mathvariant="sans-serif">r</mi><mi mathvariant="sans-serif">u</mi><mi mathvariant="sans-serif">e</mi></mrow><mo>&#x021D2;</mo><mi>m</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mn>1</mn></mrow></math></math>。执行确实在猜错时，当前 flag 必须是全一。反过来不要求，flag 是全一并不等于一定在猜错。</p>
+<p>单向这件事省了很多麻烦。flag 可以保守地一直是全一，代价只是没省下掩码，不会破坏正确性。</p>
+<p>三条原语的定义分别是，<code>init_msf</code> 在没有误预测时给 0，<code>set_msf</code> 把「这条入边是否与条件一致」写进 flag，<code>protect</code> 拿 flag 把值压平。</p>
+<div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">e</mi><mi mathvariant="sans-serif">t</mi><mi mathvariant="sans-serif">&#x0005F;</mi><mi mathvariant="sans-serif">m</mi><mi mathvariant="sans-serif">s</mi><mi mathvariant="sans-serif">f</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><mi>m</mi></mtd><mtd columnalign="left"><mi>c</mi><mo>&#x0003D;</mo><mi>t</mi></mtd></mtr><mtr><mtd columnalign="left"><msup><mn>2</mn><mrow><mn>64</mn></mrow></msup><mo>&#x02212;</mo><mn>1</mn></mtd><mtd columnalign="left"><mi>c</mi><mo>&#x02260;</mo><mi>t</mi></mtd></mtr></mtable></mrow></mrow></math></math></div>
+<div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="sans-serif">p</mi><mi mathvariant="sans-serif">r</mi><mi mathvariant="sans-serif">o</mi><mi mathvariant="sans-serif">t</mi><mi mathvariant="sans-serif">e</mi><mi mathvariant="sans-serif">c</mi><mi mathvariant="sans-serif">t</mi></mrow><mi>w</mi></msub><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>v</mi><mtext>&#x000A0;</mtext><mrow><mi mathvariant="sans-serif">O</mi><mi mathvariant="sans-serif">R</mi></mrow><mtext>&#x000A0;</mtext><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>mod</mo><msup><mn>2</mn><mi>w</mi></msup></mrow></math></math></div>
+<p>读法很直白。<code>set_msf</code> 走对了边就把旧 flag 原样留下，走错了边就把全一 OR 进去，而且一旦置位就永久置位，后面再怎么更新都清不掉。<code>protect</code> 拿 flag 与值做按位或再按位宽截断，flag 干净时 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mtext>&#x000A0;</mtext><mrow><mi mathvariant="sans-serif">O</mi><mi mathvariant="sans-serif">R</mi></mrow><mtext>&#x000A0;</mtext><mn>0</mn><mo>&#x0003D;</mo><mi>v</mi></mrow></math></math>，值不变；flag 全一时 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mtext>&#x000A0;</mtext><mrow><mi mathvariant="sans-serif">O</mi><mi mathvariant="sans-serif">R</mi></mrow><mtext>&#x000A0;</mtext><mo stretchy="false">&#x00028;</mo><msup><mn>2</mn><mi>w</mi></msup><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mn>2</mn><mi>w</mi></msup><mo>&#x02212;</mo><mn>1</mn></mrow></math></math>，值被压成这一位宽下的固定常量。</p>
+<p>有一个细节必须靠 <code>freeze</code> 兜住。分支条件可能是 poison，poison 上分支是未定义行为。所以插入的写法是先 <code>freeze i1</code> 出一个具体的布尔，然后分支与 <code>set_msf</code> 都用这一个冻结后的值。检查器验的就是这个固定搭配，不认别的 <code>freeze</code> 用法。</p>
+<h3>3.4 一次插入长什么样</h3>
+<p>图 2 给的是两个 IR 函数的对照，比任何文字都清楚。</p>
+<figure><img src="figs/2611.18463-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　左栏 (a) 的返回值是公开的，load 结果必须保护，图上画全了 flag 操作、共享的冻结守卫与入口视图。右栏 (b) 的 load 结果只进一次加法与一次写秘密内存的 store，到不了公开观测，不需要保护负载，也省去了入口地址硬化。</figcaption></figure>
+<p>左栏 <code>lookup</code> 的入口先 <code>init_msf</code> 拿到 <code>%m0</code>，紧接着三个 <code>protect</code> 得到 <code>%p0</code>、<code>%i0</code>、<code>%n0</code>。这三个叫入口视图，作用是让指针与两个长度在推测执行里也是公开版本。随后 <code>icmp</code> 用 <code>%i0</code> 与 <code>%n0</code> 比大小，<code>freeze</code> 出 <code>%g</code>，分支走 <code>%g</code>。<code>yes</code> 块里 <code>set_msf(%m0, %g, true)</code> 得到 <code>%m1</code>，用 <code>%p0</code> 算地址，<code>load</code> 出 <code>%v</code>，再 <code>protect(%v, %m1)</code> 得到 <code>%r</code> 并返回。<code>no</code> 块里 <code>set_msf(%m0, %g, false)</code> 得到 <code>%m2</code>，直接返回 0。</p>
+<p>右栏 <code>compute</code> 长得朴素得多。同样有 <code>icmp</code>、<code>br</code>、<code>gep</code>、<code>load</code>，<code>%v</code> 进一次 <code>add</code> 变成 <code>%x</code>，然后 <code>store</code> 到 <code>%out</code>。图注原话是 no protection needed for <code>%v</code>。理由在于 <code>%v</code> 从来没有走到公开观测上，写进秘密内存的那一次写不构成泄漏通道，值没有出去。左栏里 <code>%v</code> 走到 <code>ret</code>，返回值是公开的，所以必须护。</p>
+<p>两栏放一起看，选择性这件事才有具体形状。同一个 <code>load</code> 指令，在左栏是必须付的费用，在右栏可以整条省掉。区分它们的是这个值往后走到哪里，与指令本身的形状无关。</p>
+<p>为什么把地址算进观测量就够了。缓存信道的泄漏路径是「某条指令访问了哪个地址」，而这个地址由秘密算出来。模型把内存地址列进观测面，「地址依赖秘密」就直接等于可观测输出依赖秘密，中间不需要再给缓存单独建一个模型。代价是值通过执行时间的差异泄漏这条路径不在模型里，只能靠要求除法的操作数公开来部分覆盖。</p>
+<h3>3.5 检查器盯的是 flag 的时序</h3>
+<p>光有类型不够，flag 还得在对的时候处于对的状态。论文给它配了一个时序状态，只有三种。<code>unknown</code> 表示手上没有可用的 MSF。<code>ready(m)</code> 表示当前 flag 是 <code>m</code>，且满足那条单向蕴含。<code>pending(m,c,t)</code> 表示某个分支已经选了边，flag 更新还没做。</p>
+<p>转移只有三条。<code>unknown</code> 经 <code>init_msf</code> 变成 <code>ready</code>；<code>ready(m)</code> 遇到 <code>br c to t</code> 变成 <code>pending(m,c,t)</code>；<code>pending</code> 经 <code>set_msf</code> 变成新的 <code>ready</code>。保护只能发生在 <code>ready</code> 上，这条限制挡的正是「用还没反映误预测的旧 flag 去保护」。<mark>flag 的 PHI 必须从每个前驱取该前驱当前的 MSF，循环回边也不例外</mark>。丢掉任何一条入边，要么让 flag 变回零，要么让后面用上过期的 flag。</p>
+<p>还有几条形状约束。MSF 不能被 store、不能当返回值、不能当普通参数传出去。flag 这一侧的管理是局部的，函数入口初始化一次，普通调用前先停下推测再初始化一个新 flag，所以不需要动调用约定。</p>
+<p>保护规则与分支规则合起来有个全局后果。保护要求 flag 处于 ready，分支要求分支条件与它所在的控制上下文都公开，于是每一个可达的被检查块，控制标签都必须是公开的。不公开的控制标签在规划阶段仍然有用，它标出的正是那些需要修补、或者只能拒绝的路径。</p>
+<p>按原文的顺序，整条驱动写成级联就是下面这几步。</p>
+<pre class="flow"><code>input   归一化 LLVM IR 与入口契约
+step 1  VellSCT 跑原 IR          接受则原样输出，不改一个字节
+step 2  否则推断安全标签         每个值得到 P 或 T 或 S，每块得到 pc
+step 3  插入 init set protect    含 flag PHI 与入口视图
+step 4  重新推断并去掉多余掩码   已公开的值上的 mask 可以撤
+step 5  VellSCT 复核新 IR        不通过就拒绝，不产出任何东西
+step 6  后端 lowering            不可溢出的 MSF 寄存器，入口 fence</code></pre>
+<p>第 4 步那一条常被读漏。掩码撤掉之后要重新走一遍推断，因为「这个值已经被保护过」本身就是一条新信息，可以让下游的掩码变成多余。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　漏判与误判在这里不对称。漏判是检查器接受了一个会泄漏的程序，后果是秘密经缓存或时间信道出去，密码学场景下等于密钥可恢复，损失是灾难性的。误判是把一个安全的程序判成 not SCT，后果是编不出来，损失是可用性。这份不对称决定了默认该偏保守，这篇的默认也是偏保守，拒绝就拒绝，不输出降级版本。代价落在接受率上，第五节会看到这个代价具体是多少。做安全工具的时候，这个偏置通常是正确的；做通用编译工具的时候，它可能太重。</p></blockquote>
+<h3>3.6 证了三块</h3>
+<p>证明站得住的底座是 Vellvm，它用交互树给 LLVM IR 建一套可执行的模块化语义，把未定值、poison、指针来源与内存都写进模型。差异在扩展点上，本文在它的语义里加了推测指令与泄漏观测，值域与内存接口原样不动。</p>
+<p>第一块是检查器可靠。定理 1 说，如果 VellSCT 接受了程序，入口契约成立，分配布局与链接环境满足运行时假设，那这个程序是 SCT 的。SCT 的定义用的是观测前缀集合相等，改变秘密输入不改变同一个自适应攻击者能拿到哪些可观测前缀。</p>
+<p>为什么比集合而不是比单条轨迹，这里有个讲究。内存分配可能给两个执行选出不同的公开地址，这跟秘密无关。要求逐条轨迹相等会把这种无害的不确定性也判成泄漏，集合相等才是对的判据。</p>
+<p>攻击者策略也要说一句。策略是一个函数，按已经看到的观测序列决定下一步干预，所以它允许自适应。两个执行必须用同一个策略，观测历史相同的两个执行，拿到的下一条指令也必须相同。这条限制让两侧的比较始终落在同一套干预之下。</p>
+<p>第二块是带披露的版本。定理 2 说两个执行的可观测序列一致，一直保持到第一个被授权的解密点；在那里的披露结果若相同，一致性继续往下保持。</p>
+<p>第三块是插入不改坏程序。定理 3 说参考插入器产出的程序，在正常执行下的行为是原程序允许的行为，观测与返回值相同，终态细化。定理 3 明确不含发散保持，也就是只管有限的完整行为。论文还单独说了一句，评估里的那些优化变体只被重新过检查器并做了功能测试，不在定理 3 的覆盖里。</p>
+<p>可检验的推论有两条。一条是定理 1 的判据，<u>换掉秘密输入，同一攻击策略下可观测前缀的集合应当不变</u>。另一条是工程上的，保护点数量减少应当对应运行时下降，原文表 3 就是这个推论的实验。</p>
+<p>整个 Rocq 开发的增量按原文是 337,040 行代码与证明，不含 Vellvm 原有源码、生成文件、注释与空行。附录 A.7 里有一句话要记住，最终定理是用预编译依赖做完内核检查的，整棵依赖树没有做过一次干净重建。</p>
+<h3>3.7 落到机器码</h3>
+<p><code>init_msf</code> 在 x86-64 上是 <code>LFENCE</code> 加一条清零。<code>LFENCE</code> 的作用是让后面的推测执行停下来，等前面的指令在本地完成。AArch64 用 <code>SB</code> 加清零，或者用 <code>DSB SY</code> 配 <code>ISB</code>。</p>
+<p><code>set_msf</code> 是算出一个掩码再与旧 flag 做或。x86 的一般序列是复制条件、减或取负、再 <code>OR</code>。能安全复用已有的分支标志位时改用 <code>CMOV</code>，直接选旧 flag 或全一，省掉重算条件。<code>protect</code> 最便宜，<code>MOV</code> 加 <code>OR</code> 两条。AArch64 默认在更新与保护之后再补一条 <code>CSDB</code>。</p>
+<p>MSF 不能溢出这件事是工程上的硬约束。做法是给这个虚拟寄存器打一个不可溢出的标签，让标签沿着 copy 传播，物理寄存器由分配器挑，不永久占用任何一个。分配不出来就拒绝编译。24 个对象都编出来了，但原文明说没有测一般的失败率。</p>
+<p>普通 spill 另有一套。IR 检查之后才有 spill，所以 reload 回来一个值，它的类型是不知道的。一个公开的栈地址不能证明里面的内容在推测里也是公开的。x86 后端的做法是认证那些支持的 Public store/reload 路径，剩下的情况用当前 MSF 去掩那些喂给公开使用的 Transient reload，认不出来就拒绝。AArch64 走的是全屏障或者可选的掩码路径。</p>
+<p>调用边界的处理也很干脆。普通调用之前先把需要的公开参数保护一遍，再 <code>init_msf</code> 停住推测；调用之后重新初始化一个新 flag。这样调用约定不必保存 MSF 寄存器。信任外部服务是唯一例外，调用前不需要额外初始化，因为合同里假设这个服务即使被推测执行到也不泄密，但返回之后同样要重新初始化，每次初始化都要付一次屏障的钱。</p>
+<h3>3.8 信任边界画在哪</h3>
+<p>把各层的保证来源摊成一张表，比读十段文字省力。</p>
+<div class="scroll"><table><thead><tr><th>层</th><th>由谁保证</th><th>原文位置</th></tr></thead><tbody><tr><td>C 注解到 LLVM IR 的搬运</td><td>信任，未验证</td><td>§9</td></tr><tr><td>IR 上的类型与 flag 时序</td><td>Rocq 定理 1 与定理 2</td><td>§5.1 §5.2</td></tr><tr><td>参考插入器不改坏正常行为</td><td>Rocq 定理 3，只覆盖参考插入器</td><td>§5.3</td></tr><tr><td>评估里的优化变体</td><td>重新过检查器加功能测试，无架构保持定理</td><td>附录 C</td></tr><tr><td>后端 lowering</td><td>部分检查加一串假设</td><td>§6.3 附录 B</td></tr><tr><td>生成二进制的安全性</td><td>有限界分析，24 个里 8 个有结论</td><td>§7.5</td></tr><tr><td>密码学结果本身是否正确</td><td>不在范围内</td><td>§9</td></tr></tbody></table></div>
+<p><mark>契约、解密策略与外部服务规格是被信任的策略，不是正确性或披露安全性的证明</mark>。这一句是原文第 9 节的原话意思，也是整张表里最容易被跳过的一行。检查器能查的是「这份契约被一致地执行了」，查不了「这份契约标对了」。</p>
+<p>表里还有一行更少被注意。附录 A.1 末尾交代了一件很实在的事，论文构造的那个具体实例因为一个模块类型错误没能验证通过，同一个错误在实例化 Vellvm 未改动的 concretization 工厂时也会出现。原文的措辞是 the instance therefore remains unvalidated，既没有实例化三个定理，也没有覆盖任何一个密码核。</p>
+<p>这节要你记住的是，证到 IR 为止，再往下每一步都要额外付假设。</p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 口径先说，否则数字会读错</h3>
+<p>这一栏通常看攻击成功率，这篇没有这个数，因为它是防御侧的工作。它的指标有四类，运行时开销、分析耗时、保护点计数、有限界二进制分析的结论覆盖率。四类的量纲完全不同，混在一起读会出事。</p>
+<p>运行时那一类的口径要拆开看。24 个操作来自 TweetNaCl、libsodium、HACL* 与 Kyber，其中 Kyber 用的是 Round 3 v3.0 而不是 FIPS 203 的 ML-KEM。平台是 bare-metal Linux，Intel Core Ultra 5 335，固定跑在 CPU 2 这个性能核上。</p>
+<p>三个版本（不加固、LLVM SLH、VellSSLH）共用同一个 LLVM 23.0.0git 构建。Ultimate SLH 用 LLVM 16，单独跑另一批九次试验。每次试验随机化代码布局与测量顺序，每次取中位数，最后报九次的中位数。相对不加固与相对 LLVM SLH 的百分比，用的是同一次试验内配对的比值，再取几何平均；相对 Ultimate 用的是两个中位数的比值。95% 区间以整次试验为重采样单位。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　4.03% 是 24 个操作的比值取几何平均，不是「总时间少了 4.03%」。19.65% 是另一批试验、另一个编译器版本上两个中位数之比。这两个数不能相加，也不能拿来横向排名谁的算法更好。原文在摘要里把 4.03% 与 19.65% 并排放，读者如果按同一口径理解就会高估后者。表里的百分比还可能和四舍五入后的表值算不出来，因为比值取自未舍入的原始数据，原文在附录 C 里明说了这件事。</p></blockquote>
+<h3>4.2 主结果</h3>
+<p>下面这张表摘了默认配置下的八行，单位是每次调用多少微秒，负数表示更快。同一行里 Ultimate 的数据来自另一批试验，只做参照。</p>
+<div class="scroll"><table><thead><tr><th>操作</th><th>不加固</th><th>LLVM SLH</th><th>Ultimate SLH</th><th>VellSSLH</th><th>相对不加固</th><th>相对 SLH</th></tr></thead><tbody><tr><td>Poly1305</td><td>7.429</td><td>8.420</td><td>8.452</td><td><strong>7.775</strong></td><td>+4.93</td><td>−7.49</td></tr><tr><td>Salsa20</td><td>38.852</td><td>52.146</td><td>67.620</td><td><strong>45.689</strong></td><td>+17.95</td><td>−12.24</td></tr><tr><td>Secretbox open</td><td>159.631</td><td>240.762</td><td>535.922</td><td><strong>223.031</strong></td><td>+40.79</td><td>−7.56</td></tr><tr><td>SHA3-256</td><td>25.670</td><td><strong>26.182</strong></td><td>27.707</td><td>26.497</td><td>+3.32</td><td>+1.22</td></tr><tr><td>SHA-512</td><td>31.289</td><td>36.477</td><td>42.784</td><td><strong>33.644</strong></td><td>+7.63</td><td>−7.78</td></tr><tr><td>X25519 scalar</td><td>589.145</td><td>776.418</td><td>844.987</td><td><strong>600.199</strong></td><td>+1.86</td><td>−22.69</td></tr><tr><td>X25519 base</td><td>589.276</td><td>776.151</td><td>844.236</td><td><strong>601.333</strong></td><td>+2.03</td><td>−22.56</td></tr><tr><td>Kyber512 keygen</td><td>15.791</td><td><strong>18.360</strong></td><td>23.531</td><td>18.869</td><td>+19.71</td><td>+2.83</td></tr></tbody></table></div>
+<p>主结论是 24 个操作的几何平均比 LLVM SLH 快 4.03%，去掉两个 X25519 之后只剩 2.13%。这个差别把整篇的收益结构说清楚了，大头在两个 X25519 上。</p>
+<p>有一件事要提前说清，免得读错表。ChaCha20 这一类测量里，加固版本比不加固还快，Secretbox encrypt 相对不加固也只有 6.34% 的绝对开销。原文对这一类结果的解释是代码布局会影响计时，因此不能据此说加固没有成本。第 7.3 节里那两个函数字节完全相同的不加固对照，给出的正是这层波动的量级。</p>
+<p>按逐条比较看更细。24 行里 15 行的比值有利于 VellSSLH，95% 区间支持改进的是 13 行，支持变慢的是 8 行，三行没有结论（SHAKE128，以及 Kyber768 的密钥生成与解封装）。原文对区间的解释是它只描述这台机器上的波动，没有在别的处理器上重复过。</p>
+<p>有两个方向必须一起读。VellSSLH 在 X25519 上比 LLVM SLH 快 22.69%，相对不加固只多 1.86%；三个固定核（Salsa20 core、HSalsa20 core、HChaCha20 core）反而比 LLVM SLH 慢 3.83% 到 8.02%。<mark>LLVM SLH 的优势场景正是这种几十纳秒的小函数</mark>，它把谓词挂在栈指针上，产物里不含 LFENCE；VellSSLH 每次调用都要先付一条入口屏障。原文对这一格的解释是，三个核每次调用只有约 80 ns，这条固定成本在每一次调用里占的比例很大。本方劣势场景因此写得很具体，函数越短，选择性省下的掩码越不够抵那一刀。</p>
+<h3>4.3 选择性到底省了什么</h3>
+<p>原文表 3 是这一节最干净的对照。两个版本用同一套准备好的 IR、同一套 MSF 操作、同一个入口 fence、同样的不可溢出 flag、同一套后端检查，只把「按指令形状保守放置」换成「按推断出的类型放置」。</p>
+<p>三个固定核的保护调用从 149、85、85 个降到各 3 个，函数字节数从 2387、1388、1299 降到 1268、874、808。运行时快 5.34%、4.59%、2.26%，九次试验全胜。同一组里两个不加固的对照版本函数字节完全相同，它们之间的差异就说明了布局与测量的波动有多大。</p>
+<p><mark>省下九成以上的保护点，只换回两到五个点的运行时</mark>。这两件事在这里是同一组数字的两面。原因也写在同一节，这三个核加了入口屏障之后仍然比 LLVM SLH 慢 7.47%、10.22%、7.61%。省掉的东西是真的，固定成本也是真的，两者相抵之后剩下的就是这几个百分点。</p>
+<h3>4.4 为什么不是全都快</h3>
+<p>保护点的计数解释了大部分差异，这些计数取自原文表 4。X25519 的标量与基点乘法各用 11 个与 9 个 IR 保护，再加 3 个 reload 保护；LLVM SLH 在同一处硬化了 129 个 load 结果。SHA-512 上两边都是 25 个，VellSSLH 仍快 7.78%，差别在形状，一个插在 load 之后，一个插在观测之前。</p>
+<p>往反方向看。SHA3-256 用 39 个 IR 保护加 6 个 reload，LLVM SLH 只有 6 个硬化结果，于是 VellSSLH 慢 1.22%；SHA3-512 是 71 对 6，慢 1.11%；SHAKE256 是 13 对 10，慢 0.19%。原文把原因归到内存分析上，标签不随程序点变化，只能保守地取并，于是多出一批本不必要的保护。</p>
+<p>Secretbox open 是另一个方向。它用了 147 个 IR 保护加 57 个 reload，比不加固慢 40.79%，但仍比 LLVM SLH 快 7.56%。这个例子说明「比基线快」和「开销小」是两件事，四十个百分点的绝对开销在这里是换来的安全性。</p>
+<p>读这些计数要留意两件事。计数是静态的，数的是代码里的位置，而一次循环里的保护会执行很多次，位置数不等于执行次数。计数还跨了不同的编译阶段，VellSSLH 数的是 IR 里的调用，这些调用在代码生成时可能被优化掉；LLVM SLH 数的是它在 load 之后加固的寄存器结果。两列放在一张表里只是帮助建立直觉，不能当作同一层的量。</p>
+<h3>4.5 相对 Ultimate 的 19.65% 要打折</h3>
+<p>VellSSLH 在 24 个操作里 21 个比 Ultimate SLH 快，几何平均低 19.65%，21 个区间都支持改进，三个固定核仍然更慢。</p>
+<p>这个数字的信息量比看上去小。两个工具用的 LLVM 版本不同，试验批次分开，比值取的是两个中位数之比。原文自己把这句话写在摘要和第 7.2 节，差别不能完全归给加固算法。原文还做了一次干净的控制，把 Ultimate 的变时间指令选项关掉重编全部 24 个对象，产物与全开时逐字节相同，说明这个选项在这些负载上不加代码。这次控制把变时间指令这个混杂因素单独按住了。</p>
+<h3>4.6 分析成本与注解成本</h3>
+<p>运行时之外还有一笔账要算。原文表 1 的分析耗时是在 Apple M4 与 16 GiB 内存上测的，与运行时的 Intel 机器不是一台，两者不能混着说。</p>
+<p>180 秒上限下，X25519 标量乘法的检查要 70.65 秒，插入超时；放宽之后插入实际 409 秒，复核 127 秒。Kyber512 解封装两项都超时，放宽后是 769 秒与 339 秒。原文把放大归到内联上，检查器要在放大后的 IR 上反复处理约束，而解析与校验的时间没有单独拆出来测。</p>
+<p>注解的量不大。Poly1305 的包装用 5 条，SHA3-256 与 X25519 各 7 条（含测试接口里没用上的参数），Kyber512 解封装 4 条加 2 个采样器解密表达式，内联之后变成 4 个解密点。程序员时间原文说没有测。</p>
+<p><mark>200 秒级的单次分析，配上 4% 的平均收益，这个组合决定了它现在适合放进 CI，不适合放进日常编辑循环</mark>。这句话是编者判断，原文只报数字，没有给使用场景的建议。</p>
+<h3>4.7 二进制与功能验证</h3>
+<p>功能测试的规模是这样。每次试验跑 59,436 项检查，覆盖 72 个默认对象，648 个链接后的二进制上累计 534,924 个通过用例。测试内容包括已知向量、边界输入、对齐、缓冲区哨兵字节、输入保持与支持的重叠缓冲。Kyber 只做一致性检查，没有独立的已知答案验证。</p>
+<p>安全性在二进制层靠 Spectector 的有限界分析补。Spectector 在汇编层做有限界的信息流分析，按一个固定的推测窗口搜索可能泄漏的执行。差异在层次与结论形式，它给的是这组界内没找到泄漏，本文在 IR 上给的是普遍结论，二进制层借它的结果补证据。每条查询给一个推测窗口 64，执行步数上限 20,000，时间上限 20 秒，部分重试放宽到 50,000 步与 15 分钟。八个二进制通过了全部选中查询，分别是 Poly1305、SipHash-2-4、SipHash128、ChaCha20、Secretbox open 与三个固定核；三个 LLVM SLH 的固定核也通过。</p>
+<p>剩下 16 个没有结论。两个是资源超限（完整 Salsa20 与 XSalsa20），十四是适配器没有完整建模某些指令，包括 XMM 操作、字宽操作数、内存中的循环移位、以及进位借位。原文特意写了一句，这些是二进制分析的局限，不是 VellSCT 的拒绝，也不是检出了泄漏。</p>
+<p>这节要你记住的是，四点多分来自少数几个真省下的掩码。</p>
+<hr>
+<h2>五、局限</h2>
+<p>论文自己承认的，逐条列在这里，强度照原文。</p>
+<p><strong>片段范围</strong>。标量片段排除 SIMD、内联汇编、指针值内存、原子操作、volatile 效果与不受限的调用，见第 9 节。</p>
+<p><strong>接受率</strong>。保守的内存规则与 select 规则限制能接受多少程序；资源耗尽给出的是 unknown，而不是接受或拒绝，见第 9 节。</p>
+<p><strong>被信任的策略</strong>。契约、解密、外部服务规格是被信任的策略，不是密码学正确性或披露安全性的证明，见第 9 节。</p>
+<p><strong>被信任的工具链</strong>。注解搬运、归一化、抽取、解析与打印都在信任范围内，见第 9 节。附录 A.7 另补一句，最终定理用预编译依赖做完内核检查，整棵依赖树没有干净重建过。</p>
+<p><strong>后端的条件性</strong>。后端检查只覆盖特定的 MSF 与 reload 条件，不覆盖所有 LLVM 重写、栈与 ABI 行为、指令适配、硬件契约。原文点了一个具体口子，从过期的秘密寄存器内容解析 <code>IMPLICIT_DEF</code> 可能仍然泄漏，尽管 MSF 检查全过，见第 9 节与附录 B.3。</p>
+<p><strong>威胁模型的边界</strong>。前向粘滞位模型排除回滚、间接分支攻击、store bypass 与其它时间信道，见第 9 节。</p>
+<p><strong>二进制层不给结论的情形</strong>。有限界分析对不支持的指令或超预算的查询不给结论，见第 9 节。</p>
+<p><strong>性能覆盖面</strong>。只覆盖单台 Intel 主机上的若干可移植实现。不是整库，也不覆盖优化过的生产密码与其它微架构；AArch64 的 lowering 实现过但没有测，见第 9 节。</p>
+<p><strong>定理 3 的覆盖</strong>。架构保持只对参考插入器证过，评估里的优化变体只被重新检查与功能测试覆盖，见摘要与附录 C。</p>
+<p><strong>不发散</strong>。定理 3 只管有限的完整行为，不建立发散保持，见第 5.3 节。</p>
+<p><strong>不最优</strong>。放置是启发式，原文明确不声称掩码数量最少，也不声称相对 Blade 的最小割最优，见第 4.5 节。</p>
+<p><strong>具体实例未验证</strong>。附录 A.1 构造的那个实例因为模块类型错误没有通过验证，既没有实例化三个定理，也没有覆盖任何密码核，见附录 A.1。</p>
+<p><strong>没测的东西</strong>。没有程序员时间，见第 7.1 节；没有不可溢出寄存器的普遍编译失败率，见第 6.3 节；没有硬件计数器把 X25519 加速的原因单独隔离出来，见第 7.4 节；没有在别的处理器上重复试验，见第 7.2 节。</p>
+<p>下面是编者补充，论文未将其列为局限。</p>
+<p>第一件是证据链的接缝。三条定理的强度不一样，定理 1 与定理 2 覆盖全部 24 个对象，因为它们只要求检查器接受最终 IR，与插入算法无关；定理 3 只覆盖参考插入器。附录 C 自己交代了 14 个基准用的是别的选择性或只读变体，10 个走的是没有建立源对应关系的 release 路径，准备工作与入口视图改写也在定理 3 之外。也就是说，安全那一半与「没改坏程序」那一半的覆盖范围并不一致。原文把这件事写在附录里，没有在第 9 节的局限清单里占一行。</p>
+<p>第二件是契约标错这件事的后果没有被讨论。检查器验证的是契约被一致执行，定理的可靠性也建立在契约之上，所以把一个秘密输入标成 <code>SSLH_PUBLIC</code> 会让整套保证静默地失效，而工具链里没有任何一环会报警。这是被信任策略这条设计决定的，工程上补不了。论文第 9 节说了契约是信任策略，没有说这个信任在实践中怎么被审计。</p>
+<p>第三件是威胁模型与观测面的对应关系。观测面固定成分支决策、内存地址、公开返回值、被授权解密点这四类，缓存状态与执行时间的差异被抽象掉了。这个抽象对缓存式隐蔽信道是合适的，对端口竞争、预取器状态这类信道是否合适，原文的排除写在威胁模型边界那一行里，没有单独论证。</p>
+<p>第四件是指标口径。摘要把 4.03% 与 19.65% 并排放，正文才交代前者是同一个编译器下配对试验的几何平均，后者跨了编译器版本与试验批次。只读摘要的人会把这两个数当成同一口径。论文在正文与附录 C 里都交代了，摘要里没有，这一栏的读者需要自己去正文捞。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　三条保证不在同一层，这件事值得用一句话记住。定理 1 与定理 2 说的是「IR 上不泄漏」，定理 3 说的是「插入没改坏正常行为」，后端那一串说的是「如果后面每一级都保持关系，汇编也不泄漏」。三句话合起来才构成一个可用的安全论证，缺任何一句，读者手里的结论就要缩短。原文的贡献主要在前两句，第三句是列清单。</p></blockquote>
+<p>这节要你记住的是，证到 IR 为止，剩下的都是条件。</p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做得对的地方，先说三件。</p>
+<p>第一件是把「选择性」写成了可检查的类型系统，而不是一套启发式规则。类型系统的好处是可以把一个独立的复核者放在最后，插入器只负责尽力，对不对由复核者说了算。这个结构让定理 1 与插入算法脱钩，于是评估里换插入变体也不会动摇安全结论。这个设计比多省几个掩码更值钱。</p>
+<p>第二件是把 SSA 汇合点上的 flag 问题显式建模成时序状态。<code>pending</code> 这个状态的存在，说明作者想清楚了「分支已经选了边、flag 还没更新」这个中间窗口，而不是假设更新是原子的。同类工作里这一块常被一句「插 phi 即可」带过，本文给出反例并给出检查条件。</p>
+<p>第三件是工程约束写得实。不可溢出寄存器、reload 的保护、调用边界重新初始化，这三条都是真实编译器里会踩到的坑，论文没有绕开。</p>
+<p>做法上还有一处值得学，它把「检查器可靠」与「插入保持」拆成了两条定理。前者与插入算法无关，所以评估里怎么换变体都不动摇安全结论。后者只绑在参考插入器上，于是可以先用一个干净的实现把证明做完，再让工程版本单独去追。这个拆法让理论工作与工程迭代互不阻塞，代价是两者之间出现一条覆盖缝，这条缝在第五节里已经点了名。做带证明的系统时，这个拆法比一口气证到最终实现更容易推进。</p>
+<p>存疑的地方也有三处。</p>
+<p>4.03% 这个量级够不够推动落地，我持保留态度。要拿到这 4%，需要改编译器、写注解、等 70 秒到 700 秒的分析时间、放弃 SIMD 与内联汇编、放弃整库编译。X25519 上那 22.69% 是真实的，但它来自 LLVM SLH 在 X25519 上硬化 129 个 load 结果这个特殊情形，换成别的代码族未必复现。<mark>收益集中在 SLH 特别不划算的地方，这个分布本身限制了它的说服力</mark>。这句话是我的判断，原文只给了逐行数字。</p>
+<p>三个固定核输给 LLVM SLH，我认为这一格比 4.03% 更能说明问题。密码学里调用最频繁的恰恰是这些几十纳秒的小函数，而它们的损失来自入口屏障这条固定成本。把入口屏障提到循环外或者调用者一侧，理论上能摊薄，但那要动调用约定，本文已经把 flag 的生命期做到调用边界为止，改起来不轻松。</p>
+<p>与 Ultimate 的对比削弱了说服力。LLVM 16 对 LLVM 23、固定布局对随机布局、两批独立试验，这三个混杂因素叠在一起，19.65% 这个数字对读者几乎没有信息量。作者也知道，所以写了两遍免责说明，还做了变时间选项的控制实验。这份坦白值得肯定，代价是这个对比基本只能当作存在性证据。</p>
+<p>它想走的方向在原文里能找到三处线索。一是内存标签按分配分开跟踪，用来救 SHA3 与 SHAKE 那一族的多余保护；二是 Rust 前端复用这套分析，需要新规则处理 panic、聚合与溢出内建；三是与 LightSLH 在匹配的 LLVM 设置下比较，以及与优化过的 libjade 在共同原语上比较。三处都不是小活。</p>
+<p>这节要你记住的是，它把论证做进了 IR，收益也只在 IR 那一层。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<p><strong>把内存标签做细</strong>。现在的标签是不随程序点变化的，一次 <code>store</code> 会抬高前面所有 <code>load</code>。改成按分配分别跟踪，理论收益可以直接算出来，SHA3-256 的 39 个保护与 Secretbox open 的 147 个保护里有一批会消失。可检验的指标是保护点数量与相对 LLVM SLH 的那一列应当转负。这是原文自己点过的方向，代价是类型系统要加一层分配标识。</p>
+<p><strong>把入口屏障摊薄</strong>。三个固定核输在约 80 ns 的调用上，如果一次 <code>LFENCE</code> 能覆盖连续多次调用，这一族就能翻盘。麻烦在调用约定，本文已经把 flag 的生命期划在调用边界，要跨调用复用就得重新论证那条边界。</p>
+<p><strong>补上定理 3 与评估之间的缝</strong>。附录 C 说 10 个 release 路径的变体没有建立与已证源版本的对应关系。把这条缝补上不涉及新理论，是把证明对象从参考插入器扩到实际用的那几个变体。收益是「证过的」与「测过的」覆盖面终于一致。</p>
+<p><strong>把 <code>IMPLICIT_DEF</code> 那个反例做成最小复现</strong>。原文在附录 B.3 里给了一个很短的推理，<code>freeze undef</code> 降到 <code>IMPLICIT_DEF</code> 可能复用装着旧秘密的寄存器，两边各自都细化了各自的 IR 执行，配起来却破坏 SCT。这是「检查全过但仍泄漏」的最短路径，值得单独做一个可运行的例子，它对后来者的价值比再快一个百分点大。</p>
+<p><strong>补 Spectector 的指令模型</strong>。14 个没结论的对象都卡在模型上，XMM 的零化与搬运、<code>adc</code> 与 <code>sbb</code> 的进位借位、内存里的循环移位。这一块是纯工程，风险低，回报是把 8 个结论变成二十几个。</p>
+<p><strong>把分析时间压下来</strong>。X25519 的插入 409 秒、Kyber512 解封装 769 秒，瓶颈在放大后的 IR 上反复处理约束。约束求解如果能增量做，这两个数会掉一个量级，它直接决定这套东西能不能进日常构建而不只是进夜跑。</p>
+<p><strong>换前端</strong>。Rust 有类型系统可以利用，契约可以跟着类型走而不是靠注解。要新做的是 panic 与 unwind 的语义、聚合类型的布局、还有溢出内建这些在 C 里不出现的指令。</p>
+<p>这节要你记住的是，能接着做的地方都在证明与工程的接缝上。</p>
+<div class="fine">以上是即时联想，没有实验，没有查证，只当选题线索。</div>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>常数时间</td><td>分支与地址都不依赖秘密的执行方式，只保证正常执行</td></tr><tr><td>推测执行</td><td>CPU 在分支结果未知时先按预测往下执行的那段</td></tr><tr><td>Spectre v1</td><td>训练分支预测器让分支走错，借推测窗口读不该读的内存</td></tr><tr><td>SCT</td><td>推测常数时间，换掉秘密输入不改变攻击者能观测到的序列集合</td></tr><tr><td>SLH</td><td>推测加载加固，用谓词给每个可疑 load 结果加依赖</td></tr><tr><td>MSF</td><td>误预测标志位，0 表示干净，全一表示置位</td></tr><tr><td>VellSCT</td><td>从 Rocq 抽取出来的那个检查器，也是安全类型的名字</td></tr><tr><td>掩码</td><td>一串全一的位，或到值上把值压成固定常量</td></tr><tr><td>安全类型</td><td>一对标签，分别说正常执行与推测执行时算公开还是秘密</td></tr><tr><td>Public</td><td>正常执行与推测执行都公开的类型 P</td></tr><tr><td>Transient</td><td>正常执行公开、推测时可能秘密的类型 T，可以用掩码修好</td></tr><tr><td>Secret</td><td>两个执行都秘密的类型 S，掩码修不好只能拒绝</td></tr><tr><td>控制标签</td><td>每个基本块的标签，说明这个块在什么保密前提下执行</td></tr><tr><td>flag 时序</td><td>只有 unknown ready pending 三态的状态机，管 flag 什么时候可用</td></tr><tr><td><code>protect</code></td><td>一个加固原语，干净 flag 时保留值，置位时产出全一</td></tr><tr><td><code>set_msf</code></td><td>一个加固原语，把分支入边是否与条件一致写进 flag</td></tr><tr><td><code>init_msf</code></td><td>一个加固原语，初始化 flag，在 x86 上带一条 LFENCE</td></tr><tr><td><code>freeze</code></td><td>把一个可能是 poison 的布尔定成一个具体值，分支与 flag 更新共用</td></tr><tr><td>poison</td><td>LLVM 里表示结果无效的占位值，多数指令原样传递</td></tr><tr><td>undef</td><td>LLVM 里表示取值未定的占位值，取值可以逐次不同</td></tr><tr><td>指针来源</td><td>一个指针属于哪次分配的记录，决定它能不能访问那块内存</td></tr><tr><td>入口视图</td><td>入口处用 protect 得到的公开版本指针与长度</td></tr><tr><td>解密封</td><td>授权某处向攻击者披露秘密值的策略</td></tr><tr><td>信任外部服务</td><td>实现不在被检查 IR 里的调用，其安全契约是假设</td></tr><tr><td>架构保持</td><td>加固后的程序在正常执行下行为不变这条性质</td></tr><tr><td>不可溢出寄存器</td><td>打了标签、不允许被分配到栈上的虚拟寄存器</td></tr><tr><td>重载保护</td><td>针对编译器自动 spill 之后 reload 回来的值补的掩码</td></tr><tr><td>有限界二进制分析</td><td>在固定推测窗口与步数上限内搜泄漏的分析，超界无结论</td></tr><tr><td>Spectector</td><td>在汇编层做有限界推测信息流分析的工具</td></tr><tr><td>几何平均</td><td>先把每行比值相乘再开方，避免被单行大数带偏</td></tr><tr><td>RSS</td><td>常驻内存占用，分析成本的一项</td></tr><tr><td>LFENCE</td><td>x86 上让后续推测执行停下的指令</td></tr><tr><td>SB</td><td>AArch64 上的推测屏障指令</td></tr><tr><td>CSDB</td><td>AArch64 上限制预测数据被使用的屏障</td></tr><tr><td>前向粘滞位</td><td>标志位一旦置位就不再清除的模型，不支持回滚</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2502.03203" target="_blank" rel="noopener">FSLH</a><span style="color:var(--ink3);font-size:13px">　arXiv:2502.03203　把选择性加固与终极加固统一成「灵活 SLH」并给出机械化相对安全保证；本文给的是检查器可靠性加参考插入器的架构保持，不证相对安全</span></li><li>Ultimate SLH<span style="color:var(--ink3);font-size:13px">　做加载后加固加保护变时间指令，但编译器变换本身没有被机器验证；本文把「插得对不对」交给独立检查器</span></li><li>Jasmin 上对 Spectre v1 的密码类型系统<span style="color:var(--ink3);font-size:13px">　normal 与 speculative 双标签加类型状态，载体是寄存器显式的 Jasmin；本文要在 SSA 汇合、poison、指针来源这些编译器内部概念上重做</span></li><li>Blade<span style="color:var(--ink3);font-size:13px">　transient 与 stable 类型加最小割放置，宿主是 Cranelift 与 WebAssembly；本文求的是掩码个数最小，放置用启发式另有独立复核者</span></li><li>LightSLH<span style="color:var(--ink3);font-size:13px">　用抽象解释加不动点自己决定插哪里；本文把「插哪里」交给类型推断、「插得对不对」交给独立检查器</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.18463" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.18463） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+</div></body></html>

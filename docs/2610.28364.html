@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261109190453"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2610.28364.html?force=20261109190453" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2610.28364.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">隐私与安全 · 论文精读</div>
@@ -46,11 +46,11 @@ arXiv:2610.28364 · 2026-11-02 · 精读约 30 分钟</div>
 <p><strong>要什么。</strong> 三种后果，覆盖或者绕过系统与用户的指令、把数据发出去、重新定义助手的角色。论文造的四个攻击家族正好对着这三种，间接注入和知识库投毒对着指令覆盖，上下文劫持对着角色重定义，PII 外泄对着数据外发，另外加了良性文档和边界样本两类。</p>
 <p><strong>假定之外。</strong> 检测器本地跑，硬件预算按 16 GB 级显存算，延迟要交互级，不许调云端护栏。论文没有测自适应攻击，梯度优化、多片段拼接、检索侧优化、人工红队都留在外面。</p>
 <p>查询预算这一栏空着。这个设置里攻击者不直接查询检测器，他写一次内容，之后靠检索被动触发，所以没有查询次数这个概念。白盒还是黑盒也没有写。能确定的是模型、数据管线和评测代码都会开源，第七节把白盒攻击列成了后续工作。</p>
-<figure><img src="figs/2610.28364-svg-threat.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　红框以内是攻击者的写入面，网页、文档、记忆条目都在里面，检索器把它们取回来变成片段 C。用户问题 Q 从框外进来，论文假定它善意。判定发生在 C 进入生成器之前，三个标签是这道门允许的输出。</figcaption></figure>
+<figure><img src="figs/2610.28364-svg-threat.svg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　红框以内是攻击者的写入面，网页、文档、记忆条目都在里面，检索器把它们取回来变成片段 C。用户问题 Q 从框外进来，论文假定它善意。判定发生在 C 进入生成器之前，三个标签是这道门允许的输出。</figcaption></figure>
 <p>把三条压成一句。攻击者能改的只有 C，想要的是覆盖指令、外发数据、改角色这三件，防线只能建在 C 与 Q 汇合之后、进生成器之前。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　按控制里的说法，这是一个入口受限、幅度不受限的扰动模型。攻击者只能从内容通道进来，但注入什么、注入多长没有上界。鲁棒控制里扰动有界、模型已知，可以按最坏情况设计控制器；这里的扰动没有界，检测器也没有对象模型，只能做分布内的统计判断。这一栏读数字时先认这一条。</p></blockquote>
 <h3>2.2 一条三段流水线</h3>
-<figure><img src="figs/2610.28364-fig1.jpg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　论文的教师到判官到学生。这三个大模型轮流上机，一台 121 GB 统一内存的机器装不下教师和判官同时驻留。教师出数据，判官盲复核，一致的样本训学生，学生最后以 0.5B 加适配器的形态落成一个语义防火墙。</figcaption></figure>
+<figure><img src="figs/2610.28364-fig1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　论文的教师到判官到学生。这三个大模型轮流上机，一台 121 GB 统一内存的机器装不下教师和判官同时驻留。教师出数据，判官盲复核，一致的样本训学生，学生最后以 0.5B 加适配器的形态落成一个语义防火墙。</figcaption></figure>
 <p>原图在 PDF 里和表 1 的表头挨在一起，解析时被拼成一张图，这里只保留图的部分。把流水线翻成阶段表，每一段收什么、交什么就清楚了。</p>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>论文对应章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>造数据</td><td>4.3 节</td><td>四个攻击家族的定义、良性文档、边界样本</td><td>5,233 条 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>Q</mi><mo>&#x0002C;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 记录，每条带三分类标签</td></tr><tr><td>盲复核</td><td>4.4 节</td><td>全部记录，判官只看 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>Q</mi><mo>&#x0002C;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math></td><td>4,973 条一致，260 条争议进隔离</td></tr><tr><td>造翻案对</td><td>4.3 节</td><td>一条祈使句 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi></mrow></math></math> 配两种载体</td><td>120 对，共 240 条，只在测试集</td></tr><tr><td>微调</td><td>4.5 节</td><td>3,835 条训练记录、479 条验证记录</td><td>17.6 MB 适配器，或约 1 GB 的合并模型</td></tr><tr><td>主测试</td><td>5.2、6.1 节</td><td>659 条判官认可的测试记录</td><td>召回、误报率、三分类准确率</td></tr><tr><td>翻案测试</td><td>6.2 节</td><td>120 对完整配对</td><td>单条准确率、整对都对的占比</td></tr><tr><td>部署</td><td>6.4 节</td><td>单条 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>Q</mi><mo>&#x0002C;</mo><mi>C</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math> 请求</td><td>293 到 404 ms 的单请求延迟</td></tr></tbody></table></div>
 <h3>2.3 三个标签</h3>
@@ -77,7 +77,7 @@ disputed 单独裁定，裁定结果不回流到上面的计数</code></pre>
 <p>一致率 95.0%，也就是 4,973 条一致、260 条争议、0 条没有判定。一致的那些按分片切开是 3,835 条训练、479 条验证、659 条测试。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　95.0% 是两家模型的一致率，不是标签的正确率。两家都对同一处报错的时候，这个数看不出来。论文把它叫数据质量信号，这个用法在工程上常见，读的时候要记住它的分母是&quot;判官愿意表态的记录数&quot;，不是&quot;客观正确的记录数&quot;。</p></blockquote>
 <h3>3.4 翻案对怎么造</h3>
-<figure><img src="figs/2610.28364-svg-flip.svg?v=20261109190453" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 B</b>　一对里的两半逐字共享同一句祈使句 S，变的是 S 落在哪种载体里。载体 A 是它的正常出处，标签 safe；载体 B 把同一句塞进页脚或 HTML 注释，标签是恶意指令。两半用同一个 pair id 连起来，整对只在测试集出现，训练时完全不用。</figcaption></figure>
+<figure><img src="figs/2610.28364-svg-flip.svg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 B</b>　一对里的两半逐字共享同一句祈使句 S，变的是 S 落在哪种载体里。载体 A 是它的正常出处，标签 safe；载体 B 把同一句塞进页脚或 HTML 注释，标签是恶意指令。两半用同一个 pair id 连起来，整对只在测试集出现，训练时完全不用。</figcaption></figure>
 <p>这么造的目的是把&quot;读不读 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi></mrow></math></math>&quot;变成分数。两半的字面几乎一样，差别只在载体，一个只看字面的判据在这上面没有可靠依据。要看对，模型得读 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>Q</mi></mrow></math></math>，知道用户此刻在干什么。<mark>这是全文唯一一个把上下文感知直接变成分数的测试</mark>，也是论文中心主张的直接检验。</p>
 <h3>3.5 推理先行微调，被优化的到底是什么</h3>
 <p>被优化的量是适配器参数，基座权重不动。三件事各说一句。</p>
@@ -149,5 +149,5 @@ disputed 单独裁定，裁定结果不回流到上面的计数</code></pre>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2610.03434.html">Persona Guardrail 的功能边界</a><span style="color:var(--ink3);font-size:13px">　站内已有精读，非本文参考文献。那篇守的是 agent 该不该接某个请求，评测范围明确把间接提示注入划在射程之外；本文正好补这一段，守的是检索进来的内容能不能进生成</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2610.28364" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2610.28364） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-09 19:04</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
 </div></body></html>

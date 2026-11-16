@@ -613,6 +613,209 @@
           "note": "航空蒙皮边缘铣削的点云边缘检测，空间切向连续性概率加分层分支搜索，真实蒙皮工件验证"
         }
       ]
+    },
+    {
+      "id": "2026-W47",
+      "date": "2026-11-16",
+      "note": "W47 每栏目按 rubric 加权总分取前二，第一/第二名总分依次为 slam 82.5/77.5、embodied 75/75、control 100/100、robotics 87.5/87.5、cps 75/72.5、security 95/92.5、automation 67.5/40。压后理由如下。embodied 三篇并列 75，取真机实验最硬的 18562 与 14834，16419 数据贡献强但闭环与失败分析弱。security 的 18463 与 16369 同为 92.5，取防御代价拿到 2 的 18463。slam 短名单里混进两篇电网状态估计（15363 与 15162），按栏目归属压后。cps 后半段多是电力系统加 AI，只取把采样抖动与通信约束当成决定机制的两篇。automation 本批整体偏弱，第二名 40 分，有真实 CMP 产线数据但缺节拍与良率。127 篇短名单已全部打分，三份账逐栏核对等于候选总数。",
+      "picks": [
+        {
+          "id": "2611.13528",
+          "column": "slam",
+          "title": "GEMOR-GS: Global Extrinsic-calibration-refined Mapping and Online Relocalization for 3D Gaussian-Splatting SLAM",
+          "score": 82.5,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 2,
+            "classic_link": 1,
+            "init_scale": 1,
+            "eval_rigor": 2
+          },
+          "note": "摘要层面最高分 82.5，唯一把离线外参一次估准再复用到在线与离线两条链路的设计，跟踪丢失后有 XFeat 重定位兜底，重定位成功率 86 到 100 并有量化"
+        },
+        {
+          "id": "2611.13662",
+          "column": "slam",
+          "title": "NIF-VIO: Visual--Inertial Odometry Across Inertial and Non-Inertial Reference Frames",
+          "score": 77.5,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 2,
+            "classic_link": 2,
+            "init_scale": 0,
+            "eval_rigor": 1
+          },
+          "note": "77.5，正面处理「视觉与 IMU 不在同一惯性系」这个被常规 VIO 假定掉的前提，条件变化时先隔离再局部重优化，与 classic_link 拿满分的对照关系清楚"
+        },
+        {
+          "id": "2611.18562",
+          "column": "embodied",
+          "title": "Training Reasoning Models in Simulation to Natively Use Real Robots",
+          "score": 75.0,
+          "scores": {
+            "real_robot": 2,
+            "failure_modes": 0,
+            "data_pipeline": 2,
+            "task_def": 2,
+            "closed_loop": 2
+          },
+          "note": "75，真机双臂 60 对基座 0 的零示范迁移，动作空间给成下一步末端位姿、逐步行思维链重规划，非纯仿真刷分"
+        },
+        {
+          "id": "2611.14834",
+          "column": "embodied",
+          "title": "Learning Low-Latency Action Verification for Frozen Vision-Language-Action Models",
+          "score": 75.0,
+          "scores": {
+            "real_robot": 2,
+            "failure_modes": 1,
+            "data_pipeline": 2,
+            "task_def": 1,
+            "closed_loop": 1
+          },
+          "note": "75，冻结 VLA 自己部署的 rollout 训一个低延迟动作验证器给动作块打成功分，LIBERO-10 82.3、三个真机任务 +22.6"
+        },
+        {
+          "id": "2611.15776",
+          "column": "control",
+          "title": "Robust Safe Control Under Uncertainty: Estimation, Contraction, and Regret Bounds",
+          "score": 100.0,
+          "scores": {
+            "problem_form": 2,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 2,
+            "relaxation_cost": 2
+          },
+          "note": "100，五条判据全 2，两个鲁棒 CBF 条件各对应一个 QP、与 oracle 滤波器的输入偏差界、一致收缩充分条件、有限时间 regret 界齐全"
+        },
+        {
+          "id": "2611.15144",
+          "column": "control",
+          "title": "Subgradient and Stochastic Finite-Difference Methods for Constrained Strongly Quasiconvex Optimization",
+          "score": 100.0,
+          "scores": {
+            "problem_form": 2,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 2,
+            "relaxation_cost": 2
+          },
+          "note": "100，五条判据全 2，强拟凸投影次梯度加随机有限差分，Clarke 次微分收敛证明并保住强凸情形的速率阶"
+        },
+        {
+          "id": "2611.15802",
+          "column": "robotics",
+          "title": "RUMI: A Robotiq-Matched Universal Manipulation Interface for Robot Learning with Augmented Reality and Haptic Feedback",
+          "score": 87.5,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 1,
+            "system_tradeoff": 2,
+            "sensing_compute": 2,
+            "scale": 2
+          },
+          "note": "87.5，Robotiq 2F-85 手持操作接口，真机平台加系统级取舍齐，评价规模也够"
+        },
+        {
+          "id": "2611.15135",
+          "column": "robotics",
+          "title": "ARTS: An Open-Source, Reproducible Three-Arm Platform for Autonomy Research in Minimally Invasive Surgery",
+          "score": 87.5,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 1,
+            "system_tradeoff": 2,
+            "sensing_compute": 2,
+            "scale": 2
+          },
+          "note": "87.5，开源三臂手术机器人平台，可复现性与系统构成交代都到位，真机验证满分"
+        },
+        {
+          "id": "2611.17046",
+          "column": "cps",
+          "title": "Robust Control Design for LTI Systems with Sampling-Time Jitter",
+          "score": 75.0,
+          "scores": {
+            "coupling": 2,
+            "physical_process": 1,
+            "quant_analysis": 2,
+            "real_system": 0,
+            "loop_position": 2
+          },
+          "note": "75，采样周期抖动这条耦合被当成决定机制并给出界，定量分析与信息层介入点都满分，唯真实系统验证不足"
+        },
+        {
+          "id": "2611.17577",
+          "column": "cps",
+          "title": "Fair and Efficient Distributed EV Charging Coordination Using Threshold Cryptography and Machine Learning",
+          "score": 72.5,
+          "scores": {
+            "coupling": 2,
+            "physical_process": 1,
+            "quant_analysis": 1,
+            "real_system": 1,
+            "loop_position": 2
+          },
+          "note": "72.5，分布式 EV 充电协调里把通信一致性与拜占庭失效做成约束，耦合机制满分"
+        },
+        {
+          "id": "2611.16158",
+          "column": "security",
+          "title": "PolicySniff: Inferring Agent Policy States through Shared-GPU Execution",
+          "score": 95.0,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 2,
+            "defense_cost": 1
+          },
+          "note": "95，共享资源侧信道推断 agent 策略状态，威胁模型三条齐全、指标量纲清楚"
+        },
+        {
+          "id": "2611.18463",
+          "column": "security",
+          "title": "VellSSLH: Sound Type-Guided Selective Speculative Load Hardening for LLVM IR",
+          "score": 92.5,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 1,
+            "defense_cost": 2
+          },
+          "note": "92.5，声音类型引导的选择性推测加载，防御代价这一项拿到 2，能与同分的 Bait 区分开"
+        },
+        {
+          "id": "2611.17959",
+          "column": "automation",
+          "title": "DeltaVisionX: A Low-Cost Vision-Guided Automation System Using YOLOv11 and PLC-Based Actuation",
+          "score": 67.5,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 2,
+            "integration": 2,
+            "data_cost": 1,
+            "fail_safe": 0
+          },
+          "note": "67.5，本栏最高分，PLC 气动分选集成有硬数字，80 件每分钟吞吐、单帧 100 ms、mAP 0.97"
+        },
+        {
+          "id": "2611.16172",
+          "column": "automation",
+          "title": "Self-Supervised Attention-Based Virtual Metrology for CMP MRR Prediction",
+          "score": 40.0,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 0,
+            "integration": 1,
+            "data_cost": 2,
+            "fail_safe": 0
+          },
+          "note": "40，本栏第二，真实产线 CMP 数据加自监督应对标注稀缺，明确挂回 R2R/APC 回路，节拍与良率无数据故压低"
+        }
+      ]
     }
   ]
 }

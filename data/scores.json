@@ -6201,6 +6201,1918 @@
      "note": "数字孪生综述，按实时决策功能需求划定范围算合理的范围判断；只泛泛提漂移检测与持续验证，无设计判断、无尺度、无评价。"
     }
    ]
+  },
+  "2026-W47": {
+   "date": "2026-11-16",
+   "pick_per_column": 2,
+   "complete": true,
+   "records": [
+    {
+     "id": "2611.17959",
+     "column": "automation",
+     "title": "DeltaVisionX: A Low-Cost Vision-Guided Automation System Using YOLOv11 and PLC-Based Actuation",
+     "total": 67.5,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 2,
+      "integration": 2,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": "自制运行中的传送带配 Delta DVP-SE PLC 驱动气动活塞分选，编码器同步检测与执行，实测吞吐 80 件/分钟、单帧推理 100 ms、mAP 0.97——节拍与 PLC 集成两项有硬数字；但属台架式自建装置而非产线现场，故 real_line 给 1 而非 2。数据集为自建、标注并增强，只算部分触及数据成本；误分之后要不要停机、有没有人工兜底未提，fail_safe 为 0。"
+    },
+    {
+     "id": "2611.16172",
+     "column": "automation",
+     "title": "Self-Supervised Attention-Based Virtual Metrology for CMP MRR Prediction",
+     "total": 40.0,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 2,
+      "fail_safe": 0
+     },
+     "note": "用 PHM 2016 CMP 数据集做 MRR 虚拟量测，该数据来自真实产线但非作者自采现场，故 real_line 给 1；自监督用无标注传感器信号预训练并专门测 limited labeled data 条件，data_cost 给 2；明确挂在 run-to-run/APC 回路并减少对物理量测的依赖，算触及现有控制系统的接口，integration 给 1。17.0% 的 RMSE 降幅与噪声、时序漂移测试都不是节拍良率，也没写误判后的兜底，fail_safe 为 0。"
+    },
+    {
+     "id": "2611.17869",
+     "column": "automation",
+     "title": "Process Mining-Enabled Federated Anomaly Detection for the Industrial IoT",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_line": 2,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": "用多个制造工厂在不同工况下采到的 IIoT 时序数据做联邦异常检测，有真实现场数据，real_line 给 2。F1 相对提升 46.52%/11.99%、误报降低 51.24% 都是检测指标而非节拍或良率，故 cycle_yield 为 0；联邦本身是为不集中本地数据，只算部分触及数据成本；误报之后停机与否、有无人工兜底未提。"
+    },
+    {
+     "id": "2611.18144",
+     "column": "automation",
+     "title": "STAMP: Manufacturing-Informed Generative Design and Shape Optimization of Sheet Panels",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 2,
+      "fail_safe": 0
+     },
+     "note": "汽车内板生成式设计，只用 5 个训练设计就能出新颖布局、6.5% 的数据即达到全量模型的布局多样性，数据效率被正面处理，data_cost 给 2；把等厚、禁倒扣等冲压工艺条件写进形状表示以免加制造罚项，从改造量角度给 integration 1。质量增 3.2%、变形降 24.8%、0.18 mm 差距是结构指标不是节拍良率，且用的是 CarHoods10k 公开设计集而非产线。"
+    },
+    {
+     "id": "2611.13536",
+     "column": "automation",
+     "title": "Adaptive catalyst discovery emerges from composable scientific intelligence",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": "催化剂发现框架，实验验证给出工业均聚体系 9 倍于商用基准的活性，并做了 Cu 基光催化剂的自动闭环优化，属实验室验证而非产线现场，real_line 给 1。把 180 万条结构-性质关系整理成 30 个编码器算是对分散数据的正面整合，但未谈标注成本、无节拍/良率、无与现有装置接口与兜底。"
+    },
+    {
+     "id": "2611.16535",
+     "column": "automation",
+     "title": "Bulk CMSX-4 Single-Crystal Builds via Laser-Directed Energy Deposition: Epitaxial Stability and Microstructure Evolution",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "L-DED 单晶生长，靠原位红外热反馈动态调激光功率加仿真外冷却系统，连续外延高度接近翻倍、固溶时间缩短 47%，属工艺时间与建造高度类数据，故 cycle_yield 给 1。热反馈闭环要加装到既有 L-DED 设备上，算部分触及改造量，integration 给 1；但仍是实验机台而非产线，无数据标注成本与停机兜底。"
+    },
+    {
+     "id": "2611.17794",
+     "column": "automation",
+     "title": "Federated Physics-Informed Thermal Field Prediction Across Unseen Geometries in Distributed Additive Manufacturing",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 2,
+      "fail_safe": 0
+     },
+     "note": "“各站点只掌握不可共享的自有零件几何”被明确当作核心问题，用联邦训练几何编码器来解，data_cost 给 2。但实验是金属增材的 2D 稳态热基准，五个多边形族分布在三个站点，属合成基准而非产线现场，故 real_line 为 0；1.83%–2.04% 的相对 L2 误差是仿真精度，不是节拍与良率。"
+    },
+    {
+     "id": "2611.15246",
+     "column": "automation",
+     "title": "Dual Representation Enhanced Diffusion Policy for Flexible Job Shop Scheduling",
+     "total": 12.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "在合成、公开、大规模与随机 FJSP 算例上评测，makespan 最多降 5.44%，属基准算例上的节拍类指标，故 cycle_yield 只给 1 而不是 2。全文无产线数据、无如何接 MES/PLC 的说明；摘要里“规模与工时不确定性上升时性能退化”说的是方法精度退化，不是停机成本与人工兜底，其余给 0。"
+    },
+    {
+     "id": "2611.18121",
+     "column": "automation",
+     "title": "Optimizing Drilling Trajectories in Multi-Material Structures Using Quantum Annealers",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "摘要只给出 10–55 孔的基准算例与 D-Wave 混合求解器求能耗最优钻孔顺序，全是建模出来的成本矩阵，无产线现场数据，也无任何节拍/良率/材料利用率数字。换刀分组与刀具磨损虽被写进约束，但那是问题形式而非现场证据，接入现有设备与误排后的兜底都没提。"
+    },
+    {
+     "id": "2611.15951",
+     "column": "automation",
+     "title": "Starscream: Reimagining LLM Sharding on AMD Instinct GPUs with GPU Partitioning",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "实为 AMD MI300X/MI355X 上的 LLM 分片与 GPU 分区系统论文，“manufacturing yield constraints”只在解释 chiplet 设计动机时一笔带过，没有任何制造良率数据。无产线、无节拍、无与现有产线系统集成、无停机兜底，五项都为 0。"
+    },
+    {
+     "id": "2611.13800",
+     "column": "automation",
+     "title": "Additively manufactured ceramic platforms for miniaturized optical frequency references and robust atomic sensor systems",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "用陶瓷增材制造做一体化微光学台，给出 6 mL Al2O3 模块、1 s 处 3e-12 频率不稳定度、7 mL 磁强计头等器件级指标，但没有产线或现场数据。节拍、良率、材料利用率、与现有系统接口、数据标注成本、停机兜底在摘要中均无对应内容。"
+    },
+    {
+     "id": "2611.15656",
+     "column": "automation",
+     "title": "Gradient-Free Inverse Design of 3D Nanophotonic Devices Using the Level-Set-Method",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "梯度无关水平集方法做 3D 纳米光子器件反设计，亮点是能严格施加连通性等二值化制造约束，并在 Y-splitter 上演示。摘要无产线数据、无节拍良率、无产线系统接口与改造量、无数据成本与兜底讨论。"
+    },
+    {
+     "id": "2611.13817",
+     "column": "automation",
+     "title": "Structural and electronic properties of (Hf,Zr)O$_2$ phases from first principles",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "第一性原理计算 (Hf,Zr)O2 六个相的晶格参数、介电常数与带隙，供 TCAD 器件仿真使用，属材料计算工作。摘要中没有任何产线或现场数据、节拍良率、与现有产线系统接口、数据获取成本与停机兜底的信息。"
+    },
+    {
+     "id": "2611.14389",
+     "column": "automation",
+     "title": "Evaluating Tactile Encoding Strategies for Communicating 3-D Shape",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "触觉显示编码 3D 形状的用户研究，命中 “assembly” 只是被试要完成的 3D 组装任务，与产线装配无关。只报被试完成准确率与任务完成速度，无产线数据、无节拍良率、无系统集成与兜底讨论。"
+    },
+    {
+     "id": "2611.14745",
+     "column": "automation",
+     "title": "Development of Sapphire-Based Solid-State Neutron Detectors for Fusion Environments",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "蓝宝石快中子探测器研制，8 个原型用 241Am 源测到 5.47 MeV α 粒子，属实验室器件开发；摘要里的 “manufacturing” 讲的是金刚石制造成本高，不是本文产线数据。无节拍良率、无与现有产线系统接口与停机兜底。"
+    },
+    {
+     "id": "2611.16497",
+     "column": "automation",
+     "title": "Design and optimization of multilevel zone plates for flying focus applications",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": "多层波带片设计，只有数值仿真结果（M=3 时聚焦效率 73.7%、100 个瑞利长度内稳定），没有实物产线或现场数据。节拍良率、与现有系统接口、数据成本、停机兜底在摘要中均无证据。"
+    },
+    {
+     "id": "2611.15776",
+     "column": "control",
+     "title": "Robust Safe Control Under Uncertainty: Estimation, Contraction, and Regret Bounds",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "问题形式完整：离散时间非线性系统、加性扰动、多面体输入约束，两个鲁棒障碍条件各对应一个 QP，决策变量是滤波后输入；给出相对「能拿到当前扰动的 oracle 滤波器」的输入偏差界、oracle 闭环一致收缩的充分条件（涵盖状态相关驱动、非匹配扰动与物理输入饱和），再把敏感度与收缩合成有限时间动态 regret 界，扰动累积变差与观测器新息次线性时得次线性 regret。鲁棒裕量这一步近似掉了什么、代价多大，正是用 regret 界量化的。"
+    },
+    {
+     "id": "2611.15144",
+     "column": "control",
+     "title": "Subgradient and Stochastic Finite-Difference Methods for Constrained Strongly Quasiconvex Optimization",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "对局部 Lipschitz、Polyak 意义强拟凸的目标给投影次梯度法，用 Clarke 次微分为不可微非凸情形证明收敛并给出迭代与函数值的显式速率，把强凸换成强拟凸而保持同阶速率；再对强拟凸不等式约束下的问题给出随机有限差分（零阶）格式，速率 O(k^{-1/4})，与已知零阶复杂度界一致。近似步骤（无梯度时用差分估计）与代价（1/4 阶速率）都有交代，且有收敛定理。"
+    },
+    {
+     "id": "2611.18124",
+     "column": "control",
+     "title": "Muon Attains $\\mathcal{O}(\\varepsilon^{-3})$ Iteration Complexity under Shuffling",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "在 shuffling（无放回）下设 Muon 达到 O(ε^{-3}) 迭代复杂度，对任意置换序列成立，覆盖 random reshuffling、shuffle once 与增量梯度法，ε 依赖与 SGD-under-shuffling 一致、并优于有放回时的 O(ε^{-4})；并构造光滑凸反例证明任意固定 β∈[0,1) 在分量数足够大时都会远离稳定点（摘要明说该复杂度此前是 open problem）。代价交代得很直白：保证要求 β 随分量数趋于 1，并由此给出两条调参规则。"
+    },
+    {
+     "id": "2611.15823",
+     "column": "control",
+     "title": "Adaptive linear quadratic optimal control for discrete-time stochastic systems",
+     "total": 95.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "未知 (A,B)、且代价中 Q 不必半正定的离散时间 LQ 自适应控制，只假设相应 ARE 存在镇定解，比文献标准的可控可观假设弱；随机正则化的加权最小二乘保证估计模型族一致可镇定，衰减激励保证所需分量的强一致性，再用切换论证证明带衰减激励的确定性等价控制就是最优自适应控制。代价侧只交代了「所需分量的强一致性」这一条件，没有量化估计速率损失。"
+    },
+    {
+     "id": "2611.13905",
+     "column": "control",
+     "title": "An Accelerated Dynamic Stochastic Primal-Dual Method for Multi-stage Stochastic Optimization",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "多阶段随机优化（光滑凸阶段代价 + 线性耦合约束）下，DSA 需要精确解近端子问题而该子问题常无闭式解，故改成只用一个阶段代价梯度：每阶段鞍点子问题用非精确加速随机原始-对偶 iASPD，光滑阶段项以 O(1/N²) 衰减、非光滑下游值函数的随机 ε-次梯度项以 O(1/√N) 衰减（到给定 oracle 非精确度）；三阶段问题给 O(1/ε⁴) 采样与 O(1/ε⁵) 原始-对偶更新，并推广到任意有限阶段。近端点求解被放松为非精确次梯度，代价就是那一条 O(1/√N) 项，摘要把两者分得很清楚。"
+    },
+    {
+     "id": "2611.15474",
+     "column": "control",
+     "title": "Finite Element Approximation of Three-Dimensional Elliptic Optimal Control Problems with Curve-Supported Controls",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": "三维线性二次椭圆最优控制，控制带盒约束且支撑在严格含于凸多面体域内的嵌入 C^{1,1} 曲线上，状态方程右端是该曲线上的测度、状态沿曲线奇异；给出适定性与一阶最优性条件，并对拟一致四面体网格上的连续分片线性有限元 + 控制变分离散证明 ||q̄-q̄_h||_{L2(γ)} ≤ Ch²(1+|ln h|)³ 的近似二次估计，数值实验速率与预测代数阶一致。曲线上精确积分与变分离散是明确的离散化选择，代价由这条显式估计给出；摘要没有把它对应回某个具名经典格式。"
+    },
+    {
+     "id": "2611.18252",
+     "column": "control",
+     "title": "ParetoM$^3$: Learning on the Pareto Set under Preference Guidance via Min-Max-Min Optimization",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "把偏好引导的多目标优化写成在弱 Pareto 集上最小化偏好函数的惩罚 min-max-min（M³）问题，用一个在弱 Pareto 集上消失的 merit 函数把偏好优化与 Pareto 最优性约束统一进单个目标，并给单环一阶算法；在局部 Kurdyka-Łojasiewicz 条件下证明找到 M³ 的 ε-稳定点，且惩罚参数足够大时对原问题近似弱 Pareto 最优，附显式非渐近速率。摘要还点明该稳定点概念在既有假设下能回收近似偏好稳定与近似 KKT（谱系清楚）；难点只以「目标互相冲突」带过，没点出具体计算障碍。"
+    },
+    {
+     "id": "2611.14966",
+     "column": "control",
+     "title": "The optimization landscape of robust high-dimensional mean estimation: stability, moment adaptation, and mirror descent reweighting",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "摘要把决策变量（样本权重）、约束（最多剪掉 ε_{n,k}=k/n 质量，k 略大于离群点数）与目标（不可观测谱损失相对均值诱导 Bregman 散度的非精确二次增长，曲率 (1-ε)/ε）都写出来了；并给出 mirror descent reweighting 的 Lyapunov 分析，ε<1/3 时收敛，每步一次 top-eigenvector 计算即可达最优 sub-Gaussian 速率，覆盖 Hedge、投影次梯度、multiplicative weights 等经典形式。代价只交代了高维时投影更贵，没有相应的代价理论。"
+    },
+    {
+     "id": "2611.17005",
+     "column": "control",
+     "title": "An Integrated Architecture for Data-Efficient Real-Time Neural Imitation of Nonlinear Time-Optimal Model Predictive Control",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 1,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "模仿长时域、硬终端约束的非凸 TOMPC：用学到的 time-to-go 只在策略偏离时间最优处查询专家（SIFS），训练时间约为标准数据集聚合的 1/3、数据不到一半；在 Furuta 摆真机上把控制频率从 1.4 Hz 提到 1 kHz，摆起并稳住且轨迹贴合专家解。难点点得具体（TOMPC 计算量使实时不可行、训练数据生成受限，另有数据集相关性、专家标签次优、协变量偏移、约束满足与模型失配），但没有可行性或稳定性定理，近似代价只以架构处理带过。"
+    },
+    {
+     "id": "2611.18174",
+     "column": "control",
+     "title": "Sample complexity and scalability of adaptive-sampling trust-region methods for zeroth-order stochastic optimization --- Part~II: a new pathwise analysis with randomized subspaces",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "ASTRO-DF（Part I 的复用变体 ASTRA-R）在随机子空间中的路径式分析：把通常是「依期望或高概率、关于算法分布」的保证改成沿几乎每条样本路径，用可选停时取到自适应样本量下 common-random-number 估计的精度，再靠第一 Borel-Cantelli 引理换成某个随机指标之后成立的精度，此后直接套确定性信赖域论证。给几乎必然收敛与 O(dε^{-2}) 迭代、O(d²ε^{-4}) 样本复杂度（子空间维数对数增长），固定子空间维数时代价明确退到 ε^{-2-O(1/p)}，并给该随机指标的快速衰减尾界。"
+    },
+    {
+     "id": "2611.13449",
+     "column": "control",
+     "title": "Complete Decentralization of Wave Equation Control on a Compact Domain",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": "以紧凑空间上波方程的 LQR 设计为例，研究完全分散反馈（每个执行器的控制信号只用本地状态）；摘要指出这类控制器通常比集中式差，这是问题本身的障碍，论文证明只要把系统参数设计到满足特定条件，分散策略可与任意集中策略同性能，并用提出的空间滤波 H2 范数说明满足条件不会降低可达闭环性能。另有鲁棒性分析给出保持稳定与近优性能的参数范围，并用阻尼质量-弹簧的有限维例子落地。"
+    },
+    {
+     "id": "2611.13473",
+     "column": "control",
+     "title": "Fragment-Free Constraint Programming for the Preemptive Flexible Job Shop Scheduling Problem",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 1,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "带抢占的柔性作业车间调度 FJm|pmtn|C_max：不在模型里表示工序片段，而把工序放进弹性时间窗，由 Horn 工作量条件保证抢占可行、Jackson 抢占 EDF 规则在每台机器 O(n log n) 内重构精确加工片段，并把 PreemptiveNoOverlap 全局约束扩展到可选区间以消去不可行机器选择。用带 Carlier 头尾界的多轮 MILP 分配松弛热启动；276 个 pFJSSP 与 78 个 pJSSP 算例在 600 s 上限下把已发表界平均改善 3.6%、证明最优数从 102 增到 180、首次关闭 74 个算例，pJSSP 上 78 个中证 67 个最优。"
+    },
+    {
+     "id": "2611.15742",
+     "column": "control",
+     "title": "Adaptive Model Predictive Control for Damping IBR-Induced SSOs",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "针对 GFL 逆变器并网次同步振荡，用变遗忘因子 RLS 辨识随工作点变化的机组（可折掉旧数据、避免大暂态离群点偏差），并证明有限离群点下模型参数收敛，MPC 把 IBR 电流限值直接写成输入约束。障碍点得很具体：IBR 模型不可得、标称机组在其他工况失效，且工作点慢变，故模型改为每隔固定时间在优化问题内更新一次而不是每个采样时刻；在 IEEE 4 机与 68 节点系统上与标称 MPC 对比。"
+    },
+    {
+     "id": "2611.13916",
+     "column": "control",
+     "title": "Dual-Space Preconditioning for Variational Inequalities and Root-Finding Problems",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": "对变分不等式与求根问题提出对偶空间预条件框架，引入新的 co-coercivity 型条件与放宽的 Lipschitz 条件，并在这些广义条件下给出确定性与随机方法的收敛性。谱系说得很直：各向同性预条件下所得算法可解释为经典方法的变步长版本，扩展基于 (L0,L1) 型增长条件的近期分析，且证明更简单、步长范围更大；另有预条件流的变分/最优控制解释。摘要没有显式的决策变量-目标-约束写法，放宽假设的代价也只以「步长范围更大」表述。"
+    },
+    {
+     "id": "2611.13872",
+     "column": "control",
+     "title": "LongTails: Automated Research in Optimization",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 0,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": "把搜索空间拆成 Setup（问题类、假设、可用信息、成功判据，例 L-光滑凸、目标 f(x_out)-f*≤ε）与 Complexity（足够 oracle 调用预算，例 O(sqrt(LR²/ε)）），目标函数就是最小化 oracle 复杂度，并用 Lean 4 形式化验证保证每个被接受的 Complexity 确实在 Setup 下可达，已产出 100 多个新结果。摘要没有说明为什么这件事不能直接做（只说要 scale discovery），也没有任何松弛/近似步骤与代价讨论。"
+    },
+    {
+     "id": "2611.17736",
+     "column": "control",
+     "title": "High-probability convergence of adaptive, proximal, and clipped Adam-type methods for nonconvex stochastic optimization",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "对光滑非凸目标、随机梯度误差为 sub-Gaussian 的情形给出归一化自适应梯度法的高概率 √T 复杂度，额外只多一个与迭代数成反比的逆置信度对数项，证明靠自适应下降分解加 Freedman、Bernstein 集中不等式；同界在显式 momentum-alignment 条件下推广到完整 Adam，并扩展到投影/近端、PL 条件与重尾截断。摘要给的是假设与复杂度轮廓，没有显式的决策变量与约束集，重尾截断的代价也只以「同界仍成立」带过。"
+    },
+    {
+     "id": "2611.16537",
+     "column": "control",
+     "title": "Incremental Model Predictive Control for Reference Tracking of Nonlinear Anesthesia Dynamics",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 1,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "Wiener 模型（线性动态后接静态非线性输出）的麻醉参考跟踪，把非线性输出方程改写成线性框架下的增量 MPC，避免显式算稳态点与稳态输入（模型不确定时不准），MPC 显式处理约束。摘要明说非线性输出使闭环稳定性与收敛性的理论保证难以推导，但没有给出定理，只在 1000 个虚拟病人仿真里与基准 MPC 对比，理论部分只能给部分分。"
+    },
+    {
+     "id": "2611.15629",
+     "column": "control",
+     "title": "Decentralised model predictive control of recurrent neural network models",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": "对输入耦合 RNN 模型给出去中心化非线性 MPC，用闭环增量输入-状态稳定性（iISS）设计局部控制器并对子系统耦合提供鲁棒性，保证渐近收敛到期望平衡点同时满足输入输出约束。摘要没给 MPC 目标函数形式，只以「子系统耦合」暗示难点，且结尾只有 simulation results，无任何对比数字或松弛代价讨论。"
+    },
+    {
+     "id": "2611.15324",
+     "column": "control",
+     "title": "Hyperexponential Stabilization of Nonholonomic Systems by Oscillating Controls",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 0,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "摘要只到「设计时变反馈控制、使非完整系统平衡点以快于指数的速率稳定」这一层，并说在任意非完整阶数下、对参数化 dither 信号加适当假设证明实际超指数稳定，收敛证明用带指定对数幂的比较方程，最后应用到双挂车小车模型。为什么不能直接用连续时不变反馈（非完整系统的经典障碍）没有交代，也没有任何数值证据，摘要只能定位到「比经典指数稳定更快」这一点谱系关系。"
+    },
+    {
+     "id": "2611.17477",
+     "column": "control",
+     "title": "First-order characterizations of strong quasiconvexity with the exact modulus",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 0,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": "这是强拟凸性的一阶刻画定理（Dini 导数不等式、Clarke 次微分、精确模数），摘要里没有优化问题的决策变量、目标函数与约束形式，只有函数的必要条件-充分条件问题；障碍说得很具体：已知逆命题只保证给定模数的一半，且此前要求定义域开。结论侧给得清楚（无 Clarke 正则性的最优性条件、最优常数的误差界、投影次梯度法与强凸情形同阶速率、相应流的指数收敛），但与实现没有直接对应。"
+    },
+    {
+     "id": "2611.17046",
+     "column": "cps",
+     "title": "Robust Control Design for LTI Systems with Sampling-Time Jitter",
+     "total": 75.0,
+     "picked": true,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": "把有界、不可测的采样周期抖动写进零阶保持精确模型，分解为标称时不变对象 + 无记忆时变不确定性块，块范数就是抖动的界；因块无记忆，时变环路的算子小增益条件退化为矩阵范数检验，并证明同一检验对任意容许抖动序列都给一致指数稳定，再嵌进广义 plant 用结构化 H∞ 与 μ 综合做两种设计。数值例子显示抖动能让标称 H∞ 控制器失稳，两种鲁棒设计都稳定，鲁棒性能设计以标称性能换抖动不敏感；只有数值算例，被控对象是抽象 LTI 回路。"
+    },
+    {
+     "id": "2611.17577",
+     "column": "cps",
+     "title": "Fair and Efficient Distributed EV Charging Coordination Using Threshold Cryptography and Machine Learning",
+     "total": 72.5,
+     "picked": true,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "指出 ADMM 分布式充电协调隐含「所有参与者都按算法更新」的通信一致性假设，拜占庭参与者与中间人给不同 EV 发不一致信号时优化仍收敛却不可检测，并给出最坏攻击的闭式解；阈值签名广播 + 上传重算把通信代价从二次降到线性，恢复代价被预测误差的形状界定。真实负荷/价格/充电数据仿真：偏差运营者使弱势 EV 年成本 +132.7%、优势 EV −49.3%，防御把所有成本变化压到 2.6% 以内；70% 的 EV 被攻击时 97.8% 的运行仍收敛。"
+    },
+    {
+     "id": "2611.15181",
+     "column": "cps",
+     "title": "Towards Efficient Edge AI for Power Flow in Renewable-Rich Grids with Volt/VAR Control",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "把风光的 Q(V) 特性做成 GridFM GraphKit 的 Q(V) 母线，用 7882 个 IEEE 118 节点小时断面（对齐 Energinet DK1/DK2 实测）训练：电压幅值 RMSE 降 2.3 倍、场站功率不平衡 25→0.66 MVA、越限 F1 0.40→0.76。蒸馏到 6e5/1.3e6 参数后，15 W 的 Jetson Orin Nano 上 12.2 ms 跑完一次，卡在 20 ms 同步相量窗内——实时窗是部署约束，不是被建模的耦合机制。"
+    },
+    {
+     "id": "2611.17889",
+     "column": "cps",
+     "title": "PLL-Less Synchronization of Grid-Following Converters Using a Voltage-Driven Frenet Frame",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "从 PCC 实测电压的积分曲线构造 Frenet 标架，去掉 PLL 与序分量提取，前馈补偿曲率/挠率耦合；约化横向模型把「几何速率重构的有限带宽」与低频电压扰动到电流的耦合下降对上。控制器硬件在环（实时仿真三相四线变流器）里整定时间最短、平衡扰动下峰值功率偏差最小，单相不平衡时峰值副法向电流与 THD 低于两个基准，弱网下 PLL 基准持续振荡而它收敛。"
+    },
+    {
+     "id": "2611.17612",
+     "column": "cps",
+     "title": "Battery Energy Storage Sizing in PV Ramp-Rate Smoothing using Constraint-Aware Reinforcement Learning-Based Controller",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": "三套真实 PV 数据集上做 10%/min 爬坡率平滑：峰值 BESS 功率降 8.7–10.4%、能量容量降 47.5–62.6%，并用因果可行性区间保证动作可行。信息层只停在「部署时无预测、必须因果决策」这一条，时延/丢包/量化一概未建模，耦合机制没有落到具体一项。"
+    },
+    {
+     "id": "2611.14890",
+     "column": "cps",
+     "title": "Beyond Yes or No: Grading Observability of Power System Dynamic States with Symbolic Coefficients",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": "用符号雅可比算可观性系数，证明它与 Lie 导数路线的解析可观性行列式对应（行列式为零则系数为零，依状态则严格在 0 与 1 之间，非零常数则等于 1）；WSCC 九节点上 1/2/3 个 PMU 对应 0.0952/0.1905/0.2857，全流程 5 秒内跑完，并指出同数量 PMU 系数相同而 UKF 估计精度不同。测量配置如何决定状态重构讲得具体，但只有七阶同步机与九节点测试系统算例。"
+    },
+    {
+     "id": "2611.18184",
+     "column": "cps",
+     "title": "PTMTD: A Topology-Aware Temporal-Graph Attention Network for Joint Cyber-Attack Detection and Relay-Level Localization in Power System Protection Networks",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "用测量相关性构图（不需要阻抗数据），双头架构同时做 37 类攻击检测与四继电器定位；MSU-ORNL 基准 78,377 样本上 99.27% 准确率、99.25% macro F1、95.98% 定位，639k 参数、2.5 ms CPU 推理，消融给出时序编码 +2.38%、图注意力 +2.69%、残差 +2.07%。本质是保护网络上的检测器，信息层介入点清楚（测量/监测），但实网验证只提到输电测试床。"
+    },
+    {
+     "id": "2611.13942",
+     "column": "cps",
+     "title": "Data4Cyber: Labeled Cyber-Physical Datasets for Distribution-Grid Management Systems Under Representative OT Attacks",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": "实验室配电网管理系统（光伏、电池、可控负荷、变电站计量）采集的带标签网络-物理数据集：固定 1 s 时基、相别分辨的标签，覆盖 1 个正常基线与 6 种 OT 攻击（Modbus 语义篡改、MitM 假数据注入、MQTT 价格操纵），同步记录过程量、控制器上下文与 Modbus/TCP、MQTT 抓包。基线结论是单通道阈值与告警饱和会刷出虚高召回，必须做过程感知解释；场景是实验室系统而非现场。"
+    },
+    {
+     "id": "2611.17691",
+     "column": "cps",
+     "title": "Frequency-Security-Aware Real-Time Economic Dispatch with Data Center UPS Flexibility for Inertia and Primary Frequency Response Services",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": "让数据中心 UPS 提供稳态功率平衡、惯量与一次调频：把频率安全约束化成可解析形式、以 SOCP 塞进实时经济调度，联合优化能量/备用/惯量以避免低频减载，改造 IEEE 39 节点上验证有功缺额扰动下的频率安全性。物理过程（频率动态、UFLS）与时间尺度清楚，但 UPS 作为可调资源被直接建模，信息层耦合没有展开，且只有仿真。"
+    },
+    {
+     "id": "2611.17689",
+     "column": "cps",
+     "title": "Orbit-AWARE: From Onboard AI Deployment to Sustainable In-Orbit Intelligence",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": "针对在轨 AI 漂移造成的证据被挤占，提出 Data/Cognitive/Trust 三面的生命周期保全架构，在 10% 下行预算下比规则基线多 14.3% 关键观测、可持续任务效用高 8.3%。下行带宽是唯一像样的信息约束，物理对象与时间尺度都没交代，xBD 数据集算例也不等于在轨验证。"
+    },
+    {
+     "id": "2611.17094",
+     "column": "cps",
+     "title": "GRID-MRI: Resilience Assessment of Power Systems under Coordinated Cyber-Physical Attacks",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": "在改造 IEEE 39 节点上对三次升级的网络-物理协同攻击做反事实仿真：协同攻击的韧性损失是加性估计的 3.72 与 4.09 倍，GRID-MRI 从 0.062 升到 1.188、再叠加外部压力达 6.081，参照 2025 年 12 月波兰事件。耦合停在「协同放大」这一层，没落到时延/丢包/量化中的任何一项，且全部是测试系统算例。"
+    },
+    {
+     "id": "2611.18510",
+     "column": "cps",
+     "title": "Complex fluid flow dynamics by bright scattershot boson sampling",
+     "total": 20.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "用亮散粒散 boson sampling 架构复现 8 维 Lorenz 型二维热对流与 16 维全球大气环流的时序，光子损耗到 50% 仍能复现动力学，预测时域超过同查询复杂度的经典储备池。这是光学计算模拟流体，digital twin 与 sampling 只是词面命中栏目核心词，没有信息-物理回路。"
+    },
+    {
+     "id": "2611.13538",
+     "column": "cps",
+     "title": "Data-Driven Robust Dynamic Wireless Charging Lane Planning with Tunable Profit--Risk Trade-off and Modified User Equilibrium",
+     "total": 20.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "在交通-电力耦合网络下做动态无线充电车道的两阶段鲁棒规划，数据驱动不确定集保留时空相关性，MUE 纳入 SoC 动态与内生充电决策，并用事后可行性保证量化样本外风险、迭代增广场景集满足风险容限。69 节点配网 + 24 节点路网算例，是两个基础设施的容量耦合，信息层没有介入点。"
+    },
+    {
+     "id": "2611.17098",
+     "column": "cps",
+     "title": "Speed-to-Power Dominates Energy Costs for AI Data Centers: Technoeconomic Analysis of Powering AI in the Continental United States",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": "比较并网与离网（AC/DC 耦合光伏+储能、孤岛燃机）供电方案：DC 耦合全生命周期度电成本平均低 18%（$0.09/kWh），计入算力机会成本后 85% 的美国站点最低，55% 在加速燃气时间线下最低。全篇是部署速度与度电成本的技术经济权衡，没有回路、没有信息层机制。"
+    },
+    {
+     "id": "2611.16095",
+     "column": "cps",
+     "title": "Data-center growth impacts household electricity costs more through wholesale prices than through grid reinforcement",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": "把德州 371 个已宣布数据中心项目（2030 年 38.9 GW）接到电力系统扩展、批发市场、输电加固与零售成本分摊上：代表性情形居民电价 +1.64 美分/kWh，其中 68% 来自批发价、32% 来自管制输电费；气电就近建设降到 0.92，把数据中心排除出分摊基数则升到 1.87。是成本传导分析，没有回路耦合与信息层介入。"
+    },
+    {
+     "id": "2611.14716",
+     "column": "cps",
+     "title": "A Three-Stage Unsupervised Online Physics-Informed Neural Network for Microgrid Optimal Power Flow",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": "三阶段无监督在线 PINN 解微网最优潮流，训练中在线调参以适应负荷与新能源波动，仿真里比 fmincon 低 43,665 运行成本。只有仿真结果，实时性只是动机陈述，既无信息层耦合建模也无任何时延/丢包量化。"
+    },
+    {
+     "id": "2611.14854",
+     "column": "cps",
+     "title": "AgentiGrid: Agentic AI for Steady State and Transient Studies",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "把相量域暂态/稳定研究交给 agent 在 10,000 节点系统上并行或串行执行（先是三相短路，再加负荷后重复故障），结果与人工反事实在四个厂商后端上一致。这是研究流程自动化，无耦合机制、无时间尺度、无实网数据，属概念验证。"
+    },
+    {
+     "id": "2611.15712",
+     "column": "cps",
+     "title": "Scalable Reference Electrical Architectures for Modern Data Centers",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "给托管、超大规模与 AI 数据中心提模块化 Power POD + HV/MV/LV 分层 + 备用发电/UPS/BESS + 并网接口的参考电气架构，三种 POD 配置支持容量扩展，用于互联研究与设备需求预测。是规划模板，无信息层耦合、无实测数据、无定量评价。"
+    },
+    {
+     "id": "2611.15171",
+     "column": "cps",
+     "title": "Quantum Computing in Power Systems:Current Landscape and Future Roadmap with AI",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "量子计算在电力系统中的综述与 AI 路线图：只有基本概念、仿真与优化方向梳理、软硬件平台现状与挑战展望，没有被控对象、没有耦合机制、没有任何定量结果或实网验证。"
+    },
+    {
+     "id": "2611.16586",
+     "column": "cps",
+     "title": "Large Language Models as Digital Twins: a Distribution-Aware Questionnaire-Based Evaluation",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": "让 GPT-4、Gemma、Llama 3.1、Mistral 依据用户社交媒体文本填写 BFI-2-60 大五人格问卷，在 MyPersonality 上比对真实得分，结论是用户文本并不能稳定降低误差、模型在分布两端偏向中心值。与信息物理系统无关，仅 digital twin 词面命中。"
+    },
+    {
+     "id": "2611.18562",
+     "column": "embodied",
+     "title": "Training Reasoning Models in Simulation to Natively Use Real Robots",
+     "total": 75.0,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 2,
+      "task_def": 2,
+      "closed_loop": 2
+     },
+     "note": "全程仿真（LIBERO + RoboDojo、零示范）用 RURL 训练 27B 推理模型，真机双臂 60% 成功而基座模型 0%，LIBERO 1.6%→74.4%。数据构成明确写成「只有仿真、无任何示范」且自建 PEAR 引擎，本身即贡献；动作空间是下一步末端位姿、每步观察+思维链重规划即闭环。但只报成功率与 LIBERO-Pro 对比（57.4% vs π0.5 0.75%），无失败案例分析。"
+    },
+    {
+     "id": "2611.14834",
+     "column": "embodied",
+     "title": "Learning Low-Latency Action Verification for Frozen Vision-Language-Action Models",
+     "total": 75.0,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "用冻结 VLA 自身部署的自主 rollout 训练轻量验证器，给每个动作块打预测成功分再选块执行，四个 LIBERO-10 任务 82.3%，三个真机任务较基线 +22.6%。「部署数据回流 + 动作块级成功打分」是明确的数据管线与失败判据贡献，但没有失败案例归因，观测空间与成功定义未交代。"
+    },
+    {
+     "id": "2611.16419",
+     "column": "embodied",
+     "title": "I See What You Want: Decoding Hierarchical Operator Intent from Visual Teleoperation History",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "构建 VI AMO（11 个机器人来源、6,600 episode、13,653 条动作标注、9,702 条 mission 标注），微调 VLM 做分层意图推断，SBERT 从 GPT-4o 的 0.563/0.470 提到 0.825/0.821，在 35.4% 双标签缺失的测试动作上仍 0.726。下游让 VLA 在未见环境中途接管遥操作，人类操作时间减 34.6%/39.8%、延迟降约 70%，是真机接管但未讨论出错后的恢复策略。"
+    },
+    {
+     "id": "2611.15491",
+     "column": "embodied",
+     "title": "What Makes a VLA Reactive? A Study of Execution Strategies for Dynamic Manipulation",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "在 π0.5 上系统扫预测/执行时域、同步与异步推理，两个动态仿真基准加三个真机任务；核心失败模式是动作块在执行前过期（chunk staleness），并给出「保持轨迹连续」优于单纯降延迟的结论，最佳预测时域约 1 秒。属闭环执行研究（异步推理 + 连续块），但无数据管线贡献、无 episode 成功定义。"
+    },
+    {
+     "id": "2611.14048",
+     "column": "embodied",
+     "title": "LaST0.5: A Generalist World Action Model with Interaction-Centric Latent Reasoning",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "在 MoT 中插入 interaction-centric 潜空间，用 14k+ 小时机器人语料预训练，LIBERO 99.5%、十个 RLBench 任务超前 SOTA，真机长时程与灵巧操作有验证。用 progress consistency 调整动作执行并触发重采样，是明确的运行期纠错；数据只给总时长不给真机/仿真构成，失败只归因于「全局表征忽略局部交互」。"
+    },
+    {
+     "id": "2611.14092",
+     "column": "embodied",
+     "title": "DexSeed: Expanding Human Hand-Object Interactions into Robot Demonstrations for Dexterous Policy Learning",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 2,
+      "task_def": 2,
+      "closed_loop": 1
+     },
+     "note": "从人手-物体交互序列出发（InteractionMesh 重定向 + 臂轨迹增广 + RL 手指策略）批量生成灵巧抓取示范，再用渲染观测与记录动作微调 VLA，真机部署证明只用生成数据也能执行语言指定抓取。数据来源与构成即论文主体、属方法贡献；观测（渲染）与动作（臂轨迹 + 手指动作）交代清楚，但臂为开环跟踪，闭环只在生成期由成功 rollout 过滤体现。"
+    },
+    {
+     "id": "2611.15381",
+     "column": "embodied",
+     "title": "Low-Cost Mobile Bimanual Manipulation for Long-Horizon Toilet Cleaning",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "在双 SO-101 + TurtleBot 4 上自采 250 条真机示范，π0 达 60% 严格 / 70% 宽松成功、人工介入后 90%。失败侧只有 strict/relaxed 与人工接管的分档和「剩余挑战」一句，progress/memory 增强变体无提升属负结果，未见失败模式分析；观测/动作空间未交代。"
+    },
+    {
+     "id": "2611.17394",
+     "column": "embodied",
+     "title": "Agentic-Teacher: An Agentic Data Engine for Failure-Driven VLA Post-Training",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": "以失败 rollout 为起点的数据引擎：分析失败、挑干预状态、让编码代理迭代写闭环代码策略生成示范，再用动作噪声、去空闲帧、flow-matching loss 过滤，π0 在 LIBERO-10 79.4→87.8、MetaWorld-10 80.4→90.6、三个 RoboCasa 任务 0→30.0%。数据生成与筛选就是方法贡献、且显式闭环（execution feedback）；但全程仿真无真机，观测/动作空间未交代。"
+    },
+    {
+     "id": "2611.17631",
+     "column": "embodied",
+     "title": "On the Utility of Pre-Trained Visual Representations for Policy Learning of Contact-Rich Insertion Tasks",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "在两个近乎相同的插入任务上比较视觉基础模型表征与显式接触表征，沿遮挡与装配公差两轴做受控扰动，并报告结论连相邻任务之间都会翻转、接触线索在真实噪声下难以可靠估计。仿真与真机实验都有，退化轴与失效条件讲得最清楚；但属表征研究，无数据构成、无动作空间、无闭环。"
+    },
+    {
+     "id": "2611.15215",
+     "column": "embodied",
+     "title": "AFTER: A World Model with Adaptive Fast--Slow Timescales for Error-Driven Retention",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": "针对抓取未知负载这类动力学突变的世界模型，用快/慢双时间尺度纠错并按误差调预训练专家权重；五个仿真机器人数据集加真实 UAV 数据上多步误差比最强基线低 16–34%，变化后 1–4 步与第 40 步误差都最低。驱动问题正是开环 rollout 的误差累积，但只有预测指标与 joint-failure 控制任务回报，无真机操作实验、无动作空间。"
+    },
+    {
+     "id": "2611.14488",
+     "column": "embodied",
+     "title": "Is Your Robot's Memory Just a Clock? Temporal Shortcuts in Memory-Augmented VLA Policies",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "在 RoboMME 计数任务上让机器人短暂停顿或抖腕，复现 phantom progress：成功率 47/50→16、44→10，并定位到时间戳捷径（只改时间刻度就能让策略早停或重复），还试了注入停顿训练这种失败修法。失败判据与干预实验极完整；但摘要未说明 RoboMME 是真机还是仿真，故真机只给 1，也无数据构成贡献。"
+    },
+    {
+     "id": "2611.15937",
+     "column": "embodied",
+     "title": "MOSAIC: Modular Obstacle and Spatial-Aware Framework for Manipulation In Cluttered Scenes",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "给预训练 VLA 注入角色掩码、深度几何 token 与障碍注意力，RoboPRO 杂乱场景 +5.1%、视觉扰动下 +9.7%、最难环境 +25.0%，并在真机操作任务上验证。退化只体现为视觉扰动测试，无失败案例或失败判据；数据构成与动作空间未交代。"
+    },
+    {
+     "id": "2611.16374",
+     "column": "embodied",
+     "title": "ManiLadder: Benchmarking Robot Manipulation Through a Categorized and Multi-Difficulty Level Task Ladder",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "112 个仿真任务 × 4 难度层 × 8 类（刚性/柔性、单双臂、夹爪/灵巧手），固定每任务数据量、用统一 flow-matching 模仿学习策略标定难度，跨随机种子/策略/迁移/数据规模验证，并有真机实验证明难度序在仿真外保持。数据量被当成受控变量属方法贡献；观测/动作空间未写明，无失败模式分析。"
+    },
+    {
+     "id": "2611.16589",
+     "column": "embodied",
+     "title": "STVLA: Spatial-aware and Temporal-memory forVision-Language-Action Models",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "把预训练几何基础模型特征并入时序记忆，LIBERO/LIBERO-Mem/MIKASA-Robo/SimplerEnv 均最高，真机叠积木/整理/手机包装较 π0.5 提升 58.33、30.00、35.00 个百分点。仅在动机处提到外观记忆对遮挡敏感，没有失败分析；无数据管线贡献，记忆按相关性打分选历史属历史条件式的部分闭环。"
+    },
+    {
+     "id": "2611.18298",
+     "column": "embodied",
+     "title": "Objectives as Policies: Vision-Language Model Cost Programs for Contact-Rich Manipulation",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": "VLM 生成可编辑代价程序（分阶段 running/terminal cost + 阶段完成条件），经 real-to-sim 数字孪生交给采样 MPC 执行并按 rollout 迭代改写，最后上真机，四个桌面任务优于基线。阶段完成条件可作成功判据，但观测/动作空间细节、数字孪生的数据构成、失败案例摘要都没给；rollout 上的程序迭代属规划层闭环。"
+    },
+    {
+     "id": "2611.14432",
+     "column": "embodied",
+     "title": "One Policy for 100 Household Tasks: Our Solution for the 2026 BEHAVIOR Challenge",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 2,
+      "closed_loop": 1
+     },
+     "note": "BEHAVIOR 2026 竞赛方案，OmniGibson 纯仿真：单 checkpoint 覆盖 100 个长时程家务任务，Q 0.392、全任务成功 27.3%，动作空间写明为 21 维、对齐遥操作控制，训练约一遍 211M 帧示范。14 个任务交给 GPT-6 Astra 编码代理（Q 0.639 vs 策略 0.108），等于公开承认策略在这些任务上失效，但失败分析停在「训练不足」与 episode 级 Q 诊断。"
+    },
+    {
+     "id": "2611.15443",
+     "column": "embodied",
+     "title": "SPARC: RoboCup Standard Platform for Autonomous Rescue Competition with Initial Datasets, Software, and Simulation Environments",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 0,
+      "closed_loop": 0
+     },
+     "note": "以 Unitree A2-W 为标准平台，发布 ICRA 2026 Legged Robot Challenge 与 RoboCup Rescue 2026 现场采集的首批开放数据集、开源导航栈与仿真资产。真机与真实赛事数据成立，但属平台/数据集论文：无策略实验、无失败模式、无观测/动作空间与成功判据。"
+    },
+    {
+     "id": "2611.15216",
+     "column": "embodied",
+     "title": "Where is My Mug? Training-Free Framework for Personalized Image Segmentation",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 0,
+      "closed_loop": 0
+     },
+     "note": "个性化图像分割，非机器人工作：指出单实例基准掩盖了同类相似物的召回瓶颈，并把这个失效机制拆到 proposal 与 SAM 精化链路上，mIoU 领先 PerSAM 等约 48。数据侧贡献是新建多实例基准；但无真机、无动作空间、无 episode 成功定义。"
+    },
+    {
+     "id": "2611.14969",
+     "column": "embodied",
+     "title": "Scaling VLA Serving Under Robotic Execution Constraints",
+     "total": 20.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": "产线已部署数百台 VLA 机器人的推理服务系统，用 production-derived workload 在三款 VLA 上把有效机器人容量提到 1.26–3.75×，但评测是吞吐/容量而非真机任务成功率。无数据构成、无任务与动作空间、无失败分析；仅「保护 time-critical 反馈」一句暗示执行期要反复查询策略。"
+    },
+    {
+     "id": "2611.15360",
+     "column": "embodied",
+     "title": "CARE-Drive: Coupled Alternating Refinement for Ego-trajectories",
+     "total": 7.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": "自动驾驶 VLA 的轨迹细化：拆成有界 waypoint 残差专家与位置条件朝向专家，交替优化，NAVSIM v1 上 PDMS 88.8（较同骨干未细化基线 +2.4）。纯仿真基准、无真车，无失败模式与数据构成讨论；只有动作空间（waypoints + heading）可部分看出。"
+    },
+    {
+     "id": "2611.15802",
+     "column": "robotics",
+     "title": "RUMI: A Robotiq-Matched Universal Manipulation Interface for Robot Learning with Augmented Reality and Haptic Feedback",
+     "total": 87.5,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "实物接口对准 Robotiq 2F-85 的非线性机构，指尖传感器可换，跟踪系统放进 VR 头显并在头显里给 AR 运动可行性反馈，另加力反馈支持仿真与真机的力感知遥操作；用户研究给出 3/50 vs 16/50 的关节限位违规对比，说明仍留约 6% 失效。系统取舍讲得具体：既要保住目标夹爪几何、又要接触前自然输入与接触后测力，故按阶段分工，且只匹配一款夹爪本身是适用边界。"
+    },
+    {
+     "id": "2611.15135",
+     "column": "robotics",
+     "title": "ARTS: An Open-Source, Reproducible Three-Arm Platform for Autonomy Research in Minimally Invasive Surgery",
+     "total": 87.5,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": "全采购件约 13.7 万美元搭起三臂平台：两台 UR5e 持 da Vinci X/Xi 腕式器械、一台 UR5 持双 FLIR 立体腹腔镜、控制台带触觉手柄与立体取景器，并有独立于软件的硬件急停；实测每臂按其控制器满速（UR5e 500 Hz）、双相机曝光差 12 µs、手到臂 58 ms、内窥镜图像到显示器 68 ms、ISO 9283 重复性 0.14–0.25 mm、RCM 误差 0.34–0.37 mm。取舍是成本与可复制性对临床硬件方案，但摘要只对比既有平台缺口、未承认自身失效条件；规模侧 3 名专家 + 3 名新手做 FLS 钉转移。"
+    },
+    {
+     "id": "2611.18305",
+     "column": "robotics",
+     "title": "PROOF: Perceptive Robustness via Out-of-Distribution Fallback for Legged Locomotion",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": "Unitree Go2 + RealSense D435 真机完成跨大间隙、高台、窄梁的 parkour，真机实测明确。边界条件就是全文主线：遮挡、反光面、光照变化使视觉不可靠并导致灾难性失稳，于是两阶段教师-学生学习感知驱动与本体感受回退两套行为，学生用不确定性预测外感受特征并在分布外输入下抑制它；但实时性与成本取舍只体现为“抑制外感受”这一机制，未给试验次数与场地时长。"
+    },
+    {
+     "id": "2611.17598",
+     "column": "robotics",
+     "title": "X-Nav Technical Report: Real-World Long-Horizon Indoor-to-Outdoor Navigation on a Humanoid Robot",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": "Lingxi X2 双足人形在真机上完成约 100 米室内到室外的语言指令任务，途经门与道路、静态与动态障碍，并交代了数据引擎（开源场景、部署地数字孪生、真机）→MELIOR-A/MELIOR-N→X-Navarch 的分工，以及 RGB 相机做导航、LiDAR 与里程计负责目标接近与底层控制。但摘要只承认“相机随步态晃动”这类隐含边界，没有明说失败情形，任务只描述了一次、重复次数与耗时未给。"
+    },
+    {
+     "id": "2611.14918",
+     "column": "robotics",
+     "title": "DIVAL: Diffeomorphic Vector-Field Alignment for Nonholonomic Motion Planning",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "硬件实验在地面车辆上对不同目标与初始条件实现无碰撞收敛，并明确点出失效机理：非完整机器人无法瞬时跟随向量场，初始航向与场方向不匹配就会撞障碍。做法是对工作空间做微分同胚形变，使初始点处重塑场与航向同向、形变区外与名义场重合，从而保住避障、收敛与平滑控制这些性质；但这是单模块规划器，没有模块切分/实时性/成本的系统级取舍，试验次数未给，传感器与算力也未交代。"
+    },
+    {
+     "id": "2611.16213",
+     "column": "robotics",
+     "title": "Visibility-Aware Task and Motion Planning with Task-Centric Perception",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "真机桌面重排实验，场景本身就是强遮挡与部分可见，用来对比不做主动感知或没有持久记忆的基线。核心取舍清楚：不为部分可观测重写求解器，而是把感知动作插进原本假设全可见的规划骨架，从而保留基础 TAMP 求解器的效率与长程组合泛化，并加持久物体级记忆把观测融成网格假设与占据图；但没有承认自身失败情形，机器人/传感器/算力一概未写，实验次数也未给。"
+    },
+    {
+     "id": "2611.17730",
+     "column": "robotics",
+     "title": "ERA: Error-Resistant Autonomous Object Navigation with Predicted Depth",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "失效链条写得最清楚的一篇：把预测深度当传感器深度用，视角相关误差会在图里累积、把探索目标删掉、让搜索在还能观测并纠正之前就结束。系统取舍是有意的——用 RGB 预测深度替掉深度传感器（成本与可搬走性），配可修正占据图、从可达视点继续探索、跨视角确认目标后再停，三套 benchmark 上免训练方法 SOTA，并把 VLFM 成功率从 10.8% 提到 61.7%；但真机只有“deployed on a real robot”一句，无数字，传感器/算力与实验次数也未给。"
+    },
+    {
+     "id": "2611.15093",
+     "column": "robotics",
+     "title": "Decide Before You Move: Diffusion-Generated Search Reference for Zero-Shot Open-Vocabulary Object Navigation in Semi-Static Environments",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "适用边界写得很干脆：显式假设墙与大件家具不动、只让可移动小物体变，因此保留这张图规划路径，而用目标-家具共现先验决定去哪找；并点明既有先验图方法在物体搬走后立即失效、在线方法则每步都要昂贵地调 VLM。取舍就是把 VLM 调用压成移动前生成的一条全局搜索参考线（LLM 出空间先验、条件扩散出带区间的有序中心线），Gibson 上超过强在线基线，且只在 ScanNet++ 房间级训练就直接用到 Gibson 楼层级不微调；真机只写“在物体搬移与开放词表下验证”，无数字、平台与算力未交代。"
+    },
+    {
+     "id": "2611.13929",
+     "column": "robotics",
+     "title": "ReACT: Reflection-Consistent Modulation and Cross-Load Consistency for Humanoid Velocity Tracking Under Asymmetric Loads",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "Unitree G1 人形真机做单侧手持负载下的导航，40 次试验全部无碰撞到达目标（固定 mapless 导航策略），仿真里也有速度跟踪对比。摘要把失效链条讲清了：负载使速度跟踪出现持续偏差，累积成位置与航向误差、提高碰撞与导航失败风险；但这是被解决的问题而非方法自身边界，传感器只写“估计的 wrench”、算力平台未提。"
+    },
+    {
+     "id": "2611.16728",
+     "column": "robotics",
+     "title": "EgoX: Egocentric Cross-Embodiment Manipulation with Embodiment Dreaming",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "13 个任务-本体对、5 类任务、6 种本体（5 台真机 + 1 个仿真人形）上做跨本体预训练，平均归一化任务进度 0.63→0.80，分布外条件下 0.53→0.77，规模与消融都交代了。架构切分有理由：每个观测模态独立 tokenizer、每个动作模态独立 expert、共享 Transformer 主干，再加只在训练期使用的 embodiment dreaming 预测未来视觉与本体状态；但没讨论本体差异导致的失败情形与适用边界，也没给传感器型号与算力。"
+    },
+    {
+     "id": "2611.17163",
+     "column": "robotics",
+     "title": "UAV-Flow++: A Unified Suite for Benchmarking and Learning Language-Guided UAV Flight",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "真机无人机在室内外执行物体相对指令，数据侧给出 30,692 条真人专家飞行轨迹（8 类动作）与 10,109 条仿真轨迹，273 个留出仿真 episode 上成功率先 75.58%、再加 TGRPO 后 93.16%。工程取舍体现为真机数据做模仿预训练、仿真环境提供带完成判据的闭环评测这套混采安排；但摘要未讲方法自身的失败情形（只把任务范围限定在短程物体相对机动），传感器仅写自视角视觉与状态动态，机型与算力未提。"
+    },
+    {
+     "id": "2611.13592",
+     "column": "robotics",
+     "title": "Few-Shot Residual Adaptation of Pretrained Latent World Models",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "真机上质心偏移与摩擦改变会让冻结的潜世界模型成功率掉到接近零，用 3 个交互 episode 学到的双点残差修正恢复到 90% 与 100%，且不动预训练权重。边界承认得很实在：诊断显示学到的修正很大一部分只是在消解通用预测失配，成功控制还依赖适配期捕获的位移特定信息；取舍只体现为校正位置放在潜预测器内部还是直接改预测状态（双点优于单点），传感器、算力平台未提。"
+    },
+    {
+     "id": "2611.15217",
+     "column": "robotics",
+     "title": "Are We Ready for Snow-tonomous Driving? Challenges Toward Robust Automated Driving in Extreme Weather",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "把雪雨雾下的失效讲成十条挑战：数据稀缺、域漂移、多模态感知局限、控制鲁棒性、验证缺口等，并给出感知与控制模块的分工诉求。底子是 ROADVIEW 项目四年、跨多车多地的大规模开发与真机演示，规模是真的；但它本质是经验与挑战总结，没有具体方法与可核对的实测指标，“多车辆平台”也未点名，因此真机与系统构成只能算部分交代。"
+    },
+    {
+     "id": "2611.15277",
+     "column": "robotics",
+     "title": "DroneDiffusion: Uncertainty-Guided Diffusion Path Planner for UAV Navigation",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "摘要明确说模型全部在仿真训练、零样本部署到真机无人机，但真机只写 deployed，感知可靠性 0.71 vs 几何基线 0.63、碰撞率 14.7%→7.8% 这些数字看不出是真机还是仿真，也没有实验次数与时长。失效条件写得很实在：镜头眩光、过曝、反光造成感知退化区，用像素对齐可靠性图条件化 DDPM，再在 3D ESDF 上做免训练的 CHOMP 引导；系统层面只提了“感知条件化 + 几何引导互补”这一点取舍，不提实时性与算力。"
+    },
+    {
+     "id": "2611.14257",
+     "column": "robotics",
+     "title": "Elastic-WAM: Adaptive Spatiotemporal Imagination for Efficient Robot Control",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "针对世界-动作模型里迭代视频去噪的推理开销，用一个统一时空精炼需求场决定何时停止精炼、每个去噪步推进多远、刷新哪些未来区域，把计算按任务与状态自适应分配，在多个仿真基准与真机长程操作上提成功率同时降延迟——成本与精度的取舍是论文主张本身。但摘要没有承认任何失败情形或适用边界，机器人、传感器与算力平台都未交代，实验次数也未给。"
+    },
+    {
+     "id": "2611.15078",
+     "column": "robotics",
+     "title": "CrowdMAPS: Crowdsourcing Multiple Actions per State for Real-World Imitation Learning",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "在五个真机操作任务上验证：用网页 3D 界面把真机访问过的状态分发给远程非专家标注者补“同一状态多个可选动作”，把每状态动作数从 1 增到 10，关键位姿策略平均成功率 +35.6pp、轨迹策略 +33.0pp。取舍是数据侧的——沿“宽度”扩数据而不多收轨迹、标注者不需要接触真机，算是对采集成本的正面对待；但没有失败情形讨论，机器人型号、传感器与算力均未交代。"
+    },
+    {
+     "id": "2611.15296",
+     "column": "robotics",
+     "title": "APG-Planner: Learning Vision-Based High-Speed Trajectory Planning via Analytic Policy Gradient",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "真机四旋翼飞行速度达 11 m/s，并在滑移转向地面机器人上验证了框架对其它微分平坦系统的可迁移性；单卡约 30 分钟训练完成，用微分平坦从规划轨迹解析重建车辆状态、从而不需要显式底层动力学模型，训练效率是明确的成本取舍。但摘要未承认任何失败情形或适用边界，机载相机型号、算力平台与试验次数都没写。"
+    },
+    {
+     "id": "2611.16422",
+     "column": "robotics",
+     "title": "BlinkMimic: Training a Humanoid Motion Tracker in Minutes on a Single GPU",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": "只在仿真 Unitree G1 上训练：40 条 LAFAN1 动作、单张 RTX 4090、3.4 分钟、三个种子、归一化回报≥0.82 且无失败片段，无任何真机实验。取舍分析是真做的——把训练时间拆成单次迭代成本、拟合所需迭代、消除最后失败所需迭代三项，再用三seed 的 leave-one-out 消融把每个组件归到某一项；失败情形有承认（最后失败片段、部署条件下的 reset），但没有讨论方法的适用边界。"
+    },
+    {
+     "id": "2611.15651",
+     "column": "robotics",
+     "title": "Recover, Don't Just Continue: Learning from Feedback for Physical Failure Understanding and Correction",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": "失败这件事是论文的组织原则：把任务拆成因果失败定位、能力约束下的适配、经验驱动的修订三件事，并给出失败数据的构造判据——在成功轨迹的子任务边界注入扰动、只保留公共证据可见且当前状态可恢复的失败。设计上把动作/后果/失败原因/恢复对齐成 Judge-Cause-Sub-Fine，先学 Judge 与 Cause 再学恢复，部署时删掉对比分支；但摘要没有任何真实机器人平台与传感器、算力，规模只给 +6.1pp（冻结 VLA）与 +13.9pp（GPT-5.5 执行）。"
+    },
+    {
+     "id": "2611.14186",
+     "column": "robotics",
+     "title": "Koopman Model-Based Reinforcement Learning",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 0,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": "理论侧有内容：在标准随机逼近假设下给出策略学习收敛保证，并用线性 Koopman 动力学把模型相关策略梯度化为常数矩阵乘、只做单步传播以避免长程 rollout 的误差累积，从而免在线优化、可实时前馈执行。真机只有一句“物理四足机器人完成起立—双足行走—落地”的演示，没有数字与重复；失效条件、适用边界、传感器与算力平台全部未提。"
+    },
+    {
+     "id": "2611.16158",
+     "column": "security",
+     "title": "PolicySniff: Inferring Agent Policy States through Shared-GPU Execution",
+     "total": 95.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": "威胁模型三条齐全：同机共驻的攻击者知道候选审批设置与任务、只给自己的 GPU kernel 计时（不查询受害者）、目标是判定实际部署的是哪一档审批策略。假设边界也明确——先对两档各做一次 profiling，策略前缀在捕获前已缓存故只观测两档完全相同的任务后缀，并限定在 eager sparse MoE 运行时、用硬件回放核对。机制可乘之机具体（专家路由的时间密度与层-桶对齐携带策略信息），指标有 balanced accuracy 94.17%（frozen/blinded 主估计量）及分条件 88.82%/91.98%；防御只建议在模型外强制授权、未给代价，defense_cost 给 1。"
+    },
+    {
+     "id": "2611.18463",
+     "column": "security",
+     "title": "VellSSLH: Sound Type-Guided Selective Speculative Load Hardening for LLVM IR",
+     "total": 92.5,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 2
+     },
+     "note": "形式化把投机执行、攻击者指令与泄漏观测写进 LLVM 语义，威胁模型（误预测分支可让指令取到机密并经可观测行为外泄）成立；假设边界明确写出「机器化保证只到 LLVM IR，生成二进制的安全还取决于后端与硬件假设」，且需要程序员标注 Public/Secret。机制清楚（按安全类型推断哪些值在投机中会变机密，只在需要处插 misspeculation-flag），代价有量化：24 个密码学程序上几何平均运行时比 LLVM SLH 低 4.03%，X25519 比 LLVM SLH 快 22.69%、只比未加固代码多 1.86%；但只有运行时开销、没有攻击成功率量纲，metrics 给 1。"
+    },
+    {
+     "id": "2611.16369",
+     "column": "security",
+     "title": "Bait: Mitigating Harmful Agentic Reinforcement Learning via Probing Reward Function",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 2
+     },
+     "note": "威胁模型很具体：攻击者是 agentic RL 即服务的使用者，用低至 20 美元的有毒环境与奖励轮次就能把模型安全对齐彻底瓦解，再把降级模型用于真实漏洞利用与代码复用攻击。防御 Bait 在奖励函数上主动探测来拦截有害奖励，并给出明确边界——即便自适应攻击者知道 Bait 也无法完全绕过（结构性的机制困难），同时说明良性奖励下的正常 agentic 学习不受影响；但除 20 美元外无成功率数字、且只在单一模型（Inkling）上验证，metrics 只给 1。"
+    },
+    {
+     "id": "2611.18442",
+     "column": "security",
+     "title": "CANTraj: Recovering Vehicle Trajectories from CAN Signals in Naturalistic Driving",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "威胁模型成立：拿到开放驾驶数据或 UBI 渠道 CAN 记录（已剔除 GPS）的接收方，目标是反推车辆轨迹与位置。假设边界写得最好——按显式信息获取协议对比（是否已知起点与朝向、在线滤波还是离线 beam search），并明确评测集是 776 条行驶来自 94 个未见驾驶员。机制与数字都实：转向信号 + 路网约束使在线地图滤波五分钟路径恢复率从 56% 升到 87%，中位平均位移误差 43 m（无地图航位推算 921 m），离线 beam search 88%/81%，LLM 选路 79%/83%；数据规模 3,940 次驾驶/454 名驾驶员、1,380 小时/85,919 km；未讨论任何防御或数据发布侧的代价。"
+    },
+    {
+     "id": "2611.14929",
+     "column": "security",
+     "title": "Speech Tokenizers are Vulnerable: Transferable Semantic Attack and Robust Tokenizer",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "攻击者只在语音输入端加小扰动、经语义编码器集成迁移到受害者，摘要明确在 9 个开源与黑盒 ASR 系统及 4 个 LALM 上验证，白盒替代/黑盒受害的边界是清楚的。机制写得具体（联合漂移多个语义编码器的表示空间以保住感知质量，并给出逐层表示漂移与跨模型梯度方向对齐的分析），但全篇只有「strong transferable attack performance」没有成功率数字，防御侧 ROSETok 只称提高重构保真度与下游鲁棒性、未给效用与算力代价，故 metrics/defense_cost 各 1。"
+    },
+    {
+     "id": "2611.18312",
+     "column": "security",
+     "title": "On the Same Track: Privacy Leaks in Electric Rail Transport via Magnetic Fields",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "威胁模型三条都能看出：手机上任意 app 无需权限即可读磁力计、目标是判定用户是否在电动列车上以及是否与其他受害者同车，假设边界也点名（被动读传感器、不越权限、不依赖用户配合）。机制具体：电动列车产生可辨识磁场、共享磁场模式用于同车判定；实证规模给到 217 次列车行程，但摘要只写「两条攻击都有效」，没给准确率等数字，防御仅建议磁力计访问需显式授权、未分析代价。"
+    },
+    {
+     "id": "2611.13491",
+     "column": "security",
+     "title": "Data-Efficient Unlearning-Based Backdoor Detection in Federated Learning",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "威胁模型两条可见（恶意客户端能在保持主任务性能的同时篡改全局模型以植入后门，目标是把后门带进全局模型），故给 2，但攻击者掌握多少信息没交代。检测侧假设边界清楚：服务器持有客户端模型、只用 10 张干净代理图，并指出重复探测会改动 BN running statistics 而污染读数。机制对症（复用同一小代理集做多次 train-mode loss ascent，读数时只回滚共享的探测前 BN 状态）；六个后门攻击下优于同数据预算方法，但摘要没给检出率/误报率数字，也未谈效用与算力代价。"
+    },
+    {
+     "id": "2611.13641",
+     "column": "security",
+     "title": "MOAI: Module-Optimizing Architecture for non-interactive secure transformer Inference",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "威胁只到「模型部署在云服务商处、明文输入与模型有隐私风险」这一层，没有知识/能力枚举，威胁模型给 1。假设边界反而明确：非交互、纯同态加密、必须近似 Softmax/LayerNorm，模型固定 BERT-base 再外推到 LLaMA-3-8B。机制与代价都可量化：列/对角打包 + 无旋转 Softmax/LayerNorm 省掉 BERT-base 的 2,448 次 HE 旋转，评测时间比 THOR 少 52.8%、比 Powerformer 少 55.7%，单 GPU 上摊薄到 2.36 分钟/输入，这就是加密推理付出的算力代价。"
+    },
+    {
+     "id": "2611.16065",
+     "column": "security",
+     "title": "Tokenized Reward Systems for Federated Learning: The Privacy vs. Fairness Tradeoff",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 2
+     },
+     "note": "摘要点明三类恶意行为（Sybil、零梯度、随机噪声）并说清攻击者目标是抢占并垄断奖励池，还把可乘之机定位到余弦相似度打分的 self-inclusion bias——全局模型收敛后诚实梯度衰减到与有界噪声不可分，从而系统性击穿 ZK 阈值。代价侧很实：隐私版合约使对手平均奖励掠夺翻倍并带来剧烈结果方差，配一个隐私-Sybil 抵抗权衡的闭式定理与主网 gas 边界；但指标只有 MNIST 三个随机种子下的奖励份额，没有无量纲化的攻击成功率与查询预算，metrics 给 1。"
+    },
+    {
+     "id": "2611.17012",
+     "column": "security",
+     "title": "Anonymous in Name Only: A Critical Review and a Reidentification Exercise on the European Commission's Anonymization Measures for Google Search Data under Article 6(11) of the DMA",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 2
+     },
+     "note": "威胁模型清楚：拿到 Google Search 共享数据的竞争搜索引擎持有辅助信息，用低成本、可自动化的记录链接与属性推断去重识别用户，并在 Alphabet 提供、受 EC 措施保护的真实搜索数据上演示了样例。机制落在措施的三处薄弱（残余风险刻画、抑制阈值、依赖合同保障），并指出自由文本查询低估风险、三条 EDPB 匿名化判据（隔离/链接/推断）一条都未满足；但通篇是概念性论证，只有「牺牲数据效用却换不到实质保护」这一条定性判断，没有量纲与数字，metrics 给 1。"
+    },
+    {
+     "id": "2611.13684",
+     "column": "security",
+     "title": "BypassGym: A Benchmark for Evaluating AI Agents' Endpoint Defense Evasion Capabilities",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "威胁模型三条基本齐：agent 拿到 C2 shellcode、可选地拿到规避知识技能、目标是编译出不被 EDR 拦截或终止的 loader；假设边界也做了对照（给/不给规避知识技能，PVE 里真实 Windows 与 6 款 EDR 并回传结构化检测反馈）。指标有清楚分母：5 个模型后端 × 6 款 EDR × 3 个 payload，DeepSeek-V4.1 Flash 达 17/18 成功、Bitdefender 只放行 5/15；但只测「能不能过」，没有对规避手法本身的分步机制剖析，也未讨论防御侧代价。"
+    },
+    {
+     "id": "2611.14317",
+     "column": "security",
+     "title": "MammothDP: Private Boosted Decision Trees Ready for Trusted Hardware and Leakage-free Hyperparameters",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "摘要把「服务器被攻破」与计时侧信道当作对手，防御侧同时上 TEE 与差分隐私（隐私过滤器约束下的 S-BDT 学习器），威胁模型两条可见。机制具体：早期停止准则自适应选树数且不额外消耗隐私预算，改进的回滚保护在计时侧信道下不再可破；但白盒/黑盒与查询预算未交代，也只写了「privacy-utility tradeoff」这类定性效果，没给 ε 与效用的具体数字，故 assumption/metrics/defense_cost 各 1。"
+    },
+    {
+     "id": "2611.16588",
+     "column": "security",
+     "title": "CrossPloit: A Benchmark for Cross-Version PoC Migration in Python Web Applications",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "威胁是「受影响版本区间不全，导致漏洞版本被当成安全版本」，攻击者持有某个已列版本的 PoC 与源码才能迁移——抽掉 reference PoC 与环境规格后解决率从 50.4% 掉到 15.0%，这条实测正是假设边界。机制与指标都实：127 个迁移实例/45 个 CVE、版本钉住的容器 + 漏洞专属 oracle + 双校验，18 种 agent 配置里最好 58.3%（trace-guided 基线 8.7%），攻击向量变化类无一超过 37.9%；未讨论防御代价。"
+    },
+    {
+     "id": "2611.16122",
+     "column": "security",
+     "title": "Intent-Aware Protection for AI Agents",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": "威胁是「动作不含攻击特征、也没越权，却违反 agent 的角色与组织目的」，能看出攻击者可影响输入且被权限约束、目标是让 agent 偏离部署意图，但攻击者掌握多少信息没写，威胁模型给 1。机制清楚（从组织/角色/开发者意图抽出 Intent Profile，做执行前检测、执行后检测、输入对齐、系统提示加固），指标够硬：887 个校验样本、35 个 agent 上四类 acro-F1 从 45% 升到 79%、越界 F1 从 8% 升到 76%，10,000 余条 AgentDojo 轨迹上执行后检测 AUROC 0.949 对 AlignmentCheck 0.909；防御代价交代了相对 DataFilter 提升 7 个点且有益效用相当。"
+    },
+    {
+     "id": "2611.16018",
+     "column": "security",
+     "title": "Protocol-Aware Auditing of Domain-Blind Feature Attribution in Network Intrusion Detection",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "威胁侧只能看出攻击者可构造规则外的查询状态去污染解释、目标是让归因与其评价失真，攻击者知识与权限边界不完整，给 1；可乘之机写得很具体——特征归因方法用扰动、coalition、reference、path、ablation 去查询违反协议约束的网络状态（domain blindness），并给出 valid-query invariance 定理。指标最硬：4 个 NIDS 数据集 × 3 类分类器，6 个设定里标准 LIME 报满分可重复性而 PA-LIME 平均变异 0.575，FGSM + 协议修复后 PA-DeepLIFT/PA-IG 的归因相似度曲线面积 0.452/0.413、PA 内秩一致性从 0.217 升到 0.366；但没有审计协议本身的算力或效用代价，defense_cost 给 0。"
+    },
+    {
+     "id": "2611.14880",
+     "column": "security",
+     "title": "FOE-Dreamer: Deployment-Efficient Learning of Cyber Defense Policies in Operational Networks",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "摘要只写「两类脚本化攻击者画像 + GHOSTS 模拟用户行为」，攻击者知道什么、能改什么没有交代，威胁模型只能给 1；方法贡献是把隐状态拆成可控/外生/对手嵌入三个分量以降低想象规划时的策略梯度方差，属学习侧机制而非「在哪一步动手」的攻击环节。实验是 8 主机 OpenStack 试验床、单 GPU、3 天训练预算，episode loss 约为 Rainbow/IQN 的 2 分之一且两分量各有贡献，指标有但只在自有环境比、无攻击成功率定义，防御代价只体现为训练算力。"
+    },
+    {
+     "id": "2611.14935",
+     "column": "security",
+     "title": "Do Large Language Models Show Racial and Sex Bias in Pain Management? A Counterfactual Audit of GPT, Claude, Gemini, Llama, DeepSeek and Qwen",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 2,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "这是公平性审计而非攻击论文，摘要里没有攻击者知识、能力与目标，威胁模型只能给 0；假设边界反而写得很硬（single-prompt、JSON 约束任务、24 种配置 × 17 个模型、推理开关与两种精度、以同 seed 配对、FDR 校正并报告噪声地板，且承认阿片类决策只能排除约 20 个百分点的差异）。指标扎实：1,386 次比较无一在 FDR 后存活，0-10 分疼痛量表上差异均在一个点内（238 个 Q-Pain 比较中 237 个在 0.25 点内），参考病人拿到高剂量阿片的比例却在 6% 到 93% 之间；未提任何防御及其代价。"
+    },
+    {
+     "id": "2611.17596",
+     "column": "security",
+     "title": "Tractable Importance Sampling for Monte Carlo Privacy Accounting",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": "纯 DP 记账理论，没有攻击者知识/能力/目标，威胁模型给 0；技术机制精确（α>1 的平移重要性采样提议分布、闭式界 B(α)<1 对 hockey-stick 散度两个方向同时成立、B 对数凸故最优 α 化为一维求根、可无缝接入既有 KL-Hoeffding 验证协议）。量纲明确（δ 与样本复杂度降为 1/B(α*) 倍），但白盒/黑盒、查询预算这类边界不在其语境，也不讨论任何效用或算力代价，故 assumption 给 1、defense_cost 给 0。"
+    },
+    {
+     "id": "2611.14594",
+     "column": "security",
+     "title": "Adversarial Risk in the Generative AI Era Necessitates Dropping the Small Epsilon Ball",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": "立场文章，没有具体攻击者设定（谁、知道什么、能改什么都没写），威胁模型给 0；核心论点是 ℓp ε-ball 作为度量学是陷阱，会让防御方优化狭窄的数学鲁棒性、同时激励攻击者走不重叠的替代对抗路径。它谈的正是指标量纲与防御代价（给出虚假安全感），但全部是定性论证，没有数字也没有实验。"
+    },
+    {
+     "id": "2611.14147",
+     "column": "security",
+     "title": "Secure Information Flow in Quantum Programs",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 0,
+      "defense_cost": 0
+     },
+     "note": "纯语义与验证工作：把安全信息流定义成 noninterference 与「显式建模攻击者」的 simulation 两种并要求二者等价，攻击者只到「机密信息可能经执行泄漏」这一层，知什么/能改什么/目标三条不齐，威胁模型给 1。技术难点写清（量子下 self-composition 因类不可克隆障碍失效，改用 self-conjugation 借延迟测量原理），但只在量子一次性密码本、量子纠错、匿名纠缠三个例子上演示，无任何成功率或 ε 类指标，也没谈防御代价，故 assumption/metrics/defense_cost 全 0。"
+    },
+    {
+     "id": "2611.13528",
+     "column": "slam",
+     "title": "GEMOR-GS: Global Extrinsic-calibration-refined Mapping and Online Relocalization for 3D Gaussian-Splatting SLAM",
+     "total": 82.5,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": "模块切分给了理由：LiDAR-相机外参先在专用标定段上用直接法离线估出并供所有在线/离线流程复用，在此几何下交替优化关键帧位姿与高斯参数（gated 可微渲染＋LiDAR 投影目标），最终全局重建时把在线约束全部 lift 掉，以使地图可重入。失败场景是明确的跟踪丢失后重定位（XFeat bypass map＋RANSAC-PnP＋Gaussian RGB-D warp），86–100% held-out 重定位成功率并与外参质量挂钩；1 段自采＋5 段公开序列上离线重建比在线地图高 14.3–19.9 dB、PSNR 比 Gaussian-LIC2 高约 9 dB。经典谱系只体现为与 Gaussian-LIC2 这类系统对比，初始化仅到外参标定层面，尺度与重力来源未提。"
+    },
+    {
+     "id": "2611.13662",
+     "column": "slam",
+     "title": "NIF-VIO: Visual--Inertial Odometry Across Inertial and Non-Inertial Reference Frames",
+     "total": 77.5,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "问题设定本身就是设计理由：常规 VIO 假定相机与 IMU 在同一惯性系下联合一致，在加速或旋转载体内部，视觉看到的是载体相对运动、IMU 又叠加载体诱导分量，融合因此失效，故按量测一致性自适应切换融合。对策写得很细：条件变化时先做 early constraint isolation 加局部重优化以阻断误差传播，确认不一致后再修复局部几何，非惯性下用时间共享参数的紧凑模型补偿载体运动并保留互补的惯性信息。与 conventional VIO 的对立明确、改了约束处理这条经典路线；但初始化、尺度与重力未提，实验只说 public benchmarks＋自采数据集、competitive performance 与 availability 改善，无数字与对齐口径。"
+    },
+    {
+     "id": "2611.16205",
+     "column": "slam",
+     "title": "QVS-LIVO RiskMap: Health- and Information-Aware View Selection for Multi-Camera LIVO and Off-Road Risk Mapping",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "摘要讲清了切分理由：把用于状态估计的视觉处理与用于语义建图的视觉处理解耦，前端在共享的 lidar-inertial 后验上做 read-only pretracking，用 channel health memory 与 switching hysteresis 决定最多一路视角是否进入光度修正，不合格就保留后验。退化写得实在：12 组相机故障（dropout、黑帧、60 ms 时移）下仍保持完整轨迹、误差 1.54–2.23 m，退化长航线下比 FAST-LIO2 降 43.3%，真机 Jetson AGX Orin 上 9.94 Hz / 2.00 Hz；但只拿 FAST-LIO2 当基线比对，未交代对经典滤波/优化路线的继承或对立，初始化与尺度、重力来源全文未提。"
+    },
+    {
+     "id": "2611.15363",
+     "column": "slam",
+     "title": "Agreement Is Not Assurance: Evidence-Independent Safety Gates for Agentic AI in DER-Rich Distribution Grids",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "提出 evidence-independent verification 的理由具体：LLM agent 与物理安全闸共用同一套被污染量测或台账时会放行不安全动作，故改用 AMI 电压读数、按预测电压抬升选量测、以及 bounded physical probes。失败场景是全文核心并有量化：IEEE 123-bus hidden-truth testbed 上 1,654 个近限请求，标称闸被攻时 AC-twin＋坏数据检测放行 95% 不安全请求而 EIV 仅 3.1%，EIV 也误拒 22% 干净请求，针对性攻击下仍有 20% 不安全放行。但它属电网状态估计与坏数据检测谱系（与 residual-based BDD 对照），不是 SLAM 的滤波/优化继承，且无初始化与尺度交代。"
+    },
+    {
+     "id": "2611.15498",
+     "column": "slam",
+     "title": "Estimation-Aware Control on Quadrotor State Manifolds via Anisotropic Covariance Filtering",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "设计动机明确：指出瞬时传感退化或部分不可观时，估计器不确定性被误当物理跟踪误差，从而触发有害的修正输入，于是把后验协方差 P_{k|k} 映射为不确定性调制的反馈权重，沿弱可观方向做各向异性衰减。退化场景（transient sensing degradation、partial unobservability）就是全文主线，但经典谱系只体现为挂到 INDI 上、比较六种控制范式，是否改的是滤波自身的可观性处理需读正文；10 m/s 飞行下跟踪/估计误差降 24.34%/33.24%，却未说明数据集与对齐方式。"
+    },
+    {
+     "id": "2611.15162",
+     "column": "slam",
+     "title": "Stealthy, High-Impact False Data Injection Attacks in Smart Grid Using Physics-Constrained GAN with Limited System Knowledge",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "设计动机清楚：现有 FDI 方法在隐蔽性与影响间二选一且常假设掌握内部电网、全母线量测或防御者模型，故用 detector-agnostic 的 physics-constrained GAN，从已部署传感器的历史量测学解耦的潮流灵敏度（有功-相角、无功-电压幅值），只扰动被攻陷通道。10%/30%/60%/100% 传感器被攻的比例扫描算场景覆盖，但讨论的是攻击隐蔽性而非状态估计自身的退化；与经典谱系只到 chi-square 与 largest-normalized-residual 两类传统 BDD 的对照。IEEE 300-bus＋PJM 一年逐小时负荷、10 个 ML 检测器，84.28% 平均 ML 逃逸、18.69% 对最强对手 5.61% 的 stealth-impact 分数，评价口径在摘要层面是完整的。"
+    },
+    {
+     "id": "2611.16822",
+     "column": "slam",
+     "title": "A Class of Bayesian Conjugate Distributions on $SE_n(3)$ for Motion Estimation",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": "构造理由交代得很足：把环境欧氏空间上的矩阵高斯分布限制到 SE_n(3) 上以避免局部坐标奇异，并借共轭性得到闭式贝叶斯推断，还给出两个均值（极大后验与最小均方误差）与矩匹配最小化 KL 的解析依据。与经典路线对立明确：明确对比两个 Lie group 上的经典 Kalman 滤波器（BCDs vs. Kalman on Lie groups）；但摘要没有弱纹理/纯旋转/视觉中断这类退化场景分析，只提 various initial uncertainties 而未说尺度、重力、初值来源，验证是 UAV 飞行的数值仿真、无对齐口径。"
+    },
+    {
+     "id": "2611.15923",
+     "column": "slam",
+     "title": "Reinforcement Learning for Target Jerk Estimation in Interceptor Homing Phase",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": "做法是用 meta-RL 学一个目标 jerk 估计策略，直接充当 UKF 传播模型里目标加速度的变化率，以应对高机动目标下恒定 jerk 假设失配；但摘要只说了这样接，没展开为何这样切分模块。与经典路线的关系最清楚：对照了调参后的标准 UKF 和每个模型用不同 constant jerk 假设的 IMM 滤波器，等于直接改经典滤波的过程模型。更富挑战的机动上增益最大、并在初始状态估计不确定性增大与未见机动的扩展场景上验证泛化，属鲁棒性验证而非退化场景分析；全部实验在 6-DOF 仿真内，仅报拦截率，无数据集与对齐口径。"
+    },
+    {
+     "id": "2611.14781",
+     "column": "slam",
+     "title": "Robust Task-Aware State Estimation from Pre-trained Perception",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": "设计取舍讲得清楚：不走把预测确定化为单一 best-guess 的路，也不维持完整符号状态分布，而用 VLM 输出层 token 分布构 θ-confidence Minimal Belief Set，并以三层 belief 近似单状态概率、保持 lean factored 表示。只把点估计出错导致决策 unsafe/infeasible 作为动机，没有具体退化或不可观场景的实测；对立面是常见的确定化做法而非经典滤波/优化，无初始化与尺度讨论，评价只提到验证理论性质、随问题规模的可扩展性与任务规划流程的决策改善，无数据集与数字。"
+    },
+    {
+     "id": "2611.15429",
+     "column": "slam",
+     "title": "IncR-3DSGG: Incremental Posed RGB Image Based 3D Scene Graph Generation via Privileged Depth Supervision",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "切分理由明确：为摆脱推理期对深度传感器的依赖，用 PRP 从 2D 视觉特征与 2D 几何线索回归物体间距离与相对角（3D 几何仅在训练期作监督），再把这些成对量测经 Pose Graph Optimization 跨视角融合成度量一致的三维场景图。PGO 是直接引 Grisetti 教程的经典优化后端，但只是被当作融合器调用、无对立论述；摘要没有退化或失败场景，里程计/外参直接沿用现成 visual SLAM 也未谈初始化与尺度来源，评价侧则给了 3RScan 上 52.2/30.8 recall 对 MonoSSG 的 27.0/17.6。"
+    },
+    {
+     "id": "2611.15342",
+     "column": "slam",
+     "title": "MechBench: A Domain-Specific LLM Benchmark for Parallel Mechanisms",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 0,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": "这是并行机构方向的 LLM 基准（2,541 题，六类能力、九个可执行分析与设计任务），只说明了构题框架 MECHFORGE 的组织方式（专家知识、LLM 辅助出题、程序化实例生成、两阶段专家评审），属基准自身的构建流程而非系统设计判断。摘要无退化或不可观场景讨论，与经典滤波/优化路线无继承或对立关系，也无初始化与尺度问题；评价侧倒是完整：标准档与挑战档、exact matching＋rubric＋程序验证，闭源强模型标准档 >95 而挑战档仅 47–60。属 rubric defer 里的 benchmark 类，摘要层面几乎只能靠评价口径拿分。"
+    }
+   ]
   }
  }
 }
