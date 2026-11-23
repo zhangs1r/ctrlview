@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 626" width="1040" height="626" font-family="Microsoft YaHei, Helvetica, Arial, sans-serif">
+  <rect width="1040" height="626" fill="#ffffff"/>
+
+  <defs>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#3d6ea8"/>
+    </marker>
+    <marker id="aro" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#c8702a"/>
+    </marker>
+  </defs>
+
+  <!-- PC3 -->
+  <rect x="24" y="24" width="406" height="500" rx="10" fill="#f7fafe" stroke="#3d6ea8" stroke-width="1.6"/>
+  <text x="227" y="52" font-size="14" font-weight="bold" fill="#22456e" text-anchor="middle">PC3　追加的 Jetson AGX Orin</text>
+
+  <rect x="44" y="70" width="366" height="52" rx="7" fill="#ffffff" stroke="#3d6ea8" stroke-width="1.2"/>
+  <text x="227" y="92" font-size="13" font-weight="bold" fill="#22456e" text-anchor="middle">头部相机 D555　1280×720　15 Hz</text>
+  <text x="227" y="112" font-size="11.5" fill="#3d6ea8" text-anchor="middle">RGB 与深度 加 IMU，头部安装</text>
+
+  <line x1="227" y1="122" x2="227" y2="142" stroke="#3d6ea8" stroke-width="1.6" marker-end="url(#arb)"/>
+
+  <rect x="44" y="144" width="366" height="56" rx="7" fill="#ffffff" stroke="#3d6ea8" stroke-width="1.2"/>
+  <text x="227" y="166" font-size="13" font-weight="bold" fill="#22456e" text-anchor="middle">稳定化与找平</text>
+  <text x="227" y="186" font-size="11.5" fill="#3d6ea8" text-anchor="middle">Madgwick 加 0.5 s 低通，纯旋转单应</text>
+
+  <line x1="227" y1="200" x2="227" y2="220" stroke="#3d6ea8" stroke-width="1.6" marker-end="url(#arb)"/>
+
+  <rect x="44" y="222" width="366" height="52" rx="7" fill="#ffffff" stroke="#3d6ea8" stroke-width="1.2"/>
+  <text x="227" y="244" font-size="13" font-weight="bold" fill="#22456e" text-anchor="middle">CLRerNet　17.6 ms 一帧</text>
+  <text x="227" y="264" font-size="11.5" fill="#3d6ea8" text-anchor="middle">车道线像素，960×960 输入，TensorRT FP16</text>
+
+  <line x1="227" y1="274" x2="227" y2="294" stroke="#3d6ea8" stroke-width="1.6" marker-end="url(#arb)"/>
+
+  <rect x="44" y="296" width="366" height="58" rx="7" fill="#ffffff" stroke="#3d6ea8" stroke-width="1.2"/>
+  <text x="227" y="318" font-size="13" font-weight="bold" fill="#22456e" text-anchor="middle">地面平面累积</text>
+  <text x="227" y="338" font-size="11.5" fill="#3d6ea8" text-anchor="middle">0.20 m 体素，权重每帧乘 0.95，里程计系坐标为账</text>
+
+  <line x1="227" y1="354" x2="227" y2="374" stroke="#3d6ea8" stroke-width="1.6" marker-end="url(#arb)"/>
+
+  <rect x="44" y="376" width="366" height="64" rx="7" fill="#ffffff" stroke="#3d6ea8" stroke-width="1.2"/>
+  <text x="227" y="398" font-size="13" font-weight="bold" fill="#22456e" text-anchor="middle">三次拟合与向量追踪　100 Hz</text>
+  <text x="227" y="418" font-size="11.5" fill="#3d6ea8" text-anchor="middle">前视 6.0 m，最小转弯半径 16.5 m</text>
+  <text x="227" y="433" font-size="11.5" fill="#3d6ea8" text-anchor="middle">输出前进速度 v 与偏航角速度 ω</text>
+
+  <text x="227" y="470" font-size="11.5" fill="#5a6b80" text-anchor="middle">离线训练不在环里</text>
+  <text x="227" y="490" font-size="11.5" fill="#5a6b80" text-anchor="middle">相机 15 Hz 一帧 66.7 ms，检测占 26%</text>
+
+  <!-- PC2 -->
+  <rect x="610" y="24" width="406" height="500" rx="10" fill="#faf9fe" stroke="#6b4fa5" stroke-width="1.6"/>
+  <text x="813" y="52" font-size="14" font-weight="bold" fill="#4b3580" text-anchor="middle">PC2　原装的 Jetson Orin NX</text>
+
+  <rect x="630" y="70" width="330" height="58" rx="7" fill="#fff4e8" stroke="#c8702a" stroke-width="1.4"/>
+  <text x="795" y="92" font-size="13" font-weight="bold" fill="#8a4a12" text-anchor="middle">速度上限 = min(事件上限, 热上限)</text>
+  <text x="795" y="112" font-size="11.5" fill="#8a4a12" text-anchor="middle">算在这里，回传给 PC3</text>
+
+  <line x1="795" y1="128" x2="795" y2="148" stroke="#c8702a" stroke-width="1.6" marker-end="url(#aro)"/>
+  <text x="803" y="143" font-size="11" fill="#8a4a12">clip 策略的 v</text>
+
+  <rect x="630" y="150" width="330" height="64" rx="7" fill="#ffffff" stroke="#6b4fa5" stroke-width="1.2"/>
+  <text x="795" y="172" font-size="13" font-weight="bold" fill="#4b3580" text-anchor="middle">跑步策略　50 Hz</text>
+  <text x="795" y="192" font-size="11.5" fill="#6b4fa5" text-anchor="middle">吃 (v, ω) 与本体感觉，五帧历史</text>
+  <text x="795" y="207" font-size="11.5" fill="#6b4fa5" text-anchor="middle">出 29 关节位置目标 加 髋俯仰 膝 前馈力矩</text>
+
+  <line x1="795" y1="214" x2="795" y2="234" stroke="#3d6ea8" stroke-width="1.6" marker-end="url(#arb)"/>
+
+  <rect x="630" y="236" width="330" height="52" rx="7" fill="#ffffff" stroke="#6b4fa5" stroke-width="1.2"/>
+  <text x="795" y="258" font-size="13" font-weight="bold" fill="#4b3580" text-anchor="middle">插值到 1 kHz 与 MIT 控制</text>
+  <text x="795" y="278" font-size="11.5" fill="#6b4fa5" text-anchor="middle">位置目标插值后送关节伺服</text>
+
+  <line x1="795" y1="288" x2="795" y2="308" stroke="#c8702a" stroke-width="1.6" marker-end="url(#aro)"/>
+
+  <rect x="630" y="310" width="330" height="58" rx="7" fill="#fff4e8" stroke="#c8702a" stroke-width="1.4"/>
+  <text x="795" y="332" font-size="13" font-weight="bold" fill="#8a4a12" text-anchor="middle">电机驱动温度</text>
+  <text x="795" y="352" font-size="11.5" fill="#8a4a12" text-anchor="middle">全关节 MOSFET 取最大值，120 °C 起压速度</text>
+
+  <!-- 温度回到上限 -->
+  <path d="M 960 339 L 986 339 L 986 99 L 962 99" fill="none" stroke="#c8702a" stroke-width="1.6" marker-end="url(#aro)"/>
+
+  <!-- 跨机 上限 回传 PC3 -->
+  <path d="M 630 99 L 470 99 L 470 408 L 414 408" fill="none" stroke="#c8702a" stroke-width="1.7" stroke-dasharray="7 4" marker-end="url(#aro)"/>
+  <text x="536" y="88" font-size="11.5" fill="#8a4a12" text-anchor="middle">速度上限</text>
+  <text x="536" y="124" font-size="11" fill="#8a4a12" text-anchor="middle">回传 PC3 改 v</text>
+
+  <!-- 跨机 (v, ω) -->
+  <path d="M 414 428 L 486 428 L 486 190 L 626 190" fill="none" stroke="#3d6ea8" stroke-width="1.7" marker-end="url(#arb)"/>
+  <text x="536" y="180" font-size="11.5" fill="#3d6ea8" text-anchor="middle">(v, ω)　以太网 DDS/UDP</text>
+
+  <!-- 图例 -->
+  <line x1="24" y1="556" x2="70" y2="556" stroke="#3d6ea8" stroke-width="1.7"/>
+  <text x="80" y="560" font-size="11.5" fill="#3d6ea8">命令通路</text>
+  <line x1="170" y1="556" x2="216" y2="556" stroke="#c8702a" stroke-width="1.7" stroke-dasharray="7 4"/>
+  <text x="226" y="560" font-size="11.5" fill="#8a4a12">热约束通路</text>
+  <text x="24" y="588" font-size="11.5" fill="#5a6b80">节拍自下而上变快，相机 15 Hz 到关节 1 kHz，中间靠地面平面累积与插值补时间</text>
+  <text x="24" y="608" font-size="11.5" fill="#5a6b80">上限压的是循线目标 v，同时按 ω = v / R 重算角速度，路径曲率保持不变</text>
+</svg>

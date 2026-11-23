@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.14834.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.14834.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">具身智能与 VLA · 论文精读</div>
@@ -22,7 +22,7 @@ arXiv:2611.14834 · 2026-11-16 · 精读约 20 分钟</div>
 <p>同一句指令，同一张当前帧，两个种子给出两个块。图 2 里这两个候选拿到的预测成功率是 <strong>0.16</strong> 与 <strong>0.72</strong>。这篇论文要解决的就是挑哪一个。</p>
 <p>现在的部署习惯是采一个就执行。生成式策略本来输出的是一个分布，这个习惯只用掉了其中一个样本。测试时的补救办法是采多个再挑，可挑的办法本身成了新问题，因为部署现场没有标准答案可比。</p>
 <p>HDH 走三段。第一步让冻结策略自己跑，每条 episode 只记下末端成没成。第二步拿这些结局当标签，训一个四十多万到八十多万参数的小打分器，给「当前观测加要执行的前缀」打一个「此后整局还会成功」的概率。第三步每个 query 采两个候选，执行分高的那个的前八步，然后重新看一眼再选一次。图 1 是作者给这三段画的示意。</p>
-<figure><img src="figs/2611.14834-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边是离线训练，上排是成功的 rollout，下排是失败的 rollout，标签只有这个。中间是冻结的 VLA 与 HDH 打分器，两个候选分别拿到 0.16 与 0.72。右边是执行，绿线是分高的那条候选。</figcaption></figure>
+<figure><img src="figs/2611.14834-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边是离线训练，上排是成功的 rollout，下排是失败的 rollout，标签只有这个。中间是冻结的 VLA 与 HDH 打分器，两个候选分别拿到 0.16 与 0.72。右边是执行，绿线是分高的那条候选。</figcaption></figure>
 <p>数字摆在这里。四个 LIBERO-10 任务上，平均成功率从 <strong>78.8%</strong> 到 <strong>82.3%</strong>。同一次对照里，从同样两个候选里随机挑一个是 <strong>77.5%</strong>，比不挑还低一点。三个真机任务上，平均成功率从 <strong>44.7%</strong> 到 <strong>67.3%</strong>。每次 query 的中位时延从 <strong>681</strong> 毫秒涨到 <strong>718</strong> 毫秒，多 <strong>5.4%</strong>。作为对照，用 GPT-5 给同样的候选打分，中位时延是 <strong>27.7 秒</strong>。</p>
 <p>这套东西最省的地方是标签。不用人标动作，也不用构造偏好对或训奖励模型。<mark>标签就是这一局最后成没成</mark>。最贵的地方也在标签，一局只掉出一个 bit，这个 bit 要摊到这一局几十个决策上。</p>
 <p>这节要你记住的是，标签只有整局成败，分数却要落到每一步。</p>
@@ -59,7 +59,7 @@ arXiv:2611.14834 · 2026-11-16 · 精读约 20 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>图 2 是整条通路的四个格子。最左 (a) 是观测，一句指令、一张外部相机图、一段本体感知。第二格 (b) 是生成候选，冻结的 VLA 用两路独立噪声各采一个动作块，图上画出两条候选各自的机械臂姿态。第三格 (c) 是验证器，两个候选各进一次打分，出来的 0.16 与 0.72 送进 argmax。最右 (d) 是执行，机器人走分高的那条，走到下一帧。</p>
-<figure><img src="figs/2611.14834-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　(a) 指令、外部相机图与本体感知进 (b) 冻结 VLA，两路种子各采一个块。(c) 验证器逐候选打分，绿框 success 与红框 failure 是训练标签的示意，0.16 与 0.72 是在线打分。(d) 执行分高的那条，走到下一帧。</figcaption></figure>
+<figure><img src="figs/2611.14834-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　(a) 指令、外部相机图与本体感知进 (b) 冻结 VLA，两路种子各采一个块。(c) 验证器逐候选打分，绿框 success 与红框 failure 是训练标签的示意，0.16 与 0.72 是在线打分。(d) 执行分高的那条，走到下一帧。</figcaption></figure>
 <p>图 2 里有一处容易看混。第三格左边那两块绿红牌子写的是 success 与 failure，那是训练阶段的标签来源，不是在线阶段的输入。左边是离线，右边两块才是在线。在线阶段验证器拿到的只有当前观测、执行历史与两个候选的前缀。</p>
 <p>四个格子的顺序就是时序。<mark>验证器夹在采样之后、执行之前</mark>，在同一次 query 内完成。它不在两次 query 之间插入一段规划，也不在执行完之后做事后复盘。</p>
 <p>把图上的环节与论文章节对上，排成一张表。</p>
@@ -146,10 +146,10 @@ t 加一，回到第一行</code></pre>
 <p>第二处是 HDH 相对 baseline 的逐格方向。76.7 对 73.3、97.3 对 96.0、72.0 对 66.0、83.3 对 80.0，四格全为正，这一点原文写的是 on every evaluated task。</p>
 <p>第三处容易被漏掉。<mark>四格全正不等于四格第一</mark>。碗加抽屉那一格 HDM 的 <strong>98.7</strong> 高于 HDH 的 97.3，汤罐加奶酪那一格 HDM 的 <strong>86.0</strong> 高于 HDH 的 83.3。HDH 只在平均与汤罐加酱这两格拿到第一。</p>
 <p>还有一处与结论方向相反。杯加布丁那一格的最高分是 GPT-5 的 <strong>73.3</strong>，比 HDH 的 72.0 高 1.3 个百分点。这是全文唯一一处大模型验证器在逐任务上拿到第一的地方。GPT-5 只有单次运行、没有误差棒，这 1.3 个百分点不能当成胜负，但它至少说明这条路的优势不是每一格都成立。</p>
-<figure><img src="figs/2611.14834-f5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　四组柱子对应四个任务，最左是四任务的无加权平均。柱子高是均值，误差棒是三次运行的标准差。GPT-5 那一列只有单次运行、每任务 15 个状态，没有误差棒。</figcaption></figure>
+<figure><img src="figs/2611.14834-f5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　四组柱子对应四个任务，最左是四任务的无加权平均。柱子高是均值，误差棒是三次运行的标准差。GPT-5 那一列只有单次运行、每任务 15 个状态，没有误差棒。</figcaption></figure>
 <h3>4.3 时延与精度放在一张图上</h3>
 <p>图 4 把同一批数画成横轴对数、纵轴成功率的散点。HDH 落在最左上，横坐标 718 毫秒，纵坐标 82.3。GPT-6 在 7403 毫秒、80.7，GPT-5 在 27674 毫秒、78.3，两个都在右边，纵坐标没有一个高过 HDH。</p>
-<figure><img src="figs/2611.14834-f4.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　横轴是每次 query 的中位时延，对数刻度，纵轴是成功率。左边更快，上边更准。HDH 相对 baseline 多 3.5 个百分点、多 5.4% 的中位时延，标注写在这两点之间。</figcaption></figure>
+<figure><img src="figs/2611.14834-f4.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　横轴是每次 query 的中位时延，对数刻度，纵轴是成功率。左边更快，上边更准。HDH 相对 baseline 多 3.5 个百分点、多 5.4% 的中位时延，标注写在这两点之间。</figcaption></figure>
 <p>这张图的说服力来自两个方向。往右看，花 40 倍的时间换不到更高的成功率。往左看，多花 5.4% 的时间换到 3.5 个百分点。两句话都是同一张图上的位移，条件也相同，都是仿真侧单张 H100 的端到端时延。</p>
 <p>另一半也得写。GPT-5 与 GPT-6 的用法是把指令、两路图、机器人状态、候选的前八个动作与最多三次历史一起塞进一个通用视觉语言模型，让它直接判哪个更可能成。本文的优势场景是任务固定、每个 query 都要打分、预算不足一秒。对方的优势场景在别处，换任务不用采 rollout，指令里出现没见过的物件也能判，跨本体也不用重训。本文的劣势场景正是这三样，每个任务要 100 条 rollout 加一个独立验证器，验证器连语言 token 都不吃。两边的数字是 26 毫秒净开销对 6.7 秒与 27 秒，以及 82.3 对 80.7 与 78.3。</p>
 <p>条件不能混。GPT-5 那 78.3 是 60 局、单次运行，HDH 的 82.3 是 600 局、三次运行，两个平均数不是同一精度下的估计。原文把它放同一张图里，是为了画权衡曲线，不是做严格对照。</p>
@@ -158,9 +158,9 @@ t 加一，回到第一行</code></pre>
 <p>平均从 <strong>44.7%</strong> 到 <strong>67.3%</strong>，涨 <strong>22.6 个百分点</strong>。摘要把这个数写成 22.6%，读的人容易当相对提升，实际是两个百分比相减。</p>
 <p>对照的另一半也要给。Baseline 的优势是每次 query 只采一个块，不训验证器，也不采 rollout，成本为零，换个任务也不用重来。本文的代价是每个任务一个验证器加一份 rollout，真机侧那 150 条就是这份代价。</p>
 <p>三格里有一格不显著。方块加抽屉从 38% 到 52%，涨了 14 个百分点，Fisher 检验的 p 是 0.23。草莓那一格 p 是 0.026，绒球那一格 p 是 3.9×10⁻⁴，合并 150 次是 1.2×10⁻⁴。论文自己在附录 D 里写了，抽屉那一格在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi><mo>&#x0003D;</mo><mn>0.05</mn></mrow></math></math> 下不成立，且没有做多重比较校正。</p>
-<figure><img src="figs/2611.14834-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3 第一行</b>　真机实验的第一个任务，绒球放到蓝盘子上。另外两行是草莓进柜子关门、方块出抽屉再关上抽屉，分别在 f3b 与 f3c。</figcaption></figure>
+<figure><img src="figs/2611.14834-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3 第一行</b>　真机实验的第一个任务，绒球放到蓝盘子上。另外两行是草莓进柜子关门、方块出抽屉再关上抽屉，分别在 f3b 与 f3c。</figcaption></figure>
 <p>失败案例只有一段定性描述。在绒球起点离手爪较远的那些 rollout 里，baseline 有时还没够到就合爪，HDH 会继续靠近再合。这是全文给出的唯一一处机制层面的失败解释，没有频次，也没有失败类型的分类统计。</p>
-<figure><img src="figs/2611.14834-f3c.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3 第三行</b>　真机的第三个任务，取出方块再把抽屉关上。这一格是三个任务里 p 值唯一不显著的一个，38% 到 52%。</figcaption></figure>
+<figure><img src="figs/2611.14834-f3c.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3 第三行</b>　真机的第三个任务，取出方块再把抽屉关上。这一格是三个任务里 p 值唯一不显著的一个，38% 到 52%。</figcaption></figure>
 <h3>4.5 历史这一项在两个任务上是负的</h3>
 <p>HDM 到 HDH 只差一个历史 token。平均从 <strong>80.3</strong> 到 <strong>82.3</strong>，涨两个百分点。原文点出两格，汤罐加酱 <strong>+6.7</strong>，杯加布丁 <strong>+5.3</strong>。</p>
 <p>逐格算完是四格，另外两格是负的。碗加抽屉从 <strong>98.7</strong> 到 <strong>97.3</strong>，掉 1.4。汤罐加奶酪从 <strong>86.0</strong> 到 <strong>83.3</strong>，掉 2.7。四格加起来是 6.7 减 1.4 加 5.3 减 2.7，等于 7.9，除以四就是那 2.0。</p>
@@ -221,5 +221,5 @@ t 加一，回到第一行</code></pre>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2506.17811" target="_blank" rel="noopener">RoboMonkey</a><span style="color:var(--ink3);font-size:13px">　arXiv:2506.17811　从专家示教合成动作偏好再训视觉语言模型选候选，监督来自示教派生的偏好；本文的监督来自整局成败的二值结局</span></li><li><a href="https://arxiv.org/abs/2510.10975" target="_blank" rel="noopener">RoVer</a><span style="color:var(--ink3);font-size:13px">　arXiv:2510.10975　用偏好数据训奖励模型当测试时验证器，分数是学出来的奖励；本文的分数是观测到的结局事件</span></li><li><a href="https://arxiv.org/abs/2502.01828" target="_blank" rel="noopener">FOREWARN</a><span style="color:var(--ink3);font-size:13px">　arXiv:2502.01828　世界模型先在潜空间推演后果再让视觉语言模型评估，多一个世界模型与一次大模型调用；本文只有一个二分类打分器</span></li><li><a href="https://arxiv.org/abs/2410.13816" target="_blank" rel="noopener">V-GPS</a><span style="color:var(--ink3);font-size:13px">　arXiv:2410.13816　离线强化学习学价值函数给候选重排、不改策略，需要奖励信号；本文只有二值结局可用</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.14834" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.14834） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

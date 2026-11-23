@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2610.34304.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2610.34304.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">自动化 · 论文精读</div>
@@ -40,9 +40,9 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <h2>二、总体结构</h2>
 <p>先看相机站在哪儿。它装在转运点上方，也就是两条输送机交接、物料落下来的那个位置，正对着落料之后的一段带面。再往下游就是滚筒，论文对延迟的判据落在这一头，缺陷必须在通过下游滚筒之前被登记。</p>
 <p>论文图 2 把系统画成三层。采集层是海康 DS-2CD2T26G2-4I 枪机，200 万像素，带 120 dB 宽动态，供电和数据共用一根屏蔽 Cat6，中间串一个 48 V、15.4 W 的 PoE 注入器。处理层是树莓派 5，四核 A76 跑到 2.4 GHz，16 GB 内存，Debian 12；推理交给 USB 3.0 上的 Coral 加速棒，标称 4 TOPS 的整数算力。输出层是显示器上的框、类别、置信度，加一份告警日志。</p>
-<figure><img src="figs/2610.34304-fig2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　三层从上到下是采集、处理、输出。采集层把枪机和 PoE 注入器串在一根网线上，处理层是树莓派 5 加 USB 上的 Coral 加速棒，框里写的是 pycoral 加 tflite 运行时跑的 YOLOv11 模型，输出层是显示器与日志。图中还画了一路 USB 摄像头输入，正文没有用到这一路。</figcaption></figure>
+<figure><img src="figs/2610.34304-fig2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　三层从上到下是采集、处理、输出。采集层把枪机和 PoE 注入器串在一根网线上，处理层是树莓派 5 加 USB 上的 Coral 加速棒，框里写的是 pycoral 加 tflite 运行时跑的 YOLOv11 模型，输出层是显示器与日志。图中还画了一路 USB 摄像头输入，正文没有用到这一路。</figcaption></figure>
 <p>图 3(a) 是现场那只箱子的内部。树莓派、加速棒、PoE 电源排插挤在一块金属底板上，箱门关上就是一只 IP 防护等级的机柜。这张照片比指标更能说明改造量，<mark>四件东西，加一根网线</mark>。</p>
-<figure><img src="figs/2610.34304-fig3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　水泥厂现场那只密封金属箱里装了什么。右侧是树莓派 5 与插在 USB 口上的 Coral 加速棒，左侧是 PoE 电源，底板上一排插座，所有线缆在箱内走完，箱门关上之后线只从底部进出。论文用这张图说明它扛得住熟料粉尘、潮气和皮带振动。</figcaption></figure>
+<figure><img src="figs/2610.34304-fig3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　水泥厂现场那只密封金属箱里装了什么。右侧是树莓派 5 与插在 USB 口上的 Coral 加速棒，左侧是 PoE 电源，底板上一排插座，所有线缆在箱内走完，箱门关上之后线只从底部进出。论文用这张图说明它扛得住熟料粉尘、潮气和皮带振动。</figcaption></figure>
 <p>把图上的环节和论文章节对成一张表。</p>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>数据采集</td><td>§3.3</td><td>现场 8 段视频、99 张撕裂照、35 张补丁照、Roboflow 922 张</td><td>1,233 张原图</td></tr><tr><td>标注转换</td><td>§3.3</td><td>多边形分割掩膜</td><td>有向框与水平框标签</td></tr><tr><td>训练</td><td>§3.4、§4.1</td><td>3,007 张增强图，其中训练集 2,661 张</td><td>PyTorch 浮点权重</td></tr><tr><td>量化与编译</td><td>§3.5 式(3)(4)(5)</td><td>浮点权重加 200 张校准图</td><td>纯整数 tflite 模型</td></tr><tr><td>边缘部署</td><td>§3.2、§4.3</td><td>相机子码流 640×360、25 帧</td><td>屏幕上的框与日志</td></tr></tbody></table></div>
 <p>论文图 1 把整条研究流画成一条脚本链，从 <code>train.py</code> 训到 tflite 导出，再进 <code>edgetpu_converter.py</code> 编译，最后 <code>tesrtsp10.py</code> 起推理。链上留了两个人工判断口，一个是数据集有没有标成框，一个是模型够不够好。这两个口现在是人在看，论文没说怎么自动判。</p>
@@ -56,7 +56,7 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <p>三源加起来是 1,233 张原图。<mark>922 加 99 加 35 是 1,056，剩下的 177 帧来自 8 段视频和延时采集</mark>。现场自己出的图在三位数上，公开那 922 张是别人标的。</p>
 <p>增强在 Roboflow 上跑，每张原图出三个变体。几何上是水平翻转、垂直翻转、正负 90 度旋转、正负 8 度以内的随机旋转，再加正负 15 度的剪切。光度上是 18% 的样本转灰度、色相正负 15%、饱和度正负 33%、亮度正负 25%、曝光正负 11%。噪声上是最大 3.4 像素的高斯模糊和最大 0.46% 的椒盐。最后得到 3,007 张，按 88/8/4 切分，训练 2,661、验证 231、测试 115。</p>
 <p>标注成本这一项论文没给人时。能算出来的只有盘子，现场 99 加 35 共 134 张照片，加上视频与延时采集抽出的 177 帧，其余 922 张是公开的；一个四类检测任务用 3,007 张图，其中增强出来的占六成左右。</p>
-<figure><img src="figs/2610.34304-fig5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　三张样本对应三个来源，标注都还是多边形掩膜。左图是现场拍的撕裂，中图是公开数据集里的钉孔，右图是延时采集到的细长裂口。这样的掩膜在 Edge TPU 上跑不了，要先转成框，这就是那条转换脚本存在的原因。</figcaption></figure>
+<figure><img src="figs/2610.34304-fig5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　三张样本对应三个来源，标注都还是多边形掩膜。左图是现场拍的撕裂，中图是公开数据集里的钉孔，右图是延时采集到的细长裂口。这样的掩膜在 Edge TPU 上跑不了，要先转成框，这就是那条转换脚本存在的原因。</figcaption></figure>
 <blockquote><p>📌 <strong>控制视角</strong>　掩膜转框这一步会掉信息，掉的恰好是论文最缺的定位精度。一条斜着走的细长撕裂，外接框里大半是背景，框本身画得再准，交并比也很难过 0.75。mAP@0.5-0.95 只有 0.553 这个数，与这一步的几何损失在同一个方向上。论文把转换写成为了百分之百的硬件兼容，这笔代价没有单独算过。</p></blockquote>
 <p>量化那一头只要 200 张无标注训练图，作用是测出每层激活的取值范围，不需要标注，成本近似为零。</p>
 <p>这节要你记住的是，稀缺的是带框的现场图，其余都是增强出来的。</p>
@@ -105,7 +105,7 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <p>这四个数取自论文 §4.1 的 final quantitative evaluation on the validation corpus，也就是那 231 张验证集。论文在 §3.3 声明了 115 张留出测试集，<mark>这个数在后面任何一处都没再出现</mark>。</p>
 <p>按类别拆，Patch Work 最好，正文给的数是 0.88；Tear 是 0.79；Puncture 与 Hole 偏低，论文归因于熟料粉尘遮住小孔边缘的对比。mAP@0.5-0.95 只有 0.553，说明框贴得不算紧。Recall 0.730 的意思是每 100 处缺陷漏掉 27 处。</p>
 <p>图 7 那张混淆矩阵要单独说。混淆矩阵的行是预测、列是真值，对角线是判对的那些。它有九行九列，除四类缺陷之外还有 Human、Other Objects、Roller、impact damage 和 background。<mark>部署的模型认的类别比正文报的四类多</mark>。纵轴标的是 Predicted，横轴标的是 True，和常见画法相反。</p>
-<figure><img src="figs/2610.34304-fig7.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　纵轴标 Predicted，横轴标 True，与常见画法相反。除正文报的四类之外，矩阵里还有 Human、Roller、Other Objects、impact damage 与 background 五项。对角计数依次是 7、21、17、11、116、147、41、80、140。最大的非对角块在 Tear 行与 background 列之间，51 个计数。</figcaption></figure>
+<figure><img src="figs/2610.34304-fig7.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　纵轴标 Predicted，横轴标 True，与常见画法相反。除正文报的四类之外，矩阵里还有 Human、Roller、Other Objects、impact damage 与 background 五项。对角计数依次是 7、21、17、11、116、147、41、80、140。最大的非对角块在 Tear 行与 background 列之间，51 个计数。</figcaption></figure>
 <p>按图上标的方向读，Tear 行与 background 列之间那 51 个计数是背景被判成撕裂；方向读反，它就是撕裂被判成背景。</p>
 <p>图注说这是归一化矩阵，图上画的其实是计数，色标顶到 140。按行归一算，Tear 行 147 对 51 得 0.74，正文说 0.79；Patch Work 行 80 对 5 得 0.94，正文说 0.88。两组数都对不上，中间少了一步说明。</p>
 <p>这节要你记住的是，报出来的精度是浮点模型的，边上的整数模型没算。</p>
@@ -119,7 +119,7 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <p>这节要你记住的是，加速器也会输，输在搬运上。</p>
 <h3>4.3 节拍账</h3>
 <p>把表 1 和表 2 的数放进同一条时间轴，就能看出 320 是这支加速棒上唯一可行的工作点。</p>
-<figure><img src="figs/2610.34304-svg-beat.svg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　三条横条共用 0 到 120 ms 的横轴，自上而下是相机帧周期、加速棒单帧推理耗时、端到端延迟。红色虚线标出第 2 帧到达的时刻，推理必须在它之前做完，绿色的那一段才是余量。轴上的距离换算按 2.5 m/s 的带速做，原图没有给帧周期的直接测量。</figcaption></figure>
+<figure><img src="figs/2610.34304-svg-beat.svg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　三条横条共用 0 到 120 ms 的横轴，自上而下是相机帧周期、加速棒单帧推理耗时、端到端延迟。红色虚线标出第 2 帧到达的时刻，推理必须在它之前做完，绿色的那一段才是余量。轴上的距离换算按 2.5 m/s 的带速做，原图没有给帧周期的直接测量。</figcaption></figure>
 <p>相机出的是 25 帧，一帧 40 ms。加速棒 30 到 40 帧，一帧 25 到 33 ms，比 40 ms 的帧周期短，还剩 7 到 15 ms 给预处理、NMS 和显示。端到端 70 到 90 ms，合 1.75 到 2.25 个帧周期，人眼看到的画面比现场晚两帧左右。</p>
 <p>换成距离看。带速 2.5 m/s，80 ms 里皮带走 0.20 m，一个帧周期走 0.10 m。往 640 走，<mark>一帧要 100 ms，已经比 40 ms 的帧周期长</mark>，队列只能靠丢帧维持，帧率的名义值也就没有意义了。<u>只有 320 这一档能让推理落进帧周期。</u></p>
 <p>论文用来判安全的参照是下游滚筒。0.20 m 这个位移之所以被算成安全，理由是缺陷在这一段里还没到滚筒。检测点离滚筒有多远，论文没给，所以这个余量到底宽裕多少，从文本里读不出来。</p>
@@ -128,7 +128,7 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <h3>4.4 现场与热</h3>
 <div class="scroll"><table><thead><tr><th>参数</th><th>实测</th><th>论文给的解释</th></tr></thead><tbody><tr><td>加速棒最高帧率</td><td>30 到 40 帧</td><td>320×320，走 RTSP 子码流</td></tr><tr><td>PyTorch 最低帧率</td><td>3 到 7 帧</td><td>640×640，宿主 CPU</td></tr><tr><td>ONNX CPU 帧率</td><td>约 20 帧</td><td>基准对照</td></tr><tr><td>端到端延迟</td><td>70 到 90 ms</td><td>从曝光、传输、预处理、推理到显示</td></tr><tr><td>树莓派核心温度</td><td>55±5 摄氏度</td><td>密闭金属箱内，无主动制冷</td></tr><tr><td>Coral USB 温度</td><td>约 65 摄氏度</td><td>满负荷连续运行</td></tr><tr><td>RTSP 流</td><td>稳定</td><td>长时间测试中零丢帧、无内存泄漏</td></tr></tbody></table></div>
 <p>论文把温度单列了一行。箱子里没有风扇，CPU 稳在 55±5 摄氏度，加速棒稳在 65 摄氏度左右，都在论文说的降频阈值以下。</p>
-<figure><img src="figs/2610.34304-fig8.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　现场屏摄。画面里是运行中的熟料皮带、托辊和粉尘，框住的位置是一处硫化补丁的修复痕迹，类别与置信度标在框边上。同一张图里还能看到界面上的帧率与时间。</figcaption></figure>
+<figure><img src="figs/2610.34304-fig8.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　现场屏摄。画面里是运行中的熟料皮带、托辊和粉尘，框住的位置是一处硫化补丁的修复痕迹，类别与置信度标在框边上。同一张图里还能看到界面上的帧率与时间。</figcaption></figure>
 <p>零丢帧、无内存泄漏这一条没有给测试时长，只能当定性结论用。论文的原话是 prolonged testing，没有数字。</p>
 <p>这节要你记住的是，热和延迟这两项它给了现场数，其余靠定性。</p>
 <hr>
@@ -168,5 +168,5 @@ arXiv:2610.34304 · 2026-11-02 · 精读约 30 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2609.38811.html">DCM-SAM</a><span style="color:var(--ink3);font-size:13px">　站内已有精读，非本文参考文献。它用蒸馏把 SAM 拆成两个缺陷专家跑在设备旁的 NPU、输出分割掩膜；本文是单阶段检测框跑在 Edge TPU，落地重点是现场节拍而不是精度上限</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2606.03748" target="_blank" rel="noopener">Ultralytics YOLO26</a><span style="color:var(--ink3);font-size:13px">　arXiv:2606.03748　参考文献 [17]。它端到端无 NMS，把后处理并进网络；本文把 NMS 留在树莓派的 ARM 核上，报出的 30 到 40 帧是网络在 TPU、NMS 在 CPU 的合成帧率</span></li><li>YOLOv5 + Coral Edge TPU<span style="color:var(--ink3);font-size:13px">　参考文献 [6]，River Publishers 2022，无 arXiv 编号。同样把整图编到 Edge TPU、功耗压到 5 W 量级，差在模型代数与证据类型，它报功耗，本文报节拍、热平衡与丢帧</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2610.34304" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2610.34304） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

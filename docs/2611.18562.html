@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.18562.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.18562.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">具身智能与 VLA · 论文精读</div>
@@ -65,10 +65,10 @@ arXiv:2611.18562 · 2026-11-16 · 精读约 27 分钟</div>
 <h2>二、总体结构</h2>
 <h3>2.1 一张图看完</h3>
 <p>图 1 是全局。左边一格写输入，任务指令、机器人描述、相机帧与手臂状态。右边一格写输出，一个 JSON，给末端位姿，然后箭头指向 IK 与控制器。中间那个红框是 Robot-Use Agent，里面三个词 observe、reason、act，与下面一排基座模型的标志。红框左下是仿真，rollout 上去、reward 下来，画着 LIBERO 上从 1.6% 爬到 74.4% 的曲线。红框右下是真机部署，sim to real 一个箭头，配的是画《星月夜》那组照片。底部五格依次是 LIBERO 对比、指令跟随、鲁棒性、迁移、通用能力。</p>
-<figure><img src="figs/2611.18562-f1a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　输入是任务指令、机器人描述、相机帧与手臂状态，输出是一个末端位姿 JSON，后面接 IK 与控制器。中间红框里是模型本身，observe、reason、act 三步。左边是仿真里的 rollout 与奖励，右边是真机部署。底部五格是 LIBERO 对比、指令跟随、鲁棒性、迁移与通用能力。</figcaption></figure>
+<figure><img src="figs/2611.18562-f1a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　输入是任务指令、机器人描述、相机帧与手臂状态，输出是一个末端位姿 JSON，后面接 IK 与控制器。中间红框里是模型本身，observe、reason、act 三步。左边是仿真里的 rollout 与奖励，右边是真机部署。底部五格是 LIBERO 对比、指令跟随、鲁棒性、迁移与通用能力。</figcaption></figure>
 <h3>2.2 一轮的四个模块</h3>
 <p>图 2 把一轮拆开，并且拿 computer-use agent 做了对照。上一行是电脑，看一张截图，想一句&quot;The Save button is at the top right&quot;，输出一个 click，操作系统去点。下一行是机器人，看相机帧与手臂状态，想一句&quot;夹爪在橡皮上方&quot;，输出一个位姿 JSON，IK 与控制器去动。两行的结构一模一样，这就是全文的类比来源。</p>
-<figure><img src="figs/2611.18562-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　上排是 computer-use agent，下排是本文的 robot-use agent。两排都是 observe、reason、act、execute 四段，最下面那行是上下文，指令与之前每一轮的图与回复都留在里面。</figcaption></figure>
+<figure><img src="figs/2611.18562-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　上排是 computer-use agent，下排是本文的 robot-use agent。两排都是 observe、reason、act、execute 四段，最下面那行是上下文，指令与之前每一轮的图与回复都留在里面。</figcaption></figure>
 <p>图 2 最下面那行容易被略过，它其实是这篇最贵的一项设计。上下文里放着指令和之前每一轮的图与回复，所以模型做第 t 轮决策时看得见第 1 轮自己说过什么。这给了它纠错的机会，也把 token 成本推到了 92k 这个量级。</p>
 <p>图 1 底部那五格是全文结论的缩影，横着看一遍就知道这篇想让人信什么。第一格是 LIBERO 上与前沿模型的对比，本文那根红柱比两个中档高出一大截。第二格是指令跟随，同一场景换一个任务，π0.5 那根柱子几乎贴着地，本文那根到 57.4。第三格是鲁棒性，两条曲线从 96.9 与 74.4 出发，在 Plus 与 Pro 上交叉。第四格是迁移，三个灰柱与三个红柱，分别对应没训过的任务、没见过的机器人、真机。第五格是通用能力，九条横杠都在零刻度附近。</p>
 <p>四个模块的边界要记清。模型这一侧只有两样东西进出，进的是相机帧与一段 JSON 状态，出的是思维链加一段 JSON 动作。IK 与控制器这一侧接收位姿、产生关节运动、把手臂停住。仿真器这一侧给出下一帧观测与那个二值奖励。调度这一侧负责截断，步数上限、token 预算、轮数上限三把刀都在这里。</p>
@@ -132,7 +132,7 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <h2>四、结果</h2>
 <h3>4.1 LIBERO 上的位置</h3>
 <p>图 3(a) 是训练曲线。横轴是 RL 步数，纵轴是 rollout 的成功率，细线是每一步的原始值，粗线是平滑值。第 149 步那条竖线之后进入第二段，曲线整体抬了一档。三个菱形是同一套权重在 LIBERO 全部 <strong>2000</strong> 条评测 episode 上的成绩，第 148 步 <strong>64.0%</strong>，第 184 步 <strong>69.5%</strong>，第 225 步 <strong>74.4%</strong>。</p>
-<figure><img src="figs/2611.18562-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3(a)</b>　横轴是 RL 步数，纵轴是训练 rollout 的成功率。细线是逐步原始值，粗线是平滑值。第 149 步那条虚线之后 LIBERO-Long 加入训练。三个菱形是同一套权重在 2000 条评测 episode 上的成绩，64.0、69.5、74.4。</figcaption></figure>
+<figure><img src="figs/2611.18562-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3(a)</b>　横轴是 RL 步数，纵轴是训练 rollout 的成功率。细线是逐步原始值，粗线是平滑值。第 149 步那条虚线之后 LIBERO-Long 加入训练。三个菱形是同一套权重在 2000 条评测 episode 上的成绩，64.0、69.5、74.4。</figcaption></figure>
 <p>图 3(b) 是横向对比。基座 1.6%，GPT-6.1 Sol 中档 48.1%，Astra 中档 49.3%，本文 xhigh 74.4%，Sol 满档 76.2%，Astra 满档 80.6%。所有模型走同一套协议，effort 是各家自己的&quot;想多久&quot;设置。这篇的口径比的是 xhigh 这一档，因为训练全程都用 xhigh，没有在低档上训过。</p>
 <p>分套看，胜负是分开的。表 2 里本文 Spatial 85.8%、Object 97.0%，都高于 Astra 满档的 82.6% 与 82.2%。Goal 61.4% 与 Long 53.2% 则明显落后，Astra 满档是 80.2% 与 77.4%。<mark>平均分接近前沿模型，分套成绩的结构完全不同</mark>。一边是空间与物体层面的操作，一边是需要连续多步、需要理解任务目标的长程任务，两列的高低正好错开。</p>
 <p>把这张表按子套摊开，五个模型的相对位置就清楚了。</p>
@@ -144,7 +144,7 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <p>这里最值得看的是两套扰动基准，因为它们扰的东西不一样。</p>
 <p>LIBERO-Plus 扰的是观测，相机、光照、背景、传感器噪声、指令措辞、布局、机器人初始状态七个维度，本文跑了一万零三十条 episode。两个策略掉的分差不多，π0.5 掉 11.2 点，本文掉 12.2 点。最敏感的一维是机器人初始状态，掉 36.5 点。其余六个维度图 10(c) 给了逐项数字，背景 70.8、光照 69.8、措辞 68.4、相机 67.5、布局 65.4、噪声 60.0，虚线标的是 LIBERO 上的 74.4。掉得第二多的是噪声，14.4 点。按子套拆，本文在 Spatial 上从 85.8 掉到 75.7，Object 从 97.0 掉到 82.7。Goal 从 61.4 掉到 46.8，Long 从 53.2 掉到 44.5。表 4 的原话是每个子套被扰动拉低 7 到 15 点。</p>
 <p>LIBERO-Pro 扰的是任务本身，四类扰动各有 2000 条 episode。四类的分差摆在同一张表里，前两行与后两行的走向完全相反。</p>
-<figure><img src="figs/2611.18562-f10b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 10(b)</b>　横轴是四类扰动，左柱是 π0.5，右柱是本文的 LIBERO-only 模型。换任务与换位置这两类上 π0.5 几乎归零，改措辞与换外观这两类上它仍接近满分。</figcaption></figure>
+<figure><img src="figs/2611.18562-f10b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 10(b)</b>　横轴是四类扰动，左柱是 π0.5，右柱是本文的 LIBERO-only 模型。换任务与换位置这两类上 π0.5 几乎归零，改措辞与换外观这两类上它仍接近满分。</figcaption></figure>
 <div class="scroll"><table><thead><tr><th>扰动类型</th><th>π0.5</th><th>本文</th><th>改的那一处</th></tr></thead><tbody><tr><td>换任务</td><td>0.75</td><td>57.4</td><td>场景与初态不变，指令换成另一个任务</td></tr><tr><td>换物体位置</td><td>20.8</td><td>57.5</td><td>指令不变，物体的位置互换</td></tr><tr><td>改措辞</td><td>95.8</td><td>73.3</td><td>同一任务换一种说法</td></tr><tr><td>换外观</td><td>96.0</td><td>60.2</td><td>同一任务换物体的外观</td></tr><tr><td>平均</td><td>53.3</td><td>62.1</td><td>四类取平均</td></tr></tbody></table></div>
 <p>前两行与后两行的分界很清楚。前两行要改的是动作，指令说拿的东西换了，或者东西的位置换了，手的走法就得跟着变。后两行不用改动作，同一套动作在新说法、新外观下仍然成立。π0.5 在前两行崩掉，在后两行保住，本文在四行上都掉了 1 到 17 点。<mark>π0.5 在换任务的扰动上从 96.9 掉到 0.75</mark>，本文从 74.4 掉到 57.4。反过来，在动作不用改的两类上，π0.5 保住 95.8 与 96.0，本文只有 73.3 与 60.2。这个结构说明两边的能力来源不同，一边是动作记忆，一边是读懂指令再现场决定。</p>
 <p>四类平均是 53.3 对 62.1。它在 LIBERO 上的 22.5 点领先，到了这里变成 8.8 点落后。</p>
@@ -154,7 +154,7 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <h3>4.3 零样本迁移</h3>
 <p>先看没训过的任务。第 148 步那个 checkpoint 在 LIBERO-Long 上 <strong>39.0%</strong>，基座 <strong>0.4%</strong>，涨了 38.6 点。等 Long 进了训练池，同一个模型在 Long 上到 <strong>53.2%</strong>。</p>
 <p>再看换了仿真器与机器人。RoboDojo 是另一套环境，任务用双臂 ARX，不是 LIBERO 的单臂 Franka。只在 LIBERO 上训过的模型，在 general pickup 上 <strong>39.9%</strong>，基座 <strong>10.7%</strong>；在 align blocks 上 <strong>17.0%</strong>，基座 <strong>13.0%</strong>。后一个数只涨了 4.0 点，图 5(b) 上两组 95% Wilson 区间有重叠。</p>
-<figure><img src="figs/2611.18562-f5b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5(b)</b>　左组是 general pickup，基座 10.7、本文 39.9。右组是 align blocks，基座 13.0、本文 17.0，只涨 4.0 点，两组区间有重叠。误差棒是 95% Wilson 区间。</figcaption></figure>
+<figure><img src="figs/2611.18562-f5b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5(b)</b>　左组是 general pickup，基座 10.7、本文 39.9。右组是 align blocks，基座 13.0、本文 17.0，只涨 4.0 点，两组区间有重叠。误差棒是 95% Wilson 区间。</figcaption></figure>
 <p>RoboDojo 全量是另一回事，要单独说。这个基准有 42 个任务、五个能力维度，评测算 54 个任务设置，每个 10 条 episode，一共 540 条。最终模型成 21 条，平均成功率 5.50%，基座 0.08%，GPT-5.5 是 0.88%，DeepSeek-Flash 是 1.92%。论文给的分解是 general pickup 8 条、align blocks 7 条，match、pick from conveyor、solve equation 各 3 条。前两个是训练过的任务，后三个没训过。这五组加起来是 24，与 21 对不上，原文没有解释这处差。附录 E 把失败原因写得很直，540 条里 370 条是上下文窗口烧完导致的。</p>
 <p>再看第三个基准。RoboLab-120 是 120 个桌面任务，分三档难度，单臂 Franka 加 Robotiq 夹爪。最终模型在 1200 条 episode 的两次评测上平均 <strong>37.3%</strong>，基座 <strong>5.4%</strong>，只在 LIBERO 上训过的 <strong>22.1%</strong>。</p>
 <p>表 5 里四个通用策略是 Cosmos3-Nano-Policy <strong>36.8%</strong>、π0.5 <strong>28.0%</strong>、DreamZero <strong>25.7%</strong>、GR00T N1.6 <strong>7.2%</strong>。这四个都是在 DROID 这个真机数据集上训过的 checkpoint。DROID 的机制是大规模真机遥操作采集，差异在于它的数据全部来自真机，本文一条都没有。Cosmos3 是世界模型路线，机制是把视频预测模型接到动作输出上，差异在于它见过真机数据。DreamZero 的机制是把世界动作模型当零样本策略用，差异同上。GR00T N1.6 是面向人形机器人的开放基座模型，机制是通用本体上的预训练加适配，差异在于它也在真机上训过。</p>
@@ -168,7 +168,7 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <p>试验设计要说两句。两个任务各给了一句固定指令，原文照抄如下。</p>
 <ul><li>general pickup　<code>Pick up the ⟨object⟩ by 10 cm</code></li><li>align blocks　<code>Use the set square to push the three blocks into a straight, aligned row, then release the set square and reset the robot arm</code></li></ul>
 <p>后一句要求把三个块推成一条直线，再把三角板放下、手臂回到初始位，所以它同时考了操作、摆齐与复位三件事。十个物体选的是日常杂物，气泵、刷子、洗洁精、订书机、遥控器、绳子、螺丝、喷雾罐、网球、乌龟玩偶，尺寸与形状的跨度很大。</p>
-<figure><img src="figs/2611.18562-f7b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(a)</b>　上排是基座，下排是最终模型，三列依次是洗洁精、遥控器、喷雾罐。右上角打叉的是失败，打勾的是成功。柱状图给的是每个模型 20 次里的成功数，0、6、12。</figcaption></figure>
+<figure><img src="figs/2611.18562-f7b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(a)</b>　上排是基座，下排是最终模型，三列依次是洗洁精、遥控器、喷雾罐。右上角打叉的是失败，打勾的是成功。柱状图给的是每个模型 20 次里的成功数，0、6、12。</figcaption></figure>
 <p>成功的那些试验花了 7 到 24 轮，上下文用了 23k 到 132k tokens。</p>
 <p>失败分析在附录 G 的表 7，逐条给了每一次试验的轮数、上下文用量与失败原因。这是全文唯一一份逐条的失败台账，正文里没有失败分析的小节，只在 4.4 节末尾留了一句指向附录 G。</p>
 <p>三类模型的失败构成不同。基座 30 次里 25 次是撞上 25 轮上限，4 次把物体碰倒，1 次块没摆齐。LIBERO-only 模型的 23 次失败更散，10 次撞轮数，4 次碰倒，4 次单轮推理超过 32k tokens，2 次停在危险位姿，2 次没把物体抬离桌面，1 次抓错物体。最终模型的 12 次失败里，6 次撞轮数，3 次块没摆齐，2 次碰倒，1 次网球滚走。最后那四类失败它一次都没出现。</p>
@@ -209,7 +209,7 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <p>对照里 π0.5 的数字来自三篇不同来源，没有在本文的条件下重跑一遍。第 4.2 节那个&quot;22.5 点领先变 8.8 点落后&quot;的方向可信，具体差值不可信。</p>
 <p>复现门槛不低。约 50000 个 H100 等效小时，加上 PEAR 这套自己搭的引擎与三个仿真器的部署，单个实验室很难照做。作者把引擎代码与训练配置放进附录 A，这一点是有用的，但硬件账没法省。</p>
 <p>还有一条与评测口径有关。LIBERO 上报的是 2000 条 episode 的平均，每个任务 50 条，这个量足以分开 5 点以上的差距，不足以分开 1 到 2 点。Object 那 97.0 与 Astra 的 82.2 差 14.8 点，这条站得住。Goal 那 61.4 与 Sol 的 76.8 差 15.4 点，也站得住。可 IFBench 那种掉 0.3 分的比较就只能当噪声看。</p>
-<figure><img src="figs/2611.18562-f11.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 11</b>　54 个任务设置，按 RoboDojo 官方口径算五个能力维度的平均。基座 0.08、GPT-5.5 0.88、DeepSeek-Flash 1.92、本文 5.50。本文的 540 条 episode 里有 370 条是上下文窗口耗尽而失败。</figcaption></figure>
+<figure><img src="figs/2611.18562-f11.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 11</b>　54 个任务设置，按 RoboDojo 官方口径算五个能力维度的平均。基座 0.08、GPT-5.5 0.88、DeepSeek-Flash 1.92、本文 5.50。本文的 540 条 episode 里有 370 条是上下文窗口耗尽而失败。</figcaption></figure>
 <p><mark>RoboDojo 上 68.5% 的失败是上下文窗口烧完</mark>，这一条比成功率本身更值得记住。它把这篇的短板指到了工程侧，不是策略侧。</p>
 <p>这节要你记住的是，规模没上去，慢和上下文是硬约束。</p>
 <hr>
@@ -240,5 +240,5 @@ IK 把每条臂的 6 个位姿量解成 7 个关节角   解不出算无效，�
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2610.03434.html">给客服 agent 划一条功能边界，让它在越界时自己收手</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2610.40799" target="_blank" rel="noopener">CaPtain</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.40799　code-as-policy 的后训练管线，动作是可执行代码；本文的动作是位姿 JSON</span></li><li><a href="https://arxiv.org/abs/2610.28589" target="_blank" rel="noopener">AgenticRoboRL</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.28589　先监督微调再多轮强化学习，需要示教打底；本文只用强化学习，没有示教与监督微调</span></li><li><a href="https://arxiv.org/abs/2610.02459" target="_blank" rel="noopener">OpenRUA</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.02459　把现成机器人智能体当零样本视运动策略，加一层薄封装；本文自己训权重，且明确不装封装</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.18562" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.18562） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

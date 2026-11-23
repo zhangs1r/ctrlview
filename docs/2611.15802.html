@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.15802.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.15802.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">机器人 · 论文精读</div>
@@ -24,7 +24,7 @@ arXiv:2611.15802 · 2026-11-16 · 精读约 20 分钟</div>
 <p>UMI 那一类设计大多围绕直线闭合的平行夹爪。手指沿直线走，开度与指尖位置是线性关系，一把带刻度的夹爪就能把几何复现出来。工业现场用得最多的 Robotiq 2F-85 不这样，它两根手指各绕一个支点转，中间还有耦合，开度与指尖位置是条曲线。拿一把线性器械去采 2F-85 的数据，指尖轨迹与腕部相机的视角在部署时都会偏。</p>
 <p>RUMI 的答案是照 2F-85 的官方 CAD 做几何。一套交叉剪式连杆把人的捏合传到同一条曲线上，指根接口复刻安装位置，指尖模块做成可换的，CoinFT 六轴力传感器与 DIGIT 视触觉传感器都能装。论文顺手补了两个缺口。一个是可行性，机器人不在场，人就不知道这条轨迹目标机器人走不走得通，于是他们在 Quest 3 头显里用 MuJoCo 渲一台机器人影子，把每帧位姿解成关节角画出来。另一个是接触，遥操作时远端夹爪碰到东西这件事传不回手上，他们用一个小舵机在接触瞬间把连杆锁死，之后的挤压被 CoinFT 读成力指令。</p>
 <p>数字给得直白。五个没有 VR 遥操作经验的人，每人每种条件做十次，一共一百条情节。带 AR 影子与抓取初始化的那组，关节限位违约出现在 <strong>3/50</strong> 条情节里，不带影子的那组是 <strong>16/50</strong>。四个真机任务各采约一百条示范，拧螺帽那一项的触觉版成功 <strong>9/20</strong>，无触觉版 <strong>3/20</strong>。</p>
-<figure><img src="figs/2611.15802-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　上方三种模式对应三种接触来源，VR 是虚拟接触，遥操作是远端接触，MR 是本地物体接触。中间标注了剪式输入、阻挡机构、2F-85 运动学与两侧共用的指根安装位。下方是可换的三种指尖，CoinFT、原装指、DIGIT。</figcaption></figure>
+<figure><img src="figs/2611.15802-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　上方三种模式对应三种接触来源，VR 是虚拟接触，遥操作是远端接触，MR 是本地物体接触。中间标注了剪式输入、阻挡机构、2F-85 运动学与两侧共用的指根安装位。下方是可换的三种指尖，CoinFT、原装指、DIGIT。</figcaption></figure>
 <p>这节要你记住的是，把夹爪的曲线搬进手柄，力就白拿了。</p>
 <hr>
 <h2>一、问题背景</h2>
@@ -56,7 +56,7 @@ arXiv:2611.15802 · 2026-11-16 · 精读约 20 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>图 2 是整台器械。上排三格，左边是硬件本体，D405 腕部相机、Quest 手柄、旋转编码器、指尖力扭矩传感、2F-85 同构运动学都标了出来。中间一格是输入侧，两个靠后的剪式输入垫由拇指与食指驱动，器械趴在手背上，人侧 CoinFT 装在食指那一侧。右边一格是接触机构，非线性传动把两根手指耦合起来，选择性咬合的阻挡件在接触时止住继续闭合。</p>
-<figure><img src="figs/2611.15802-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　(a) 硬件组合，2F-85 运动学加 D405、编码器、Quest 手柄与指尖力扭矩传感。(b) 器械趴在手背上，拇指与食指操作靠后的剪式垫，人侧 CoinFT 在食指一侧。(c) 非线性传动耦合手指，阻挡件在接触时止住闭合。(d) 三种模式的力路径对照。</figcaption></figure>
+<figure><img src="figs/2611.15802-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　(a) 硬件组合，2F-85 运动学加 D405、编码器、Quest 手柄与指尖力扭矩传感。(b) 器械趴在手背上，拇指与食指操作靠后的剪式垫，人侧 CoinFT 在食指一侧。(c) 非线性传动耦合手指，阻挡件在接触时止住闭合。(d) 三种模式的力路径对照。</figcaption></figure>
 <p>下面这一格 (d) 是这张图里信息最密的地方，它把三种模式拆成四条通道。接触来源一栏，VR 是虚拟接触，遥操作是远端接触，MR 是本地物体加数字影子。阻挡件与人侧 CoinFT 这一栏，前两种模式在接触时激活，MR 不激活。手持指尖力扭矩这一栏反过来，只有 MR 激活。<mark>同构的硬件，两套互斥的力路径</mark>，靠接触发生在哪里来选。</p>
 <p>位姿这一路只有一条链。Quest 手柄相对头显解出六自由度位姿，头显把位姿送到主机，主机用 QR 码与桌面深度把基座位姿对齐，于是手柄位姿能换算到机器人基座系。AR 影子、示教轨迹的存储、策略的笛卡尔动作，三者共用这一条链。</p>
 <p>数据这一路汇到 Robot Control Stack。每个时间步记下 RUMI 位姿、夹爪状态、相机观测、当时装着的指尖传感器读数。robot-free 采集把位姿存在基座系里，动作由时序平移或相邻位姿的相对运动得到。遥操作把输入直接当动作，把机器人实测状态当观测。两种模式出来的是同一种情节结构。</p>
@@ -126,7 +126,7 @@ arXiv:2611.15802 · 2026-11-16 · 精读约 20 分钟</div>
 <div class="scroll"><table><thead><tr><th>指标</th><th>开 AR</th><th>不开 AR</th></tr></thead><tbody><tr><td>关节限位违约</td><td><strong>3/50</strong></td><td>16/50</td></tr><tr><td>关节速度违约</td><td><strong>11/50</strong></td><td>29/50</td></tr><tr><td>平均良构性</td><td><strong>0.055 ± 0.022</strong></td><td>0.046 ± 0.0057</td></tr></tbody></table></div>
 <p>表 II 的取数条件是同一批五个人、同一张桌子、每人每条件十条，共五十条对五十条，限位数值来自 FR3 技术数据。良构性高 <strong>19.6%</strong>，代价是标准差也大，0.022 对 0.0057。</p>
 <p>把机制写成判据是这样一句，<u>影子若真在传递可行性，带影子的违约情节数就该下降</u>。表 II 前两行就是这条判据的读数，3 对 16 与 11 对 29。</p>
-<figure><img src="figs/2611.15802-f5a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5(a)</b>　左半是开 AR 的条件，右半是不开 AR 的条件，三列分别是初始末端位置在 x、y、z 上的分布，纵轴单位米。开 AR 那侧的点明显更聚，不开 AR 那侧在 y 向摊得很开。</figcaption></figure>
+<figure><img src="figs/2611.15802-f5a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5(a)</b>　左半是开 AR 的条件，右半是不开 AR 的条件，三列分别是初始末端位置在 x、y、z 上的分布，纵轴单位米。开 AR 那侧的点明显更聚，不开 AR 那侧在 y 向摊得很开。</figcaption></figure>
 <p>图 5(a) 那一格比表 II 更说明问题。不开 AR 的时候，被试即使被要求从同一位姿开始，落点还是散在 y 向零点四米的范围里；开了 AR 与抓取对齐之后，三列都收成一条窄带。起始位姿一致对后面训策略的价值不用多解释，一条示范的起点和推理时的起点差半米，策略就得自己学会把这段补回来。</p>
 <p>速度那一格是这篇里最诚实的一处。开 AR 之后手柄的平均速度更低，论文把它解释成投影出来的机器人让被试放慢了，放慢是因为影子追不上快动作。<mark>这句话把 AR 的代价写在了收益旁边</mark>，只是没有给延迟的具体数值。</p>
 <p>两侧摆平看。开 AR 的好处是违约少五倍有余（3 对 16，11 对 29），起始位姿集中，平均良构性高一档。开 AR 的坏处是采得慢，末端速度更低；良构性的标准差反而大，0.022 对 0.0057，而两个均值只差 0.009。</p>
@@ -150,7 +150,7 @@ arXiv:2611.15802 · 2026-11-16 · 精读约 20 分钟</div>
 <p>再看变压器块那一格。示范力从 22.82 N 降到 15.83 N，成功率从 97% 升到 99%，两个方向都与&quot;力反馈提升抓取质量&quot;相反。</p>
 <p>还有一处数要盯住。<u>10 N 是设定的模拟碎裂阈值，不是测出来的断裂力</u>，灯泡那一百次全碎是相对于这个设定值全碎。换了灯泡型号，这条线就要重设，表 IV 的 0% 与 94% 都挂在它上面。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　力通道的价值集中在易碎件上，对&quot;要大力的件&quot;几乎没有增益，因为无反馈时人本来就倾向使劲抓，而使劲抓对重物是对的。<mark>这套阻挡机构压住的是用力过头，没有把下限抬起来</mark>。原文只写了阻挡提供了有用的接触参考，没有讨论变压器块这一格的反向。</p></blockquote>
-<figure><img src="figs/2611.15802-f4c.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(c)</b>　真机推理用的是 Franka FR3 加 Robotiq 2F-85 夹爪，桌面铺木板。腕部相机与 RUMI 上的那台同型号，装在同一个位置。</figcaption></figure>
+<figure><img src="figs/2611.15802-f4c.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(c)</b>　真机推理用的是 Franka FR3 加 Robotiq 2F-85 夹爪，桌面铺木板。腕部相机与 RUMI 上的那台同型号，装在同一个位置。</figcaption></figure>
 <p>这节要你记住的是，力通道的收益全在易碎件上，重物那边是平的。</p>
 <hr>
 <h2>五、局限</h2>
@@ -197,5 +197,5 @@ arXiv:2611.15802 · 2026-11-16 · 精读约 20 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2510.01607" target="_blank" rel="noopener">ActiveUMI</a><span style="color:var(--ink3);font-size:13px">　arXiv:2510.01607　采集中投 AR 影子但只做可视化，面向自行搭建的双臂；RUMI 把影子解出的关节角直接当动作表示，针对现成的 FR3 加 2F-85</span></li><li><a href="https://arxiv.org/abs/2601.09988" target="_blank" rel="noopener">UMI-FT</a><span style="color:var(--ink3);font-size:13px">　arXiv:2601.09988　指尖力直接测、对应 WSG-50 夹爪；RUMI 的力分人侧与指尖两路，并用舵机阻挡把接触变成硬约束</span></li><li><a href="https://arxiv.org/abs/2604.10647" target="_blank" rel="noopener">OmniUMI</a><span style="color:var(--ink3);font-size:13px">　arXiv:2604.10647　用电机做触觉、夹爪力靠估计；RUMI 用机械阻挡加直接测量，代价是只能给二元反馈</span></li><li>exUMI<span style="color:var(--ink3);font-size:13px">　靠可换指尖模块对具体本体做对应；RUMI 把 2F-85 的非线性传动与腕部相机位姿一起复刻</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.15802" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.15802） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

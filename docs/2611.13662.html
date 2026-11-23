@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.13662.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.13662.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">SLAM 与状态估计 · 论文精读</div>
@@ -22,7 +22,7 @@ arXiv:2611.13662 · 2026-11-16 · 精读约 24 分钟</div>
 <p>常规 VIO 有一个不写在公式里的前提，相机与 IMU 观测的是同一个惯性系里同一台设备的同一次运动。站在车里、电梯里、地铁里，这个前提就断了。相机对着车厢内壁，量出来的是设备相对车厢的位移。IMU 在惯性空间里量加速度与角速度，里面还压着车厢自己的加减速。</p>
 <p>两者的差是一个载具位姿，六个自由度，随时间变。这个量既不进状态，也没有哪一路观测直接测它。于是同一张因子图里的视觉残差与惯性残差描述的不是同一个运动，融合得越紧，被拉歪的越多。</p>
 <p>图 1 上排是三种载具内部，每张图里画了两个坐标系，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02131;</mi><mrow><mi>B</mi></mrow></msub></mrow></math></math> 跟着设备，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02131;</mi><mrow><mi>E</mi></mrow></msub></mrow></math></math> 跟着载具。载具静止时两个系只差一个常量，载具一动它们就分家，视觉看到的是设备在前一个系里的运动，IMU 看到的是后一个系在惯性空间里的运动叠加。下排那张点云图是同一条轨迹的俯视，蓝段对应载具静止，橙段对应载具在动，编号标出几段往返。切换不是一次性的，一条序列里可以来回好几趟。</p>
-<figure><img src="figs/2611.13662-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　三种载具与三个阶段。上排是车里、地铁里、电梯里的坐标系布置，下排是融合层级的切换，蓝色是静止段，橙色是运动段。</figcaption></figure>
+<figure><img src="figs/2611.13662-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　三种载具与三个阶段。上排是车里、地铁里、电梯里的坐标系布置，下排是融合层级的切换，蓝色是静止段，橙色是运动段。</figcaption></figure>
 <p>绕开它有几种走法。只用视觉，把 IMU 整个丢掉，短时鲁棒性跟着丢。在载具上再装一个 IMU，用两份惯性测量把载具运动减掉，代价是要动载具那一侧的硬件与数据接口。按一致性挑观测，或者在两个估计器之间切换，代价是载具相对位姿只能由视觉单独给出。</p>
 <p>NIF-VIO 把融合切成三档，全融合、早隔离、选择性融合，用视觉与惯性之间残差累积出来的证据决定停在哪一档。非惯性期间，载具运动被写成几个带软先验的辅助量，进局部优化，不进状态传播。载具停下、惯性条件回来之后，再拟合一次速度与重力，把完整 IMU 链接回去。</p>
 <p>自采的车、地铁、电梯各五条序列上，表 II 里它的正确定位率是 <strong>98.49</strong>、<strong>98.56</strong>、<strong>98.19</strong> 三个百分比。同一个表里 ORB-SLAM3 的 VIO 模式是 24.00、35.79、76.61。表 I 的 EuRoC 与 TUM-VI 三组上，它的 ATE 是 <strong>0.065</strong>、0.049、<strong>0.019</strong> 米，同组最好或第二好。</p>
@@ -52,7 +52,7 @@ arXiv:2611.13662 · 2026-11-16 · 精读约 24 分钟</div>
 <p>这节要你记住的是，被假定掉的是两路观测共用一个惯性系。</p>
 <hr>
 <h2>二、总体结构</h2>
-<figure><img src="figs/2611.13662-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　整条链路。左边是双目图与 IMU 两路输入，上面跟踪、下面预积分。中间紫色块是本篇新增的一致性引导融合管理，右边橙色块按模式供给不同形式的惯性约束。</figcaption></figure>
+<figure><img src="figs/2611.13662-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　整条链路。左边是双目图与 IMU 两路输入，上面跟踪、下面预积分。中间紫色块是本篇新增的一致性引导融合管理，右边橙色块按模式供给不同形式的惯性约束。</figcaption></figure>
 <p>图 2 是整条链路。左边两路输入，双目图与 IMU。上面一路进跟踪，提特征、对局部地图做匹配、解位姿，输出相对位姿；下面一路进预积分，给两帧之间的惯性约束。跟踪出来的关键帧送进局部建图，那里管关键帧与路标、维护共视图、跑局部捆集调整，解完的状态再回灌给跟踪。</p>
 <p>中间那个淡紫色的方块是这篇加的东西，一致性引导的融合管理，里面三件事，一致性评估、约束隔离与局部重优化、恢复校验。它的输入是视觉证据，输出是两样东西，一份 IMU 约束、一个融合模式。右边橙色那个方块按模式供给不同形式的惯性约束，全融合时给完整预积分，选择性融合时给带载具模型的约束。</p>
 <p>图上还有两根箭头要盯。一根从局部建图指回跟踪，注着 refined states，说明两层之间是双向的，局部建图的结果会改写跟踪的初值。另一根从融合管理指向上方跟踪的注记 full IMU only，说明惯性约束在跟踪那一层是可摘的，摘掉之后跟踪退回纯视觉，链路不断。</p>
@@ -70,7 +70,7 @@ arXiv:2611.13662 · 2026-11-16 · 精读约 24 分钟</div>
 <p>被刻意排除的量有三个，<mark>载具位姿不进状态，载具运动参数只当辅助量</mark>，第三个是陀螺零偏。载具位姿 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>T</mi><mrow><mi>E</mi><mo>&#x0002C;</mo><mi>k</mi></mrow><mrow><mi>W</mi></mrow></msubsup></mrow></math></math> 不写进状态向量。载具运动的那些参数，即角速度模型里的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>c</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></math>、主轴 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math>、合成加速度模型里的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mi>c</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>j</mi></mrow></math></math>、以及各关键帧的辅助速度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>w</mi><mi>i</mi></msub></mrow></math></math>，全部不进状态传播，只作为局部优化里的辅助量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></math>，解完就消掉。陀螺零偏在非惯性期间被钉在最近一次由视觉惯性一致性支持的估计上，不参与优化。</p>
 <p>这三条排除各有一句原文依据。第一条的依据在 §III-A，视觉观测约束 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>T</mi><mrow><mi>B</mi><mo>&#x0002C;</mo><mi>k</mi></mrow><mrow><mi>E</mi></mrow></msubsup></mrow></math></math>，而 IMU 测量同时反映载具运动与设备相对运动。第二条的依据在 §III-C 开头，辅助量是在局部优化里估的，不走递推传播。第三条的依据也是 §III-C，理由是防止未建模的载具运动被吸进零偏。</p>
 <p>图 3 把这件事画成了四格，横轴是时间，四格对应四个阶段。</p>
-<figure><img src="figs/2611.13662-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　因子图随融合阶段的演进。绿色是视觉因子，深蓝是完整 IMU 因子，橙色是选择性 IMU 因子，空心是暂时被摘掉的变量，下方带横线的是被固定的变量。</figcaption></figure>
+<figure><img src="figs/2611.13662-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　因子图随融合阶段的演进。绿色是视觉因子，深蓝是完整 IMU 因子，橙色是选择性 IMU 因子，空心是暂时被摘掉的变量，下方带横线的是被固定的变量。</figcaption></figure>
 <p>第一格全融合，状态是位姿、速度、零偏、路标，因子是视觉因子加完整 IMU 因子，零偏那条链连得很实。第二格是过渡管理，紫色虚线框里注着 IMU factors withheld，位姿、速度、零偏的空心圈表示这些变量暂时失去惯性约束，视觉因子还在，顶上多了一条橙色的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mrow><mi>s</mi><mi>e</mi><mi>l</mi></mrow></msub></mrow></math></math> 项。第三格是选择性融合，位姿与路标之间出现橙色的选择性 IMU 因子，中间多出一个 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></math> 节点，零偏下面加了一道横线。第四格是全融合恢复，新的 IMU 链接上，零偏重新连起来。</p>
 <p>时间轴上有三个标记，early warning、inconsistency confirmed、recovery verified，分别落在第二格起点、第二三格之间、第三四格之间。三个标记把时间轴切成四段，每段对应的因子图结构不同，这是这篇最直观的一张图。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　加状态这件事在状态估计里从来不免费。多一个变量，就多一组要在滑动窗口里被约束住的方向，没有观测约束的方向会通过边缘化把不确定性传给邻居。放进载具位姿，每帧多 6 个未知数，而观测侧的秩不变，多出来的方向只能靠先验压住。这篇的选择是把它降级成辅助量，代价是它不能跨窗口积累，收益是它不会把不确定性带进状态链。图 3 第三格里 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></math> 只有一个节点、只连少量橙色因子，这个形状就是它不传播的意思。</p></blockquote>
@@ -178,27 +178,27 @@ arXiv:2611.13662 · 2026-11-16 · 精读约 24 分钟</div>
 <p>三件事从这张表里能读出来。第一，<mark>VIO 在车与地铁里的可用率只有两三成</mark>，ORB-SLAM3 是 24.00 与 35.79，电梯那组好一些，76.61。VO 模式的可用率反而高，车 93.43，代价是精度差一截。</p>
 <p>第二，w/o TM 那一行说明过渡管理单独贡献了多少可用率。车 24.00 到 72.19，地铁 35.79 到 78.31，电梯 76.61 到 98.09。第三，完整版相对 w/o TM 的提升在车的 C-ATE 上，0.039 到 0.012，可用率只多两个点。</p>
 <p>有一个格子要单独看。w/o SF 在车场景的 C-ATE 是 <strong>0.010</strong>，比完整版的 0.012 更低，两个版本的可用率也基本持平。选择性融合的收益在别处，车场景的 C-ARE 从 0.708 降到 0.671，电梯的 C-ATE 从 0.083 到 0.070，地铁的 0.033 到 0.025。</p>
-<figure><img src="figs/2611.13662-f4a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(a)</b>　车场景 03 序列。载具起步前后 1 到 7 秒的载具系平面轨迹，横纵轴是载具系里的 x 与 y，单位米，量级只有几厘米。</figcaption></figure>
+<figure><img src="figs/2611.13662-f4a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(a)</b>　车场景 03 序列。载具起步前后 1 到 7 秒的载具系平面轨迹，横纵轴是载具系里的 x 与 y，单位米，量级只有几厘米。</figcaption></figure>
 <p>图 4(a) 是车场景一条序列的平面轨迹，坐标范围是负 0.04 到 0.04 米，一条手持设备在车里挪动的路径。图上四种线，参考、ORB-SLAM3 的 VO 与 VIO 两个模式、本文的两个版本。VIO 模式那根虚线在起步后明显甩开，w/o TM 也有一段偏，完整版贴着参考走。</p>
 <p>读这张图要连着看坐标。轨迹本身只有几厘米，所以表 II 里 0.012 米的 C-ATE 已经是这个尺度上的百分之几十，与表 I 里 EuRoC 的 0.065 米不是一回事，两个数不能横向比。</p>
-<figure><img src="figs/2611.13662-f4b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(b)</b>　地铁场景 02 序列。起步前 2 秒到 16 秒的平面轨迹，这一段里 VIO 模式的虚线走成了锯齿。</figcaption></figure>
+<figure><img src="figs/2611.13662-f4b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(b)</b>　地铁场景 02 序列。起步前 2 秒到 16 秒的平面轨迹，这一段里 VIO 模式的虚线走成了锯齿。</figcaption></figure>
 <p>图 4(b) 是地铁场景，时间轴拉到 16 秒。虚线那一条没有一次性甩开，它来回抖，抖幅在 0.02 米上下，一段一段叠起来，位置就偏出了整条轨迹。同样是 VIO 模式，车场景那一格是甩开，这里是抖着走。</p>
-<figure><img src="figs/2611.13662-f4c.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(c)</b>　电梯场景 02 序列。起步前 2 秒到 12 秒的平面轨迹，这一段里 ORB-SLAM3 的 VIO 模式偏出去最远。</figcaption></figure>
+<figure><img src="figs/2611.13662-f4c.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(c)</b>　电梯场景 02 序列。起步前 2 秒到 12 秒的平面轨迹，这一段里 ORB-SLAM3 的 VIO 模式偏出去最远。</figcaption></figure>
 <p>图 4(c) 是电梯场景。这一段里 ORB-SLAM3 的 VIO 模式偏出去最远，横向误差到了 0.1 米量级，与轨迹自身的尺度相当。电梯的过渡更温和，但累计效果在图上比车场景更明显。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　这一节最该看的是表 II 里两列的耦合关系。CR 从 24.00 跳到 98.49，同时 C-ATE 从 0.066 降到 0.012，两个变化不能各算一半，C-ATE 只统计被判为正确的那部分输出，CR 一变分母就变了。想看清选择性融合自己贡献了多少，得看 w/o SF 那一行，它在车场景反而更低。我的读法是，这套设计的价值主要落在可用率与旋转误差上，平移精度在视觉条件好的时候已经由视觉给足，惯性那一路帮不上多少。</p></blockquote>
 <h3>4.4 消融</h3>
 <p>图 5 是过渡管理的消融，四个配置，直切、只做局部重优化、只做早隔离、两者都做，每条序列跑 5 次。评测窗口从首次一致性告警前 1 秒到确认后 3 秒，对齐变换用告警之前那一段估计，所以看的是过渡本身的误差。</p>
-<figure><img src="figs/2611.13662-f5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　过渡管理的消融。左图平移 RMSE 单位米，右图旋转 RMSE 单位度，两者都是对数刻度。每个场景四组箱线，紫色是两者都做的完整策略。</figcaption></figure>
+<figure><img src="figs/2611.13662-f5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　过渡管理的消融。左图平移 RMSE 单位米，右图旋转 RMSE 单位度，两者都是对数刻度。每个场景四组箱线，紫色是两者都做的完整策略。</figcaption></figure>
 <p>图的读法要注意纵轴是对数刻度。车场景的直切那一组中位数在 0.2 米量级，上端伸到 10 米，说明有运行直接发散。完整策略的中位数低两个数量级。地铁场景的分层与车类似。电梯场景四组靠得近，原文的说法是这一段运动过渡相对温和。</p>
 <p>图 6 是保留惯性信息的消融，三个配置，纯视觉、加陀螺、加陀螺与加计。窗口是每条序列取十个不重叠的 0.5 秒片段，按纯视觉配置下跟踪内点的逐帧图像覆盖率中位数排序，取最高的两个当特征丰富组，最低的两个当特征稀疏组。</p>
-<figure><img src="figs/2611.13662-f6.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　惯性信息保留的消融。左图相对端点平移误差单位厘米，右图旋转误差单位度，两者都是线性刻度。红是纯视觉，绿是加陀螺，蓝是再加加计。</figcaption></figure>
+<figure><img src="figs/2611.13662-f6.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　惯性信息保留的消融。左图相对端点平移误差单位厘米，右图旋转误差单位度，两者都是线性刻度。红是纯视觉，绿是加陀螺，蓝是再加加计。</figcaption></figure>
 <p>读数在特征稀疏那一组。纯视觉的平移误差中位数约 1.0 厘米，加陀螺降到 0.65 厘米左右，再加加计到 0.5 厘米。旋转误差从 0.75 度降到 0.55 度左右，加计那一档几乎不动。特征丰富组三组挤在一起，差异在一毫米以内。</p>
 <p>这两张图合起来说清了一件事。惯性信息在视觉够用的时候不贡献什么，在视觉不够用的时候贡献得多，这与式 10 那个秩的账一致。原文的说法是保留的惯性信息有助于补偿有限的视觉约束。</p>
 <h3>4.5 耗时与 AR 演示</h3>
-<figure><img src="figs/2611.13662-f7.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　自采数据序列平均的耗时。对照是 ORB-SLAM3 的 VIO 模式，上条跟踪按帧算，下条局部建图按关键帧算。</figcaption></figure>
+<figure><img src="figs/2611.13662-f7.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　自采数据序列平均的耗时。对照是 ORB-SLAM3 的 VIO 模式，上条跟踪按帧算，下条局部建图按关键帧算。</figcaption></figure>
 <p>跟踪那一条，ORB-SLAM3 是 23.0 毫秒每帧，NIF-VIO 是 20.5 毫秒每帧，拆开看主要是位姿跟踪从 9.1 降到 6.3，一致性评估与恢复校验多出 <strong>1.64</strong> 毫秒。相机是 30 Hz，<mark>帧间隔 33.3 毫秒，跟踪 20.5 毫秒在预算内</mark>。</p>
 <p>局部建图那一条反过来，ORB-SLAM3 是 110.8 毫秒每关键帧，NIF-VIO 是 118.2，其中局部优化从 55.3 涨到 62.6，关键帧处理从 9.1 涨到 14.2。确认不一致之后触发的那次重优化是另一笔开销，按事件计，<strong>43.1 毫秒每次</strong>。</p>
-<figure><img src="figs/2611.13662-f8.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　车内的 AR 演示。上排是外部视角、车内布置与 AR 眼镜，下排是车起步后同一时刻三种估计器渲染的虚拟立方体。</figcaption></figure>
+<figure><img src="figs/2611.13662-f8.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 8</b>　车内的 AR 演示。上排是外部视角、车内布置与 AR 眼镜，下排是车起步后同一时刻三种估计器渲染的虚拟立方体。</figcaption></figure>
 <p>图 8 是定性演示，没有数字。车内布置是一部手机贴在中控台上，AR 眼镜看过去，虚拟立方体应该落在手机屏幕上。车静止时用 ArUco 标记给三种方法同一个初始摆放，之后把标记区域遮掉，渲染全靠估计出来的位姿。</p>
 <p>三格的差别肉眼可见。ORB-SLAM3 的 VIO 模式立方体整体错位，偏离手机屏幕一大截。它的 VO 模式偏得少些，原文把剩下的偏差归因于车内低照度低纹理下的锚定误差。NIF-VIO 那一格贴得最正。这张图证明不了精度，它证明的是这条链路在真实设备上跑得通。</p>
 <p>这节要你记住的是，它的收益主要在可用率，不在平移精度。</p>
@@ -245,5 +245,5 @@ arXiv:2611.13662 · 2026-11-16 · 精读约 24 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2611.16172.html">无标签信号预训练加少量标注微调，CMP 去除率末段 RMSE 从 11.23 降到 9.32</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2511.21189" target="_blank" rel="noopener">Dual preintegration</a><span style="color:var(--ink3);font-size:13px">　arXiv:2511.21189　双 IMU 预积分直接构造两个刚体的相对状态，必须有载具侧 IMU；本文只用设备侧，把载具运动写成解完就消掉的辅助量</span></li><li><a href="https://arxiv.org/abs/2605.24495" target="_blank" rel="noopener">Elevator-LIO</a><span style="color:var(--ink3);font-size:13px">　arXiv:2605.24495　把电梯竖直运动显式建模，输出固定世界系里跨楼层的轨迹；本文的载具运动模型是三维的，输出载具系位姿</span></li><li><a href="https://arxiv.org/abs/2609.23491" target="_blank" rel="noopener">Elevator-VIGS</a><span style="color:var(--ink3);font-size:13px">　arXiv:2609.23491　在视觉惯性高斯泼溅 SLAM 里把电梯运动与机器人运动分开，运动模型是一维竖直的；本文是三维载具运动加软先验</span></li><li><a href="https://arxiv.org/abs/2202.09199" target="_blank" rel="noopener">OKVIS2</a><span style="color:var(--ink3);font-size:13px">　arXiv:2202.09199　核心帧式视觉惯性 SLAM 带回环，把 IMU 观测当惯性系里的绝对测量；本文在它之上多一层载具运动</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.13662" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.13662） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

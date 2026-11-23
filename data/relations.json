@@ -1235,5 +1235,204 @@
    "arxiv": "2604.21017",
    "note": "给的是医疗机器人数据规模而不是硬件平台，正好是本文想解决的数据瓶颈那一侧"
   }
+ ],
+ "2611.24310": [
+  {
+   "name": "Contact-Aided Invariant EKF",
+   "note": "把每条活动接触的位置增广进状态、状态维随接触数增长；本文不改状态，记忆放在状态外的地形地图里"
+  },
+  {
+   "name": "Terrain-Aware Safe Locomotion (Yang et al.)",
+   "arxiv": "2603.09585",
+   "note": "同样把本体感知地形图与状态估计器耦合，但它把图拟合成全局支撑平面再注入标准 EKF，图只给平面参数"
+  },
+  {
+   "name": "Proprioceptive Terrain Mapping (Sanchez-Delgado et al.)",
+   "arxiv": "2510.18986",
+   "note": "它的 2.5 维栅格是探索与地形表征的产物，不回流修正基座状态；本文把格子高度当垂向的准绝对量测"
+  }
+ ],
+ "2611.25279": [
+  {
+   "name": "ScaRF-SLAM",
+   "arxiv": "2606.00307",
+   "note": "同样以跟踪位姿条件化 DA3 并联优化帧与子图尺度，但没有跨窗口双向稠密深度比对，也没有把整体尺度锚住"
+  },
+  {
+   "name": "FoundationVIO",
+   "arxiv": "2610.14951",
+   "note": "它把基础模型预测的相对位姿塞进惯性因子图联合估尺度，本文不动滤波器位姿，只改稠密深度所乘的因子"
+  }
+ ],
+ "2611.22445": [
+  {
+   "name": "SPRINT",
+   "arxiv": "2605.28549",
+   "note": "同为人形冲刺，它把先验做进训练去顶速度上限；本文的速度上限来自关节温度，靠运行时限速与赛前配速达成"
+  },
+  {
+   "name": "Hierarchical Model-Based Humanoid Soccer",
+   "arxiv": "2512.09431",
+   "note": "同为竞赛里的自主人形，它用分层模型法组织决策，本文是学习策略加视觉循线，且只以速度指令作为感知与执行的接口"
+  }
+ ],
+ "2611.25788": [
+  {
+   "name": "Teach-Repeat-Replan",
+   "arxiv": "1907.00520",
+   "note": "它把不完美的示教轨迹修成平滑可行参考并按未建图障碍重规划，本文不重算曲线，只存落台的穿越帧并用两维阈值判一次"
+  },
+  {
+   "name": "Along Similar Lines (Sehn et al.)",
+   "arxiv": "2211.02047",
+   "note": "它在曲线坐标里跟踪并对偏离示教路径加连续惩罚，本文把入口做成离散事件，偏离是被拒绝重来而不是被罚"
+  },
+  {
+   "name": "Task and Skill Planning (Hedegaard et al.)",
+   "arxiv": "2504.17901",
+   "note": "它做层次规划并插入运动规划把机器人送到黑箱技能能启动的构型，本文用一次示教给出入口集的保守内估计"
+  }
+ ],
+ "2611.24056": [
+  {
+   "name": "Distributed Optimal Control on General Digraphs (Zhang et al.)",
+   "note": "它要求同构动力学配一致性代价，本文放开这两条，改用两张图的入度条件刻画能否表示集中最优"
+  },
+  {
+   "name": "Sparse Action-Dependent Policy Iteration (Ding et al.)",
+   "note": "它在有限动作空间上做策略迭代，连续性带来的纤维与非孤立极小点不出现；本文在 LQR 上必须另加正则项才收敛"
+  }
+ ],
+ "2611.23544": [
+  {
+   "name": "MPPI as Preconditioned Gradient Descent",
+   "note": "它只把 MPPI 认成自由能目标上的一次预条件梯度步，本文在那一步之上加精确的性能差恒等式，让同一批样本支撑多步更新"
+  },
+  {
+   "name": "Generalized MPPI as Expectation-Maximization",
+   "note": "它把广义 MPPI 写成期望最大化的一轮迭代，本文写成带裁剪替代目标的多步上升并给出一阶稳定点结论"
+  },
+  {
+   "name": "Sampling-based MPC with Trust Regions (Walker et al.)",
+   "arxiv": "2605.07801",
+   "note": "它每次更新解一个带 KL 硬约束的信赖域子问题，本文把信赖域化进替代目标，复用同一次采样的那批样本"
+  }
+ ],
+ "2611.25082": [
+  {
+   "name": "DDD-GenDT",
+   "note": "它就是本文中保真那一档的被测对象，机制是固定保真度的零样本预测器；本文只把它的时延放进准入判据"
+  },
+  {
+   "name": "GMFBO",
+   "note": "它把多保真做成在线查询加信任加权，代价模型是查询成本；本文的代价模型是墙钟时延对物理步长的比值"
+  },
+  {
+   "name": "MFNOM",
+   "note": "它让低保真数据引导高保真目标函数的随机梯度搜索，保真度是设计优化的查询选择；本文的保真度是给使用者选表示"
+  }
+ ],
+ "2611.27497": [
+  {
+   "name": "Real-time mmWave Sensing for Robotic Digital Twins (作者前作)",
+   "note": "同样把 60 GHz CSI 推理喂进实时机器人孪生，但只做到喂进去，没有把证据与即将扫过的走廊求交"
+  },
+  {
+   "name": "Andrei et al. ISAC Digital Twinning Platform",
+   "note": "它讲平台怎么搭，判决仍在感知侧，孪生不参与判定哪条证据算数"
+  },
+  {
+   "name": "Zhu et al. Quadruped Digital Twin",
+   "note": "它同样是四足加孪生加多传感器场景感知，出口是场景呈现与交互，空间支撑没有做成可与路径求交的可计算量"
+  }
+ ],
+ "2611.27860": [
+  {
+   "name": "BenchShield",
+   "arxiv": "2609.11028",
+   "note": "它在既有框架上加插桩、检测 agent 是否影响奖励，判决仍发生在跑 agent 代码的那一侧；SplitBench 把答案移出那一侧"
+  },
+  {
+   "name": "Weak-to-Strong Verifier Hardening (Zeng et al.)",
+   "arxiv": "2610.15924",
+   "note": "它把 verifier 挪进干净镜像的独立容器，但判决仍在 agent 代码运行处计算，最强攻击者仍达 63%"
+  },
+  {
+   "name": "Reward Hacking Benchmark (Thaman)",
+   "arxiv": "2605.02964",
+   "note": "它自带任务、只测一个基准；本文给的是把既有基准迁过来的路径"
+  }
+ ],
+ "2611.22904": [
+  {
+   "name": "Byzantine-Robust Aggregation (Li, Ngai & Voigt)",
+   "note": "同样把多条鲁棒规则放在一起比，但客户端是等大的合成划分，没有真实数据份额，也没把数据退场与攻击损伤分开"
+  },
+  {
+   "name": "FedSECA",
+   "arxiv": "2411.03861",
+   "note": "它在同一套联邦医学影像数据上做拜占庭聚合，但只提出并比较一种符号选举防御，本文枚举全部单一攻击者与攻击者对"
+  },
+  {
+   "name": "Robust and Bias-Free Federated Learning (Touat & Bouchenak)",
+   "note": "同样问鲁棒聚合下的公平，但用表格基准看人口学偏差，不涉及有效性门槛与份额过半造成的加权算子独裁"
+  }
+ ],
+ "2611.25921": [
+  {
+   "name": "Ruppel et al. Sensor Fusion of Spindle and Feed Drive",
+   "note": "同样融合主轴与进给轴信号求机理式系数，但它直接辨识系数，没有先回归平均力再由静态模型展成波形"
+  },
+  {
+   "name": "Tai & Altintas Physics-Guided Sensorless Measurement",
+   "note": "同为无测力仪反演，它用进给驱动的物理关系加数据驱动直接反演瞬时力，本文只学到每次走刀的平均力"
+  },
+  {
+   "name": "Meng et al. Milling Force from Spindle Current",
+   "note": "同样从主轴电流预测铣削力，但它学整条时变力曲线，本文把学习目标压成一次走刀一个二维向量"
+  }
+ ],
+ "2611.25819": [
+  {
+   "name": "SDT-6D",
+   "note": "同一套两级稀疏热图与同一批数据集，但它只吃深度、位姿回归后接批量 ICP；本文把彩色与深度积进同一张 TSDF 并由对应集闭式解位姿"
+  },
+  {
+   "name": "SyMFM6D",
+   "note": "同样多视点级投票加学习式融合，但要固定输入基数并先降采样；本文不设固定基数，旋转不走关键点最小二乘"
+  },
+  {
+   "name": "MV6D",
+   "note": "它把单视点投票扩到多视，位姿仍按关键点投票加逐物体最小二乘、成本随物体数与裁剪走"
+  }
+ ],
+ "2611.26565": [
+  {
+   "name": "RoboTwin 2.0",
+   "note": "同为自动数据生成器加基准，但它的随机化落在视觉与场景，物体物理量不随机，也没有工作空间外的投送"
+  },
+  {
+   "name": "DynamicVLA",
+   "arxiv": "2601.22153",
+   "note": "同属动态操作评测，但评的是对运动目标的跟踪精度，物理量固定且可被视觉反馈吸收，失败无法归因到物理估计"
+  },
+  {
+   "name": "RoboSPA",
+   "note": "同问 VLA 能否越出简单场景，它扩的是场景复杂度与长时程，物理属性不随机，且每任务只评 250 条"
+  }
+ ],
+ "2611.27011": [
+  {
+   "name": "FLARE",
+   "note": "它把学到的重试技能交给在线多模态监控触发，FoRe 把触发换成力与抓取命令的阈值合取，推理时不跑监控模型"
+  },
+  {
+   "name": "CycleVLA",
+   "note": "它用视觉语言模型判子任务做错再回退，回退粒度是整个子任务；FoRe 的回退粒度是一次抓取，判错只用力"
+  },
+  {
+   "name": "PLD",
+   "note": "它训残差专家采恢复轨迹再回灌微调主策略，改的是主策略权重；FoRe 训独立的重试策略，主策略权重不动"
+  }
  ]
 }

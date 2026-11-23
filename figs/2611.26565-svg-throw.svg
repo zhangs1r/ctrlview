@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .ttl{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .sub{fill:#6b6b78;font-size:12px}
+    .lab{fill:#3a3a44;font-size:12.5px}
+    .m{fill:#6b6b78;font-size:11.5px}
+    .arm{fill:#2d5f8a;font-size:12.5px;font-weight:700}
+    .fly{fill:#8a5a2d;font-size:12.5px;font-weight:700}
+    .lg{fill:#3a3a44;font-size:12px}
+  </style>
+
+  <text class="ttl" x="28" y="28">一次抛掷的两个时刻，落点要落在到达时刻的开口位置上</text>
+  <text class="sub" x="28" y="50">侧视图，未按比例。纵向是高度，横向是水平距离，两个方向都取自仿真的世界坐标。</text>
+
+  <line x1="60" y1="290" x2="880" y2="290" stroke="#ddd9d2" stroke-width="2"/>
+  <text class="m" x="64" y="284">桌面</text>
+
+  <line x1="430" y1="70" x2="430" y2="290" stroke="#c9c4bb" stroke-width="1.6" stroke-dasharray="7 6"/>
+  <text class="m" x="436" y="82">可达集边界，臂展到此为止</text>
+
+  <circle cx="140" cy="290" r="9" fill="#2d5f8a"/>
+  <polyline points="140,290 215,225 300,182" fill="none" stroke="#2d5f8a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="300" y1="182" x2="318" y2="172" stroke="#2d5f8a" stroke-width="5" stroke-linecap="round"/>
+  <line x1="300" y1="182" x2="318" y2="192" stroke="#2d5f8a" stroke-width="5" stroke-linecap="round"/>
+  <text class="arm" x="60" y="196">这一段的控制权还在机器人手上</text>
+  <text class="m" x="60" y="214">关节按五次多项式走</text>
+
+  <circle cx="322" cy="178" r="5" fill="#2d5f8a"/>
+  <text class="lab" x="252" y="158">p_r，t = T</text>
+  <line x1="322" y1="178" x2="392" y2="134" stroke="#2d5f8a" stroke-width="2"/>
+  <polygon points="392,134 382,132 386,142" fill="#2d5f8a"/>
+  <text class="lab" x="300" y="112">松手速度 v_r 由 J(q_r) q̇_r 给出</text>
+
+  <path d="M322,178 C 470,70 620,90 780,205" fill="none" stroke="#8a5a2d" stroke-width="3.2"/>
+  <text class="fly" x="440" y="212">自由飞行，只有重力</text>
+  <text class="m" x="440" y="230">这一段机器人插不上手</text>
+
+  <polygon points="745,205 815,205 800,265 760,265" fill="none" stroke="#4a4a55" stroke-width="3"/>
+  <text class="lab" x="764" y="242">筐</text>
+  <line x1="780" y1="265" x2="780" y2="290" stroke="#c9c4bb" stroke-width="2"/>
+  <text class="lab" x="598" y="252">到达 t = T + τ</text>
+  <line x1="668" y1="247" x2="742" y2="228" stroke="#b8b2a8" stroke-width="1.4" stroke-dasharray="4 4"/>
+  <text class="m" x="598" y="270">开口位置要取这一刻的位置</text>
+
+  <line x1="60" y1="330" x2="88" y2="330" stroke="#2d5f8a" stroke-width="4"/>
+  <text class="lg" x="98" y="334">蓝色这一段，机械臂仍在控制</text>
+  <line x1="330" y1="330" x2="358" y2="330" stroke="#8a5a2d" stroke-width="4"/>
+  <text class="lg" x="368" y="334">棕色这一段，控制权已经交出去</text>
+  <text class="lg" x="60" y="360">抛物线右端必须落在开口于 T + τ 时刻的位置上，这一条就是式 (2)</text>
+  <text class="lg" x="60" y="382">若开口在移动，到达时刻一变，右边的位置跟着变，所以 τ 只能和轨迹一起解</text>
+</svg>

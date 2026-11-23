@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.05667.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.05667.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">具身智能与 VLA · 论文精读</div>
@@ -39,13 +39,13 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <p>麻烦在于这段数据没有标签区分。一次错误之后的纠正段里，既有把任务往前推的动作，也有把机器人从错误状态里捞回来的动作。论文写下的因果链是，反应式纠正数据里恢复动作的比例，会影响策略输出里恢复动作出现的频率，比例越高，即使不需要恢复，策略也更可能做出恢复动作。</p>
 <p>这句话对控制背景的读者可以换个说法。末端位置控制器在正常跟踪时收到一个回撤指令，那个指令在那一时刻就是多余的。数据里这类指令多了，策略在状态正常时也会给出一个偏置。偏置不大，但它会消耗行程、浪费时间，长程任务里还可能把已经对好的位姿弄丢。</p>
 <p>恢复动作还有一个麻烦，它在动作层面跟正常动作长得像。往回撤一段与正常移开一段，末端轨迹都是位移，区别在于当时的状态需不需要撤。这条判据依赖状态，不依赖动作的形状，所以没法事后按轨迹打标签。论文没有说恢复行为的计数是自动判的还是人判的，判据只写在定义里，判定过程与两人以上的一致性都没给。</p>
-<figure><img src="figs/2611.05667-fig2a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2（a）</b>　横轴是任务推进的进程，图上没有给物理量。蓝线是策略 rollout，红线是执行出来的错误，紫线是离策略的恢复段，绿线是人的纠正。红圈标在偏差出现的位置，黑色实心点是接手的时刻，两者之间标着 reaction latency。阴影格子落在偏离之后的状态上，是恢复发生的地方。原文把这条时序与下面那幅主动纠正的时序并成一张图，解析时被拆成了两幅。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig2a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2（a）</b>　横轴是任务推进的进程，图上没有给物理量。蓝线是策略 rollout，红线是执行出来的错误，紫线是离策略的恢复段，绿线是人的纠正。红圈标在偏差出现的位置，黑色实心点是接手的时刻，两者之间标着 reaction latency。阴影格子落在偏离之后的状态上，是恢复发生的地方。原文把这条时序与下面那幅主动纠正的时序并成一张图，解析时被拆成了两幅。</figcaption></figure>
 <blockquote><p>📌 <strong>控制视角</strong>　把恢复段看成跟踪误差的补偿，这条因果链就好理解了。同一个控制器在状态正常与状态异常时收到同一份补偿指令，输出就带一个常值偏置。行为克隆学的是条件分布，它不会区分这条指令是&quot;救回来&quot;还是&quot;往前走&quot;，只要它出现在示教里，就会被学成该状态下的合理动作。</p></blockquote>
 <h3>1.3 延迟不是调参能消掉的</h3>
 <p>人的反应时间与切换时间叠在一起。论文没有报这两段的毫秒数，图 2 的上面那幅只画了位置关系。能确定的是它们存在，并且落在策略的动作块内部。</p>
 <p>三个时间尺度摆出来就清楚了。控制频率 20 Hz，一个控制步 50 毫秒。查询间隔 B 是 10 步，也就是 0.5 秒问一次策略。动作块长度 H 是 30 步，也就是 1.5 秒。策略每 0.5 秒被问一次，每次给 1.5 秒的动作。人能看到的最远未来是一个块的长度。反应延迟只要接近一个刷新周期，人看到的那一块就已经在执行了。</p>
 <p>论文对预览给了两条说法。一条是降低操作员持续预判策略行为的认知负担，另一条是减少一次错误展开过程中反复纠正的需要。两条都指向同一件事，把可判断的时刻从一个块执行完之后，提前到一个块刚被生成的时候。</p>
-<figure><img src="figs/2611.05667-fig2b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2（b）</b>　蓝线是策略 rollout，绿线是人的纠正，绿虚线是被接受的预测，红虚线是被拒的预测，阴影格子是不安全状态。黑点是接管，绿空心圈是松手。两条红虚线从同一个黑点出发往下走，标着 A⁻ rejected，是从同一物理状态被拒掉的两块预测；绿线标着 A⁺ correction，是从同一状态真正执行的那三十步。整条曲线上没有出现恢复段，纠正发生在进入阴影格子之前。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig2b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2（b）</b>　蓝线是策略 rollout，绿线是人的纠正，绿虚线是被接受的预测，红虚线是被拒的预测，阴影格子是不安全状态。黑点是接管，绿空心圈是松手。两条红虚线从同一个黑点出发往下走，标着 A⁻ rejected，是从同一物理状态被拒掉的两块预测；绿线标着 A⁺ correction，是从同一状态真正执行的那三十步。整条曲线上没有出现恢复段，纠正发生在进入阴影格子之前。</figcaption></figure>
 <h3>1.4 前人走过的三条路</h3>
 <p>第一条路只学人做的动作。HG-DAgger 的设定是人在需要时接管，接管得到的状态与动作对拿去做行为克隆，差异落在被拒的策略预测上，它不进损失，只当&quot;这里该由人来&quot;的位置标记。ThriftyDAgger 给这件事加预算，用新颖性与风险做门控，决定什么时候值得问人，门控量来自策略自身的状态分布，PHIL 的门则是人眼看预测轨迹。LazyDAgger 想减的是上下文切换的次数，它改的是问人的时机，不改监督的形式。InterveneGen 用生成的办法造干预数据，数据是造出来的，PHIL 的数据是真机上执行出来的。</p>
 <p>第二条路学动作差。CR-DAgger 从人的修正里学一个加性动作残差，执行时加到基座策略的输出上，残差是一个显式的回归目标，回归的是&quot;该加多少&quot;。SDP 把不想要的动作块与纠正块组成一个期望动作集合，用集合监督训扩散策略，集合说的是&quot;哪些动作可接受&quot;，没有排先后。PHIL 用的是成对序，一对里哪条更好是明确的。</p>
@@ -60,7 +60,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>图 1 是整条流水线，分三栏。左栏是基座策略初始化，演示通过任意合适的界面采进来，训出或者微调出一个基座策略 π_θ。中栏是主动纠正，两小格，一格是头显里看见的动作块预览，一格是采到的对比对，红框里是被拒的 A⁻，绿框里是纠正的 A⁺。右栏是后训练，偏好对喂进成对损失，与基座示教上的模仿损失相加，输出适配后的策略 π_θ*。</p>
-<figure><img src="figs/2611.05667-fig1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边是基座策略初始化，示教通过任意合适的界面采进来，训出 π_θ。中间是主动纠正，操作员在头显里看到动作块的三维预览，在预判到错误时接管，同时系统采下被拒的 A⁻ 与随后执行的 A⁺。右边是后训练，成对损失与基座示教上的模仿损失相加，输出适配后的策略 π_θ*。三段之间只传策略与偏好对，不传别的中间产物。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左边是基座策略初始化，示教通过任意合适的界面采进来，训出 π_θ。中间是主动纠正，操作员在头显里看到动作块的三维预览，在预判到错误时接管，同时系统采下被拒的 A⁻ 与随后执行的 A⁺。右边是后训练，成对损失与基座示教上的模仿损失相加，输出适配后的策略 π_θ*。三段之间只传策略与偏好对，不传别的中间产物。</figcaption></figure>
 <p>图 1 的读法是把三栏当成三个时间上分开的阶段看。左栏只在采集之前发生一次，中栏在每次纠正 rollout 里发生，右栏在采集全部结束之后发生一次。论文在附录 B 里把这条边界写死了，采集中基座策略的参数保持固定，后训练在 rollout 数据采完之后才开始。这条边界决定了一件事，采集时看到的预测永远来自同一个策略，不会因为在线更新而漂移。</p>
 <p>再看信息在哪几处会断。第一处是配准，QR 码对齐偏了，人看到的整条轨迹就跟着平移，判断全错。第二处是查询与执行的相位，人在两次查询之间松手，策略要到下一次查询才换新块，中间这段执行的是旧块剩下的动作。第三处是准入，窗口越界或者松手时被标成接受，这一条对就没了，采到的对少于此前的估计。三处都没有报数，只能从设计上判断它们各自可控。配准偏多少会在头显里显形，人自己能看出来。相位差最多 B 步，也就是 0.5 秒。准入丢多少条，论文只在附录 B 里说了会丢掉，没说丢多少。</p>
 <p>中栏两小格的信息流值得拆开。左小格是预览，末端轨迹从头显画到工作台上，人看的是策略此刻的想法。右小格是采样，红框的 A⁻ 与绿框的 A⁺ 并排放，起点相同，都跨 H 步。两小格之间是同一个查询时刻，不是两次查询。图 1 的排版把这条并列关系压扁了，读的时候容易当成两个时间点。</p>
@@ -104,7 +104,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <p>两块都从同一个查询状态出发，都跨 H 步。执行出来的那条纠正延续被当成优于被拒的预测，标签写成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>A</mi><mi>t</mi><mrow><mo>&#x0002B;</mo></mrow></msubsup><mo>&#x0227B;</mo><msubsup><mi>A</mi><mi>t</mi><mrow><mo>&#x02212;</mo></mrow></msubsup></mrow></math></math>。把所有干预与所有 rollout 上的完整对聚起来，得到偏好数据集</p>
 <div class="eq"><span class="eqn">(5)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D49F;</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></mrow></msub><mo>&#x0003D;</mo><msubsup><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>c</mi><mi>i</mi></msub><mo>&#x0002C;</mo><msubsup><mi>A</mi><mi>i</mi><mrow><mo>&#x0002B;</mo></mrow></msubsup><mo>&#x0002C;</mo><msubsup><mi>A</mi><mi>i</mi><mrow><mo>&#x02212;</mo></mrow></msubsup><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x0007D;</mo></mrow><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>N</mi></mrow></msubsup><mo>&#x0002C;</mo></mrow></math></math></div>
 <p>i 索引 N 条保留下来的对。</p>
-<figure><img src="figs/2611.05667-fig3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　绿线是人的纠正轨迹，红虚线是影子预测。查询每 B 步一次，三个连续的查询上下文各对应一条被拒的 H 步预测与一条同起点的 H 步执行块。图上画的是接管正好落在一次查询上、且正样本窗口全在干预期内的情况。一般情形下正样本窗口可以越过松手时刻，包含松手之后由策略执行的动作。B 小于 H 时窗口互相重叠，三条对共用了一部分执行动作。松手时最后显示的那一块被标成接受，不进负样本。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　绿线是人的纠正轨迹，红虚线是影子预测。查询每 B 步一次，三个连续的查询上下文各对应一条被拒的 H 步预测与一条同起点的 H 步执行块。图上画的是接管正好落在一次查询上、且正样本窗口全在干预期内的情况。一般情形下正样本窗口可以越过松手时刻，包含松手之后由策略执行的动作。B 小于 H 时窗口互相重叠，三条对共用了一部分执行动作。松手时最后显示的那一块被标成接受，不进负样本。</figcaption></figure>
 <p>保留条件有三条，对应附录 B 与算法 1 第 9 行。影子预测必须采在干预期内。它在松手时没有被标成接受。它往后 H 步的执行动作在录制的 rollout 里都存在，也就是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0002B;</mo><mi>H</mi><mo>&#x02264;</mo><msub><mi>T</mi><mi>e</mi></msub></mrow></math></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>T</mi><mi>e</mi></msub></mrow></math></math> 是这次 rollout 的长度。三条缺一条，这条对就丢掉。</p>
 <p>这里可以把数量算清楚，因为这个数量决定了后训练能看到多少监督。设一次接管的长度是 M 步，接管从 r 开始，覆盖的影子查询时刻满足 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x02264;</mo><mi>t</mi><mi>&</mi><mi>l</mi><mi>t</mi><mi>;</mi><mi>r</mi><mo>&#x0002B;</mo><mi>M</mi></mrow></math></math> 且 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x02261;</mo><msub><mi>t</mi><mn>0</mn></msub><mspace width="1em" /><mo>&#x00028;</mo><mi>mod</mi><mspace width="0.333em" /><mrow><mi>B</mi></mrow><mo>&#x00029;</mo></mrow></math></math>，所以这次接管贡献的影子查询数最多是</p>
 <div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>n</mi><mrow><mtext>shadow</mtext></mrow></msub><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x02308;</mo><mi>M</mi><mo>&#x0002F;</mo><mi>B</mi><mo stretchy="true" fence="true" form="postfix">&#x02309;</mo></mrow><mo>&#x0002C;</mo></mrow></math></math></div>
@@ -149,7 +149,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
               存入偏好集
 结束循环
 从 θ0 出发，用式 (9) 在原示教与偏好集上后训练</code></pre>
-<figure><img src="figs/2611.05667-fig4.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　绿框是策略控制，红框是人干预。彩色球串是头显里画出的预测末端轨迹。<b>1 到 2</b>　策略靠近锅，把锅端上灶。<b>3 到 4</b>　预览的走向没有朝胡萝卜去，或者在抓胡萝卜之前先朝锅去了，操作员在这两个动作执行之前接管。干预期间预测继续刷新，人可以据此判断什么时候该松手。<b>5</b>　预测可以接受了，控制权回给策略，把抓到的胡萝卜放进锅里。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig4.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　绿框是策略控制，红框是人干预。彩色球串是头显里画出的预测末端轨迹。<b>1 到 2</b>　策略靠近锅，把锅端上灶。<b>3 到 4</b>　预览的走向没有朝胡萝卜去，或者在抓胡萝卜之前先朝锅去了，操作员在这两个动作执行之前接管。干预期间预测继续刷新，人可以据此判断什么时候该松手。<b>5</b>　预测可以接受了，控制权回给策略，把抓到的胡萝卜放进锅里。</figcaption></figure>
 <p>图 4 里最该看的是第 3 与第 4 格的红框。红框上方标的是&quot;没有靠近胡萝卜&quot;与&quot;抓之前先朝锅去&quot;，两条都是在动作执行之前判出来的，靠的是头显里那串球的走向。第 5 格是松手之后，策略接着把胡萝卜放进锅，这一段也在正样本窗口里。</p>
 <p>还有一条执行侧的约定，写在 §IV-A 的末尾。新的一块到达时，策略执行切到新块，上一块没执行完的动作全部丢弃。这条约定把预览与执行的关系定死了，人看到的是整块 H 步，机器人只走前 B 步，剩下的 H 减 B 步在下一次查询时作废。代入实验的数，H 减 B 等于 20 步，也就是 1 秒的动作会被丢掉。这个做法在动作块策略上是常规的，每条动作都来自最新一次查询，代价是块与块之间的衔接可能有跳变，而论文没有报跳变有多大。</p>
 <p>记录范围上还有一处容易忽略的限定。只有采在干预区间内的影子预测才进负样本，接管之前的那些查询不算。这条限定挡掉了事后归因，接管前的那几块是当时人没有否决的预测，不能拿来当负例。算法 1 第 8 行的循环只遍历干预期内的查询时刻，这条限定藏在循环的边界里，不在判据那一行。</p>
@@ -179,7 +179,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <p>摘要里那个 44.0% 到 70.3% 的均值是这么来的。HG-DAgger 的十二格是 56、76、76、48、52、64、24、28、40、20、20、24，加起来 528，除以 12 得 <mark>44.0</mark>。PHIL 的十二格是 56、76、96、68、72、72、52、80、80、40、68、84，加起来 844，除以 12 得 <mark>70.3</mark>。这是十二格等权的平均值，不是十二次实验的平均，也不是某一组任务的平均。</p>
 <p>按任务分开读，四项任务的底子差得远。香蕉是单段，基座在 9 条示教下已经有 84%，纠正能加的余量很小，三档里 PHIL 只在 9 条那一格把 84% 抬到 96%。毛巾也是单段，但涉及布料，基座在 10 条示教下只有 24%，PHIL 抬到 68%，是四个任务里相对提升最厚的一格。胡萝卜与柠檬都是三段，基座在柠檬上几乎全错，三档是 0%、0%、4%，PHIL 是 40%、68%、84%，这一项是从零教起来的。</p>
 <p>三段任务的数字要连着完成分一起看。胡萝卜 10 条示教下 PHIL 的成功率 52%、完成分 84.0%，两者差 32 个百分点，说明有一部分 rollout 走到了第二段或第三段但没收尾。基座在同一格是 4% 与 38.7%，差 35 个百分点，说明它连第一段都很少过。两个差值接近，含义完全不同，前者丢在最后一段，后者几乎全丢。只看成功率会把这两种失败读成同一件事。</p>
-<figure><img src="figs/2611.05667-fig5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　(a) 到 (d) 是四个任务的整段成功率，(e) 与 (f) 是两个长程任务的完成分。每个测点汇总 25 个评测 rollout。原点处的 (0, 0) 是假设的零示教基线，没有做实验。HG-DAgger 与残差策略用反应式纠正，PHIL 用主动纠正，三者都在五个纠正 episode 与原示教上后训练。曲线在香蕉任务上从 0 直接跳到 3 条示教的第一点，中间没有测点。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　(a) 到 (d) 是四个任务的整段成功率，(e) 与 (f) 是两个长程任务的完成分。每个测点汇总 25 个评测 rollout。原点处的 (0, 0) 是假设的零示教基线，没有做实验。HG-DAgger 与残差策略用反应式纠正，PHIL 用主动纠正，三者都在五个纠正 episode 与原示教上后训练。曲线在香蕉任务上从 0 直接跳到 3 条示教的第一点，中间没有测点。</figcaption></figure>
 <p>图 5 里能读出表里读不出的东西。四条曲线在香蕉上的间距最小，在柠檬上的间距最大。柠檬的基座策略在 10 与 20 条示教下都是 0%，也就是后训练之前这项任务完全不会，纠正数据是从零开始教。这张图的横轴是示教条数，不是纠正次数，纠正次数在四个任务上都是五个 episode。</p>
 <h3>4.3 把采集模式与目标函数拆开</h3>
 <p>主比较变了两个因素，消融就把它们分开。表 4 是结果，全部在最低数据段做，香蕉 3 条示教，其余 10 条。每个改动条件都用五个纠正 episode，同一采集模式内的各方法共用录下来的数据。</p>
@@ -190,7 +190,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <p>然后是最反常的一格。混合采集把五个 episode 拆成两个主动三个反应，HG-DAgger 拿到 60%、52%、36%、60%，四个任务全部高于它用任一单独模式的结果。同样的混合数据喂给 PHIL，拿到 <mark>16%、20%、0%、12%</mark>，四个任务全部低于它用任一单独模式的结果，胡萝卜直接掉到 0%。六个数全反向。</p>
 <p>论文对这一格只写了一句，说混合两种数据源的好处在这批实验里取决于后训练目标，没有给解释，也没有补实验。这是全文最值得追的一个现象。</p>
 <p>三格消融放在一起，还能看到一个交互作用，论文没有明说。只换采集模式，行为克隆的差值是 0、负 8、正 4、正 16，绝对值平均 7 个点，方向还不一致。同一个采集模式换到偏好目标上，差值是 8、32、28、24，绝对值平均 23 个点，四格全正。偏好目标对数据质量敏感，行为克隆相对钝。这个不对称解释了主比较的形状，PHIL 的增益大，HG-DAgger 的增益小，增益的来源更接近数据被偏好项用得更充分，预览本身的作用要小一些。</p>
-<figure><img src="figs/2611.05667-fig6.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　(a) 到 (d) 依次是香蕉、毛巾、胡萝卜、柠檬。基座策略分别用 3 条与 10 条示教。每根柱子是五个纠正 episode 与原示教后训练之后的 25 个评测 rollout。横轴标签 R、H、P 分别是反应式、混合、主动式采集，混合是两个主动加三个反应。虚线是基座策略的成功率。同一采集模式内的各方法共用同一批录下来的数据。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig6.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6</b>　(a) 到 (d) 依次是香蕉、毛巾、胡萝卜、柠檬。基座策略分别用 3 条与 10 条示教。每根柱子是五个纠正 episode 与原示教后训练之后的 25 个评测 rollout。横轴标签 R、H、P 分别是反应式、混合、主动式采集，混合是两个主动加三个反应。虚线是基座策略的成功率。同一采集模式内的各方法共用同一批录下来的数据。</figcaption></figure>
 <blockquote><p>📌 <strong>控制视角</strong>　混合数据把 PHIL 打崩，根子可能在本篇自己的正样本定义上。反应式采集的正样本窗口里，按 1.2 节的机制，混着从错误状态往回捞的动作。偏好项的作用是把 A⁺ 的模仿损失压低，如果 A⁺ 里有一部分是恢复动作，这一项就等于在给恢复动作发正标签。主动采集时 A⁺ 里这类动作少，混合之后比例上来，同一项损失把两种性质的动作一起抬高。这个解释与 4.4 节恢复行为的十倍差距方向一致，但论文没有做这个验证。</p></blockquote>
 <h3>4.4 多余的恢复行为</h3>
 <p>论文对一个现象做了单独的实验，叫多余恢复行为。定义是没有执行错误、当前任务状态也不需要恢复的时候，策略做出的像恢复一样的动作或动作段。真的出错之后的必要恢复不算在内。</p>
@@ -200,7 +200,7 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <p>每一格都同向。反应式那一行最小值是 9 次，主动式那一行最大值是 5 次，两行的取值范围不重叠。示教条数越少，反应式那一格越高，香蕉 3 条时 21 次，9 条时 9 次。</p>
 <p>主动式那一行的非零格分布得不均匀。香蕉是 0、0、1，毛巾是 0、0、1，胡萝卜是 2、4、4，柠檬是 0、4、5。两个单段任务基本贴着零，两个三段任务有零星的几次。胡萝卜 10 条示教那一格反而是 2 次，低于同任务 20 条与 30 条的 4 次，这条不单调。</p>
 <blockquote><p>📌 <strong>控制视角</strong>　三段任务上的残留次数多一些，可能与阶段边界有关。这类策略没有显式的阶段状态，几段之间的过渡靠同一个动作块策略自己判断，在过渡处小幅回撤再重新对准，看起来就像一次恢复。评测把三段串成一个 episode，段间的微调也计进恢复计数。这个解释能被验，把评测切成按段计分、段间不计恢复，残留应该会降下来。论文没有做这个切分。</p></blockquote>
-<figure><img src="figs/2611.05667-fig7.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　(a) 到 (d) 依次是香蕉、毛巾、胡萝卜、柠檬。纵轴是每个成功 episode 的平均多余恢复次数，取值范围 0 到 2 以上。横轴是纠正帧占「原示教帧加纠正帧」的百分比，从 40% 往右降到 10%，越往右纠正数据占比越低。橙圈是 HG-DAgger，蓝菱形是 PHIL，实心是反应式，空心是主动式。每个点是十个成功 episode 的平均。虚线是反应式、点线是主动式的三预算最小二乘拟合。</figcaption></figure>
+<figure><img src="figs/2611.05667-fig7.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　(a) 到 (d) 依次是香蕉、毛巾、胡萝卜、柠檬。纵轴是每个成功 episode 的平均多余恢复次数，取值范围 0 到 2 以上。横轴是纠正帧占「原示教帧加纠正帧」的百分比，从 40% 往右降到 10%，越往右纠正数据占比越低。橙圈是 HG-DAgger，蓝菱形是 PHIL，实心是反应式，空心是主动式。每个点是十个成功 episode 的平均。虚线是反应式、点线是主动式的三预算最小二乘拟合。</figcaption></figure>
 <p>图 7 的横轴要在脑子里翻一下，越往右纠正数据越少。反应式那条橙线在左端落在 2 次以上，右端降到 1 次上下，也就是说纠正数据越多、恢复动作越多。主动式那条几乎贴着零线。这张图的纵轴是每 episode 次数，不是成功率，读的时候别与上面几张表混。</p>
 <p>这个实验只有十个成功 episode 每格，而且只统计成功回合。失败回合里的恢复行为没进这张表，论文在定义里写明了这一点。</p>
 <p>论文对这个差距给的解释只有一句，主动纠正更直接地描述想要的任务动作。这句与 1.2 节的机制是同一件事的两面，反应式的正样本里混着捞回来的段，主动的正样本里少。图 7 的横轴把这件事又验证了一遍，纠正帧占比越高，反应式那一侧的多余恢复越多，主动式那一侧几乎不动。</p>
@@ -273,5 +273,5 @@ arXiv:2611.05667 · 2026-11-09 · 精读约 33 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2510.01545" target="_blank" rel="noopener">PPL</a><span style="color:var(--ink3);font-size:13px">　arXiv:2510.01545　把干预偏好传播到预测的未来状态上，在仿真里验证；PHIL 的正样本是真实执行的同起点执行块，在真机</span></li><li><a href="https://arxiv.org/abs/2606.01865" target="_blank" rel="noopener">SDP</a><span style="color:var(--ink3);font-size:13px">　arXiv:2606.01865　把被拒块与纠正块组成期望动作集合做集合监督；PHIL 用成对序关系，比较器是模仿损失</span></li><li><a href="https://arxiv.org/abs/2506.16685" target="_blank" rel="noopener">CR-DAgger</a><span style="color:var(--ink3);font-size:13px">　arXiv:2506.16685　从修正里回归加性动作残差；PHIL 不回归差值，只压低被拒块、抬高执行块的模仿损失</span></li><li><a href="https://arxiv.org/abs/2605.27114" target="_blank" rel="noopener">VR-DAgger</a><span style="color:var(--ink3);font-size:13px">　arXiv:2605.27114　用策略不确定性挑要纠正的片段；PHIL 挑片段的依据是操作员对 XR 预览的判断</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.05667" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.05667） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

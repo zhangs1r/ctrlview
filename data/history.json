@@ -816,6 +816,209 @@
           "note": "40，本栏第二，真实产线 CMP 数据加自监督应对标注稀缺，明确挂回 R2R/APC 回路，节拍与良率无数据故压低"
         }
       ]
+    },
+    {
+      "id": "2026-W48",
+      "date": "2026-11-23",
+      "note": "W48 周批，窗口 2026-11-17→2026-11-23（上一轮 11-16 之后）。候选 1078，去重后入队 886，剔除历史 79 篇。逐日候选 11-17/18/19/20 分别 230/250/227/179，11-21 与 11-22 为周末，11-23 周一直接查 arXiv API 该日 totalResults=0（尚未公告），不是查询词覆盖不到，columns.json 未改。7 栏目短名单 135 篇全部打分，各栏 shortlist+rest+offtopic 相加等于候选总数。各栏前二（score/2×weight，满分 100）：slam 92.5/77.5，embodied 92.5/82.5，control 95.0/90.0，robotics 92.5/92.5，cps 100.0/77.5，security 100.0/100.0，automation 40.0/37.5。并列与压后说明：① slam 的 2611.23654（85.0，雷达多普勒直接充当 CBF 导数）排第二，但它是安全控制文，L1-slam 的初始化与尺度一项 0 分，且与 control 栏重叠，改取 2611.25279（77.5，VIO 给度量位姿、深度锚点定尺度，init_scale 与评价口径均 2 分）；② robotics 四篇并列 92.5（22445/23855/24280/25788），按真实平台、自主闭环与失效分析清晰度取 25788 与 22445；③ security 四篇并列 100，按 L1「能被非安全背景读者看懂」取 27860（特权分离）与 22904（拜占庭鲁棒聚合，与传感器融合中的中位数滤波同源），27410（RAG 投毒检测）列候补；④ automation 16 篇全在 50 分以下，real_line 与 cycle_yield 无一篇给到 2 分，属矮子里拔将军，25921 精读时须核实是否只有单机台架数据；25819 与 27483 同为 37.5，取 25819（工业抓取，1.13 秒每场景的节拍约束）。",
+      "picks": [
+        {
+          "id": "2611.24310",
+          "column": "slam",
+          "title": "Proprioceptive Simultaneous Base and Terrain Elevation Estimation for Legged Robot Locomotion",
+          "score": 92.5,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 2,
+            "classic_link": 2,
+            "init_scale": 1,
+            "eval_rigor": 2
+          },
+          "note": "地形当路标、足端高度锚定垂向，与接触辅助不变滤波明确对立；点明全局位置与偏航不可观，ANYmal-D 296m ATE-22.1%；重力与初值未交代。"
+        },
+        {
+          "id": "2611.25279",
+          "column": "slam",
+          "title": "Accord: Universal Online Metric Localization and Dense Mapping from one Camera and an IMU",
+          "score": 77.5,
+          "scores": {
+            "design_rationale": 2,
+            "degradation": 1,
+            "classic_link": 1,
+            "init_scale": 2,
+            "eval_rigor": 2
+          },
+          "note": "VIO 给度量位姿、深度模型给稠密结构，用锚点加双向深度一致纠每图尺度，尺度来源清楚；缺退化场景，经典谱系只提 SLAM 自洽。"
+        },
+        {
+          "id": "2611.27011",
+          "column": "embodied",
+          "title": "FoRe: A Force-Guided Framework for Autonomous Grasp Recovery in Vision-Language-Action Models",
+          "score": 92.5,
+          "scores": {
+            "real_robot": 2,
+            "failure_modes": 2,
+            "data_pipeline": 2,
+            "task_def": 1,
+            "closed_loop": 2
+          },
+          "note": "力反馈切分示教阶段并 RL 练重试策略，真机增益 25.0/21.7 点，失败检测与恢复闭环都讲清。"
+        },
+        {
+          "id": "2611.26565",
+          "column": "embodied",
+          "title": "PhyDEX: A Benchmark for Physical Reasoning in Vision-Language-Action Models via Dynamic Extrinsic Dexterity",
+          "score": 82.5,
+          "scores": {
+            "real_robot": 2,
+            "failure_modes": 2,
+            "data_pipeline": 2,
+            "task_def": 1,
+            "closed_loop": 0
+          },
+          "note": "35K 轨迹全自动抛掷数据管线本身是贡献，物理盲瓶颈分析明确；真机仅复现失败模式，闭环未讲。"
+        },
+        {
+          "id": "2611.24056",
+          "column": "control",
+          "title": "Action-Dependent Policies for Multi-Agent Linear Quadratic Regulation",
+          "score": 95.0,
+          "scores": {
+            "problem_form": 2,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 2,
+            "relaxation_cost": 1
+          },
+          "note": "受拓扑约束的LQR增益集、正则化子问题与PGF收敛条件都给了，并显式连回标准多智能体LQR；正则化代价只定性。"
+        },
+        {
+          "id": "2611.23544",
+          "column": "control",
+          "title": "Sample-Efficient Model Predictive Control via Proximal Policy Optimization",
+          "score": 90.0,
+          "scores": {
+            "problem_form": 2,
+            "why_hard": 2,
+            "theory": 2,
+            "classic_spectrum": 1,
+            "relaxation_cost": 2
+          },
+          "note": "KL正则分布型轨迹优化+性能差恒等式清楚，单调改进与固定协方差下一阶稳定点收敛；与MPPI只提连接未讲退化。"
+        },
+        {
+          "id": "2611.25788",
+          "column": "robotics",
+          "title": "Collision-Free Is Not Enough: Passage-Conditioned Navigation for Wheeled-Legged Robots",
+          "score": 92.5,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 2,
+            "system_tradeoff": 2,
+            "sensing_compute": 1,
+            "scale": 2
+          },
+          "note": "实机271m/7m落差六次全成、第三名；10cm/10°阈值与180次爬升9次摔倒写清边界"
+        },
+        {
+          "id": "2611.22445",
+          "column": "robotics",
+          "title": "Autonomous Track Racing with a Commercially Available Humanoid: System Design and Real-World Deployment",
+          "score": 92.5,
+          "scores": {
+            "real_platform": 2,
+            "bounds": 2,
+            "system_tradeoff": 2,
+            "sensing_compute": 1,
+            "scale": 2
+          },
+          "note": "G1实机跑三场，热裕度定配速、半决赛因车道检测失败摔倒，取舍与失效都写了"
+        },
+        {
+          "id": "2611.27497",
+          "column": "cps",
+          "title": "Path-Aware Fusion of Infrastructure RF Sensing and Robot Perception in a Live Robotic Digital Twin",
+          "score": 100.0,
+          "scores": {
+            "coupling": 2,
+            "physical_process": 2,
+            "quant_analysis": 2,
+            "real_system": 2,
+            "loop_position": 2
+          },
+          "note": "通信链路当传感器、按新鲜度门控，实测时延分解0.15s/1.83s并做失效兜底，真机双站点。"
+        },
+        {
+          "id": "2611.25082",
+          "column": "cps",
+          "title": "A Human-Centric Adaptive Multi-Fidelity Digital Twin Framework for Cyber-Physical Systems",
+          "score": 77.5,
+          "scores": {
+            "coupling": 2,
+            "physical_process": 1,
+            "quant_analysis": 2,
+            "real_system": 1,
+            "loop_position": 1
+          },
+          "note": "以孪生时延/工艺步长比定义耦合，实测超25–87倍，定量到位；三例均PoC、过程动力学薄。"
+        },
+        {
+          "id": "2611.27860",
+          "column": "security",
+          "title": "Who Grades the Agent? Privilege Separation for Coding-Agent Benchmarks",
+          "score": 100.0,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 2,
+            "defense_cost": 2
+          },
+          "note": "最坏情形明写(可读评分代码、不可见答案)，跑测试与判分分离；202题迁移180、98.7%一致、挡下75%。"
+        },
+        {
+          "id": "2611.22904",
+          "column": "security",
+          "title": "Who Pays for Byzantine Robustness? Validity, Data-Share Dictatorships, and Fairness When Only a Few Hospitals Collaborate",
+          "score": 100.0,
+          "scores": {
+            "threat_model": 2,
+            "assumption_bounds": 2,
+            "mechanism": 2,
+            "metrics": 2,
+            "defense_cost": 2
+          },
+          "note": "攻击者联盟f∈{1,2}加样本量加权导致独裁，写得很细；54,214次run把掉点拆成数据损失与攻击损伤。"
+        },
+        {
+          "id": "2611.25921",
+          "column": "automation",
+          "title": "A Lightweight Hybrid Approach for Milling Force Reconstruction from Internal Machine Signals",
+          "score": 40.0,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 0,
+            "integration": 1,
+            "data_cost": 2,
+            "fail_safe": 0
+          },
+          "note": "机床内部信号重建铣削力，明确面向 brownfield 无新增传感器改造；未说明是否产线、无节拍良率与停机兜底；数据需求被正面处理。"
+        },
+        {
+          "id": "2611.25819",
+          "column": "automation",
+          "title": "SCCV-6D: Sparse Canonical Coordinate Voting for Holistic Multi-View RGB-D 6D Pose Estimation in Robotic Bin Picking",
+          "score": 37.5,
+          "scores": {
+            "real_line": 1,
+            "cycle_yield": 1,
+            "integration": 1,
+            "data_cost": 0,
+            "fail_safe": 0
+          },
+          "note": "工业抓取公开数据集上的位姿精度与 1.13s/场景运行时间，算力适配有交代；无良率与现场部署证据。"
+        }
+      ]
     }
   ]
 }

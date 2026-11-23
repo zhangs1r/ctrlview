@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>27 分钟示教换一条会自检入口的路线，271 米六次全成 · CtrlView</title>
+<meta name="description" content="27 分钟示教换一条会自检入口的路线，271 米六次全成">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.25788.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">机器人 · 论文精读</div>
+<h1>27 分钟示教换一条会自检入口的路线，271 米六次全成</h1>
+<div class="meta"><b>Wai Ka Sun, Waiyiu Pong, Bowen Wang</b><br>
+arXiv:2611.25788 · 2026-11-23 · 精读约 24 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-轮腿机器人">轮腿机器人</a><a class="tag" href="topics.html#t-示教复现">示教复现</a><a class="tag" href="topics.html#t-入口判据">入口判据</a><a class="tag" href="topics.html#t-地形过渡">地形过渡</a><a class="tag" href="topics.html#t-导航栈">导航栈</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>271 米，29 个航点，3 处落台，落差合计 7.0 米。这是 2026 年全球开源 AI 挑战赛全地形巡逻任务的实地赛道，一台轮腿机器人要按顺序碰完每个航点，跑六次，漏一个就作废。</p>
+<p>轮腿机器人是轮子加腿的机器，平地上靠轮子滑，遇到台阶抬腿爬。它的步态是厂家给死的几套，平地步态、上台阶步态、上落台步态，切换靠上层发请求。作者在赛前吃过一次亏。早一版系统把落台当普通航点处理，全速跑两次，两次都停在第一处落台。平台的上台步态只在机器人从大约 10 厘米、10 度以内接近时才挂得上去，路径里没有任何东西保证这件事。</p>
+<p>避障解决的是另一个问题。绕开一个临时出现的人，或者绕开地上多出来的箱子，路径仍然无碰撞，可机器人到落台时的横向偏移和航向已经变了。它可能斜着上，可能没地方减速，也可能在控制器还没准备好的时候就被要求换步态。碰撞判据里没有入口姿态这一项。</p>
+<p>这篇的做法把入口写进路线本身。示教时机器人每过一次台阶或落台，编译器就记一个事件，存这次穿越的位置、方向、步态区间，再加一段接近窗。运行时在落台前 0.7 米按存下来的穿越坐标系判一次，横向偏移超过 0.10 米或航向偏差超过 10 度，就原地转，或者后退 0.3 米重新接近。整套东西没有训练，没有机器人模型，站点上不调参。</p>
+<p>效果放在三个尺度上。运动学仿真里在同一路线注入 0.76 米侧向偏移，常规跟踪只有 <strong>22.4%</strong> 的过台落在两个阈值内，加闸门是 <strong>100%</strong>；叠加 0.03 米与 1 度的高斯位姿噪声后，常规 24.1%，闸门 <strong>88.6%</strong>。接触仿真里用自己训练并冻结的步态，上台阶前被侧推 0.76 米，装了对齐的 180 次爬升一次没摔，去掉对齐摔了 <strong>9 次</strong>。实地赛道六次全部自主完成，拿到该任务第三名，是入围决赛队伍里唯一全程自主跑完的。</p>
+<p>边界也得先摆出来。示教是 27.2 分钟驾驶，编译不加训练，换了路线要重新示教，落台地形变了要补录那一段。闸门保守，被它拒绝的接近里有一半本来能成，代价是时间，平均从 4.2 秒涨到 11.3 秒。</p>
+<p><mark>碰撞判据管的是别碰上，入口判据管的是上得去，两件事用的变量不在同一个空间里。</mark></p>
+<p>这节要你记住的是，路径无碰撞不等于下一脚踩得对。</p>
+<figure><img src="figs/2611.25788-fig1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　论文图 1。(a) 教一次，之后应对航点搬家、障碍增减、人在路上、前方地形变化、被推离路线五种情况。(b) 存下来的路线约束实时扫描得到的运动，落台前 0.7 米过闸门，条件是横向偏移不超过 0.10 米且航向偏差不超过 10 度。(c) 一次只开一个机制，看阈值内过台的比例。(d) 1.2 米侧推后能不能回到线上，同一批受扰单元 226 次到 241 次。(e) 实地赛道 271 米、29 个航点、3 处落台，比赛日六次全成。</figcaption></figure>
+<h2>一、问题背景</h2>
+<h3>1.1 路线是一条线，技能是一个集合</h3>
+<p>这套步态的行为可以写成一句话。它只在一小片“进入时的位姿与速度”里成功，出了这片就停住或者摔。选项框架里把这片叫入口集，<u>入口集指这套步态能成功起步的那一片位姿与速度，超出就没有第二次机会。</u></p>
+<p>路径规划器优化的是另一件事。它要的是一条几何上不碰障碍的曲线，代价函数里是长度、净空、曲率，出口是这条曲线。绕开障碍之后，曲线还在，可机器人到台阶跟前的横向偏移从 0 厘米变成了 16 厘米，航向从正对变成斜 20 度。这个变化在曲线的坐标里看不出来，因为曲线本身没错。</p>
+<p>这是本文立论的物理根。台阶是一个离散地形，它把连续的运动切成一串“过台”事件，每个事件的成败由一个两维状态决定，横向偏移和航向。规划器在上一个空间里工作，技能在下一个空间里工作，中间那一格没有谁负责。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　控制里有一对老概念可以对位。路线跟踪是调节问题，入口是可行性问题。切换系统的说法更贴切。每套步态有自己的吸引域，决定成败的是机器人交接到下一套步态那一刻的状态落在域内还是域外。规划器优化的是轨迹代价，域是另一个状态空间里的集合，两个量不在同一张纸上。原文没有用这套语言，用它能看清为什么把平滑项调小、把偏离惩罚加大都不解决问题。</p></blockquote>
+<h3>1.2 前人两条路，都要模型或要反复试</h3>
+<p>第一条路从机器人模型导出入口条件。运动学动力学规划，以及受机动约束的重规划，都是先有一个系统模型，再由模型算出接近位姿、速度、模式。全身 MPC 加在线步态生成走的是同一条思路，把机动和反馈放进一个优化里统筹。差异落在这里，这些方法要模型，冻结的黑箱技能库不提供模型，连“上台至少要多快”这种一维关系都写不出来。</p>
+<p>第二条路从反复交互里学。选项框架给了入口集这个概念，技能链式方法从大量试错里学出每个技能的入口分类器，让前一个技能结束在后一个能开始的地方。Hedegaard 那一路更近，给黑箱技能插入一段运动规划，把机器人送到技能能启动的构型。差异在分工，它在规划层解一个到构型的可达问题，需要技能模型加规划器；本文在运行期用两个阈值判一次，不合格就重试。ANYmal 的那套跑酷导航把导航策略训在运动技能之上，Lee 那套城市长距离系统把学出来的导航和学出来的运动用分层强化学习接成一个学习栈。差异在训练预算，那两条都要训练，本文的技能是平台出厂步态，站点上不训练，接口只传速度指令和步态请求。</p>
+<p>示教复现这条线更近。Teach-Repeat-Replan 把不完美的示教飞行轨迹修成平滑可行参考，再重规划绕开未建图或移动的障碍。Sehn 那套在曲线坐标里规划，对偏离示教路径加惩罚，为的是保住已知的地形信息。差异落在这两处，它们保的是线的形状，惩罚的是偏离；本文保的是线上的几个点，存下每个点的姿态、方向、步态区间，并在点上判一次。商用的示教复现也给路线边打注解交给运动控制器，比如这条边要上台阶、那条边需要摆正，但它是闭源的，入口怎么执行、失效率多少，没有公开记录。</p>
+<p><mark>两条老路共同的假设是入口条件可以被算出来或者被学出来，本文说它可以直接被记下来。</mark></p>
+<h3>1.3 这篇的取舍</h3>
+<p>一次示教里，每一处台阶和落台都至少被成功穿越过一次。那次穿越就把入口集里的一个点交出来了，还顺带给出方向。用这个点当中心，取一个保守的邻域当判据，就不需要模型也不需要试错。</p>
+<p>代价写在同一句话里。这个邻域的中心来自一次具体穿越，中心一旦定死，地形换了、机器人换了，中心就要重录，步态换了也一样。判据覆盖的是保守内估计，落在边界外但本来能成的接近会被拒，拒了就得重来，重来花时间。</p>
+<p>这节要你记住的是，入口集可以只记一个点加一个保守半径。</p>
+<h2>二、总体结构</h2>
+<p>全系统分三段。赛前一次性完成示教与编译，装机前跑两道检查，运行时每秒都在做投影、选候选、过闸门、发指令。</p>
+<figure><img src="figs/2611.25788-fig3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　论文图 3。(a) 示教、地图、配置规则三者编译成存下来的路线，装机前用体扫和全程运动学跑各查一遍。(b) 每个控制步，存下来的路线、局部观测、候选运动共用一个路线坐标系，机器人拿存下来的入口和自己的实时位姿比，调整沿途速度。(c) 某一步的判决，右边小字是机器人自己的日志摘录，灰色是仿真结果。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>主要输入</th><th>产物</th><th>谁给的</th><th>对应</th></tr></thead><tbody><tr><td>示教</td><td>三次驾驶，6.1、6.1、5.9 分钟，另加五段补录</td><td>位姿轨迹、步态事件、航点通过标记</td><td>操作员</td><td>5.1</td></tr><tr><td>编译</td><td>点云地图、29 个航点、示教轨迹、31 个标量</td><td>参考包，含中心线、走廊、9 个步态区间、速度上限、3 个穿越帧与接近窗</td><td>规则加配置</td><td>4.1</td></tr><tr><td>装机前检查</td><td>候选参考包</td><td>0.9×0.5 米体扫净空与全程运动学跑，两项合计拒了 24 次</td><td>自动</td><td>附录 B</td></tr><tr><td>现场运行</td><td>局部网格与扫描、LiDAR 定位位姿、参考包</td><td>速度指令与步态请求，闸门与回归在这一段生效</td><td>规划器加闸门</td><td>4.2 与 4.3</td></tr></tbody></table></div>
+<p>表里最要紧的是第三列和第四列的分工。示教只给位置、方向、步态区间这三样，其余全是人配的标量，编译器和运行时加起来 147 个值。论文把这层分工单列成表，存下来的字段和它改变的运行时决定一一对应。中心线决定候选的坐标，走廊与绕行许可决定候选偏移的范围，速度上限与接近窗决定什么时候开始减速，步态区间决定在哪发换步态的请求，穿越位置与方向决定闸门的坐标系。</p>
+<p><mark>存下来的东西和配出来的东西分开写，是这篇的工程骨架。</mark></p>
+<p>运行期有三个接口，写成式 (2) 到式 (4)。</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>S</mi><mrow><mi>t</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>S</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>o</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover accent="true"><mrow><mi>x</mi></mrow><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>e</mi><mi>t</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002C;</mo></mrow></math></math></div>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x003B3;</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>v</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>g</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">t</mi></mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>L</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>S</mi><mrow><mi>t</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002C;</mo></mrow></math></math></div>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>u</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">E</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x003B3;</mi><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>v</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>g</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover accent="true"><mrow><mi>x</mi></mrow><mo>&#x0005E;</mo></mover><mi>t</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>g</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002E;</mo></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>t</mi></msub></mrow></math></math> 是最近一小段状态，装局部观测、路线进度、跟踪误差、几个计时器。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></math> 是编译出来的参考包，一次运行里不动，只有重新编译并重新加载才换。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B3;</mi><mi>t</mi></msub></mrow></math></math> 是当前候选曲线，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>v</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">q</mi></mrow></mrow></msubsup></mrow></math></math> 是请求的速度与步态，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>g</mi><mi>t</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow></mrow></msubsup></mrow></math></math> 是平台回执的实际步态。式 (4) 里的位姿带帽是定位给的值，不带帽的是请求值。</p>
+<p>这套接口有一处硬约束。位姿超过 0.3 秒没更新就发零指令，网格或扫描超过 0.5 秒没更新就不给规划器用，跟随器直接停。换步态之前要先要求零运动，等到机器人真的静止，阈值是 0.12 持续 0.3 秒，再切，再等回执。日志里 26 次换步态请求全部拿到确认，这条通路是通的。</p>
+<p>这节要你记住的是，一次运行只改候选，不改存下来的事件。</p>
+<h2>三、方法拆解</h2>
+<h3>3.1 一次示教编译成什么</h3>
+<p>编译器的输入是地图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mn>0</mn></msub></mrow></math></math>、有序目标区 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>W</mi></mrow></math></math>、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></math> 段示教轨迹，输出一个参考包。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>L</mi><mo>&#x0003D;</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi></mrow><mi>&#x003B1;</mi></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>M</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>W</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msubsup><mi>&#x1D49F;</mi><mi>H</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>K</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>M</mi><mn>0</mn></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>W</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msup><mi>&#x003A0;</mi><mn>0</mn></msup><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>&#x1D4A6;</mi><mi>E</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mo>&#x0002E;</mo></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></math> 是人配的规则，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x003A0;</mi><mn>0</mn></msup></mrow></math></math> 是几何、速度上限、步态区间沿路线坐标 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math></math> 的三个函数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D4A6;</mi><mi>E</mi></msub></mrow></math></math> 存走廊、步态、接近、切换这四类条件。编译先把航点标记和选中的轨迹对齐，按平面弧长重采样，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mo>&#x02016;</mo><msub><mi>p</mi><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>p</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><msub><mo>&#x02016;</mo><mn>2</mn></msub></mrow></math></math>，再把折线对到锚点上。走廊检查、体扫检查、净空检查决定某处能不能走捷径或圆角过渡，不通过就保留原样。</p>
+<p>落台的穿越信息从哪来，论文写得很实在。示教里有一段是用平台上落台的专用步态走的，编译器就在那段轨迹上取局部平面位移当接近方向，把聚集的检测点当穿越位置，必要时用点云里的地面剖面微调。步态事件从示教轨迹投影到拼好的线上，结合地图坡度与配置的平台范围，变成沿弧长的步态区间。实地这条路线最后是 270.9 米中心线、7.0 米落差、29 个航点、28 段、3 个落台、9 个步态区间，其中 6 段上台阶、3 段上落台。</p>
+<p>这里可以把自由度账算清楚。每处落台的入口约束是两条不等式，观测也是两个数，横向偏移 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 与航向偏差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>&#x003C8;</mi></mrow></math></math>。一次示教给出三个数，穿越点的两位坐标与方向 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C8;</mi><mi>j</mi></msub></mrow></math></math>，三者定一个穿越帧。待估的未知数是 0，配置的阈值是 5 个，横向阈值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mi>d</mi></msub></mrow></math></math>、航向阈值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mi>&#x003C8;</mi></msub></mrow></math></math>、判点距离 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x02113;</mi><mi>c</mi></msub></mrow></math></math>、后退次数上限 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></math>、松弛边界 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mi>r</mi></msub></mrow></math></math>。约束 2 条，观测 2 个，示教给 3 个，未知 0 个，这个方程组不漏也不冗余。</p>
+<p><mark>示教给 3 个数，配置给 5 个阈值，运行期没有待估量。</mark></p>
+<p>论文自己也做了一次“如果改成拟合会怎样”的对照。它用 1470 次接近的日志拟合了一条 logistic 边界，权重是每 10 厘米 −0.85、每 10 度 −0.05。零航向误差时这条边界落在 27.5 厘米，五折准确率 76.6%，而配置的判据当分类器只有 61.3%。它把这条拟合放在附录当诊断，没有换掉阈值。这个选择值得记住，判据要能被现场工程师复述，拟合出来的边界不能。</p>
+<h3>3.2 路线坐标系里的局部重规划</h3>
+<p>运行时的坐标系是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo>&#x0002C;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math></math> 是沿路线的弧长，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></math> 是横向偏移。这个选择让“绕开障碍”和“回到线上”变成同一个量的两个方向，候选曲线也就有了统一的参数化。<mark>候选只改横向偏移，绕行与回线由此共用一个参数。</mark>每条候选是在当前走廊里生成的一条横向平移曲线，五次多项式给出平滑的横向位移，末端回到下一个目标。</p>
+<p>候选的代价是式 (5)。</p>
+<div class="eq"><span class="eqn">(5)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>J</mi><mi>j</mi></msub><mo>&#x0003D;</mo><msub><mi>w</mi><mi>o</mi></msub><msub><mi>&#x003C1;</mi><mi>j</mi></msub><mo>&#x0002B;</mo><msub><mi>w</mi><mi>f</mi></msub><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>w</mi><mi>l</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>d</mi><mi>j</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0002B;</mo><msub><mi>w</mi><mi>s</mi></msub><mo stretchy="false">&#x0007C;</mo><msub><mi>d</mi><mi>j</mi></msub><mo>&#x02212;</mo><msub><mi>d</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02212;</mo><msub><mi>w</mi><mi>p</mi></msub><msub><mi>f</mi><mi>j</mi></msub><mo>&#x0002B;</mo><msub><mi>w</mi><mi>b</mi></msub><mrow><mn mathvariant="bold">1</mn></mrow><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mi>d</mi><mi>j</mi></msub><msub><mi>d</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow></mrow></msub><mo>&#x0003C;</mo><mn>0</mn><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002E;</mo></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C1;</mi><mi>j</mi></msub></mrow></math></math> 是候选足迹到障碍的接近度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>j</mi></msub></mrow></math></math> 是候选上自由空间所占比例，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>j</mi></msub></mrow></math></math> 是这条候选的横向偏移，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">v</mi></mrow></mrow></msub></mrow></math></math> 是上一拍选中的偏移。六项各管一件事。第一项罚贴障碍，第二项罚不自由，第三项罚偏离中心线，第四项罚偏移跳变，第五项奖励自由比例高，第六项罚左右换边。规划器还会直接拒掉起步处自由段太短的候选。</p>
+<p>三件套在这里可以点清。初值来自上一拍保留的候选，锚点跨拍持久，所以一次横向机动不会被重置。驱动它的残差是足迹在局部网格上的扫掠结果，加上接近度与自由比例。兜底的是硬约束加后备搜索。走廊边界与绕行许可以把偏移限死；不许绕行的段落，比如楼梯上，候选只有存下来的那条线；允许绕行处再挂一个有界的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>&#x00041;</mi><mo>&#x0002A;</mo></msup></mrow></math></math> 搜索当后备。前瞻是 3.5 米，下一个目标落进这个范围时，所有候选都要在最后一米内把偏移收回零。再加一条切换裕度，避免两拍之间来回跳。</p>
+<h3>3.3 闸门只在落台前判一次</h3>
+<p>这是全文的核心。每个落台事件存一个穿越帧，位置 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>j</mi></msub></mrow></math></math> 与方向 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C8;</mi><mi>j</mi></msub></mrow></math></math>，外加拿一段接近窗，起点是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>j</mi></msub><mo>&#x02212;</mo><mn>1</mn><mspace width="0.167em" /><mi>&#x0006D;</mi></mrow></math></math>，终点是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>&#x0002B;</mo><msub><mi>a</mi><mi>j</mi></msub></mrow></math></math>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>j</mi></msub></mrow></math></math> 是穿越点的弧长，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>b</mi><mi>j</mi></msub></mrow></math></math> 是台前直道的长度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>j</mi></msub></mrow></math></math> 是台后的长度。实地配置是台前 2.0 米、台后 1.0 米，第一处落台因为净空只留 0.7 米。窗口里做两件事，前向指令压到接近速度，转向点从至少 1.0 米外收到前方 0.5 米。窗口外看远处，窗口内盯近处。</p>
+<p>然后在固定弧长处判一次，位置是穿越点前 0.7 米。</p>
+<div class="eq"><span class="eqn">(7)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>G</mi><mi>j</mi></msub><mo>&#x0003D;</mo><mrow><mn mathvariant="bold">1</mn></mrow><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><mspace width="0.167em" /><mo stretchy="false">&#x0007C;</mo><msub><mi>d</mi><mrow><mi>j</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><msub><mi>&#x003B4;</mi><mi>d</mi></msub><mtext>&#x000A0;</mtext><mo>&#x02227;</mo><mtext>&#x000A0;</mtext><mo stretchy="false">&#x0007C;</mo><mi>&#x00394;</mi><msub><mi>&#x003C8;</mi><mrow><mi>j</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><msub><mi>&#x003B4;</mi><mi>&#x003C8;</mi></msub><mspace width="0.167em" /><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x003B4;</mi><mi>d</mi></msub><mo>&#x0003D;</mo><mn>0.10</mn><mspace width="0.167em" /><mi>&#x0006D;</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mtext>&#x000A0;</mtext><msub><mi>&#x003B4;</mi><mi>&#x003C8;</mi></msub><mo>&#x0003D;</mo><msup><mn>10</mn><mo>&#x02218;</mo></msup><mo>&#x0002E;</mo></mrow></math></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mrow><mi>j</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub></mrow></math></math> 是当前位姿在穿越帧里的横向偏移，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><msub><mi>&#x003C8;</mi><mrow><mi>j</mi><mo>&#x0002C;</mo><mi>t</mi></mrow></msub></mrow></math></math> 是航向偏差。判完按式 (8) 分五支。</p>
+<pre class="flow"><code>在落台 j 的检查点（弧长 s_j 减 0.7 米）读 d 与 Δψ
+若 |d| ≤ 0.10 米 且 |Δψ| ≤ 10 度   → 直接过台
+否则若 |d| ≤ 0.10 米 且 |Δψ| &gt; 10 度 → 原地转向 ψ_j，再判一次
+否则若 |d| &gt; 0.10 米 且 n &lt; 2        → 后退 0.3 米，重新接近
+否则若 n = 2 且 |d| ≤ 0.25 米        → 放行，靠最后 0.7 米的紧跟踪收余差
+否则                                → 停在原地</code></pre>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></math> 是这处落台已经用掉的后退次数，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x0003D;</mo><mn>2</mn></mrow></math></math>，松弛边界 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mn>0.25</mn></mrow></math></math> 米。<u>判据是横向偏移不超过 0.10 米、航向偏差不超过 10 度，在固定弧长上判一次。</u></p>
+<p>两个设计细节决定它能不能在重规划之后还活着。判据用存下来的穿越帧，不用当时那条曲线，所以局部改道不会把判据改掉。判据只在固定弧长处触发一次，所以它是一道一次性关卡，机器人如果从检查点之后就位，这次就不判了。论文在式 (8) 下面明说了这一条。</p>
+<p>为什么是 0.7 米，论文没给推导，给的是数据。判点之前的 0.7 米还在接近窗里，紧跟踪能把航向收回来，收不回横向偏移；判点之后到台前只剩 0.7 米，不足以再攒出一次修正。这个分工在结果里能看到，判点处的航向误差权重接近于零，横向偏移才是决定项。</p>
+<p>代价也在这里。闸门一旦拒绝，机器人要么原地转，要么退 0.3 米重来，时间是实数。运动学仿真里从注入偏移到完成过台的平均时间从 4.2 秒涨到 11.3 秒。</p>
+<h3>3.4 观测替换与回归</h3>
+<p>有两处地方这篇愿意相信存下来的东西，不愿意相信实时感知。</p>
+<p>一处是地形先验。在选定的台阶段、落台段，以及落台步态区间之后的 1.5 米内，规划器不吃实时网格，改吃从存下来的路线高程做出的高度图。论文在 4.1 节给的理由是，自己走过的地面不该被一张过于保守的网格判成不可通行。实测这条路线上，实时障碍感知只在 58% 的里程上生效，其余里程交给先验。</p>
+<p>另一处是回归。机器人停住或者离开线之后，做法是往前走，同时把转向点指向存下来的线上前方一点。护栏有两条，连续 20 秒没有 0.5 米进展就停住，离线超过 1.5 米也停住。机器人日志里那次端到端运行进了四次回归状态，每次 2 秒内恢复跟踪，全程没进过停住状态。</p>
+<p>这节要你记住的是，入口判据钉在弧长上，重规划改不动它。</p>
+<h2>四、结果</h2>
+<p>论文把证据分成四层，各有各要回答的问题。运动学仿真问入口几何落在阈值里的比例，因子试验问哪个机制贡献了多少，接触仿真问会不会摔，实地日志问真实赛道上能不能跑完。四层的条件不同，数字不能混着比。</p>
+<h3>4.1 入口几何</h3>
+<p>条件先写清。运动学仿真跑实地编译出来的那条参考，三个落台按路线顺序各过一遍，每个落台前注入一次偏移。横向用 0、正负 0.1、正负 0.3、正负 0.4 米，航向用 0、正负 7.5、正负 22.5、正负 30 度，组合成 49 个格子，每臂 147 条过台记录。路线几何、步态计划、观测、指令与反馈模型在每一臂里都一样。</p>
+<div class="scroll"><table><thead><tr><th>偏移注入位置</th><th>常规跟踪</th><th>加接近窗</th><th>再加闸门</th></tr></thead><tbody><tr><td>落台前 2.4 米</td><td>95.9%</td><td>100%</td><td>100%</td></tr><tr><td>1.6 米</td><td>81.0%</td><td>100%</td><td>100%</td></tr><tr><td>1.2 米</td><td>46.3%</td><td>100%</td><td>98.6%</td></tr><tr><td>0.76 米</td><td>22.4%</td><td>47.6%</td><td><strong>100%</strong></td></tr><tr><td>0.76 米，叠加 0.03 米与 1 度位姿噪声</td><td>24.1%</td><td>46.0%</td><td><strong>88.6%</strong></td></tr><tr><td>0.76 米，阈值减半到 5 厘米与 5 度</td><td>9.5%</td><td>31.3%</td><td>100%</td></tr><tr><td>0.76 米，换成机器人自己跑过的那条参考</td><td>46.9%</td><td>55.8%</td><td>100%</td></tr></tbody></table></div>
+<p>（表 3，运动学仿真，每格 147 条记录，噪声行 735 条）</p>
+<p>一行一行往下看，值得读的是三条。窗口和闸门的分工按扰动到达的时间切开。扰动早到 1.2 米以上，接近窗自己就能把姿态收回来，闸门几乎不额外贡献。扰动晚到 0.76 米，窗口只剩 47.6%，闸门补到 100%。这解释了为什么两者都得留。第二，闸门在 1.2 米那一行反而掉到 98.6%，有一次 rollout 以停住收场，闸门会把本来能过的接近推成重试。第三，阈值减半之后闸门还是 100%，最差的一次过台只差 1.8 厘米和 4.4 度，147 条记录全部同时满足半量阈值，余量是宽的。</p>
+<p>噪声这一行是全文最实在的一格。0.03 米与 1 度的噪声加在导航核收到的位姿上，评分用真位姿，五个种子。88.6% 落在阈值内，比无噪声少 11.4 点。论文把这 735 条拆开说清楚，691 次到达落台的接近里 94.2% 在阈值内过台，5.5% 在两次后退之后停住，0.3% 出了阈值。停住的 38 次全部落在 0.3 米或 0.4 米的横向偏移上，更难的组合是大偏移加噪声，小偏移基本不受影响。</p>
+<p>还有一组数在表 2 的行里。把四个机制拆成 2 的 4 次方全因子，784 次 rollout、2352 条过台记录，闸门的主效应是 <strong>+64.5 点</strong>，单因素效应范围 +52.4 到 +71.4。速度上限 +8.3，紧跟踪窗 +7.3，落台后的路线先验窗 −0.2。单独开闸门不给窗口，是 93.9%。</p>
+<p>这一节最后一组数在验证判据本身。论文把 1470 次“有接近窗但没有闸门”的接近挑出来，用检查点处的真位姿回看结果。满足式 (7) 的 350 次，全部在阈值内过台，无噪声 274 次全成，有噪声 76 次全成。不满足的 1120 次里，50.8% 也过了。</p>
+<p><mark>被闸门接受的 350 次接近没有一次失败，被它拒掉的那 1120 次里有一半本来能成。</mark></p>
+<p>这就是保守内估计的实证含义。判据不追高召回，它追“说行就一定行”。代价写在拒绝率上，白拒换来的是重试的时间和 5.5% 的停住。巡检场景里这个取舍合算，一次摔的代价远大于二十次重试。</p>
+<h3>4.2 接触物理里会不会摔</h3>
+<p>运动学仿真只算几何，不算摔。接触仿真用两个自己训练再冻结的策略，J3100 与 stairs 1150，在 MuJoCo 里跑，与机器人上的出厂步态是两套东西。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>去掉对齐</th><th>保留对齐</th></tr></thead><tbody><tr><td>180 次爬升里摔倒</td><td>9</td><td><strong>0</strong></td></tr><tr><td>交接时航向误差中位数</td><td>28.1°</td><td>5.2°</td></tr><tr><td>10 度以内的交接</td><td>37 / 180</td><td>180 / 180</td></tr><tr><td>从侧推到交接的中位耗时</td><td>2.2 秒</td><td>3.8 秒</td></tr></tbody></table></div>
+<p>（表 20，288 次接触仿真，12 个种子，五个台阶区，0.76 米前侧推 0.2 到 0.6 米）</p>
+<p>两臂的差别来自一段很短的代码。保留对齐的那一臂在每段台阶之前先摆正到存下来的方向，容差 6 度，然后才把控制权交给台阶策略。去掉的只是这一段，交接点照样按弧长触发。摔倒从 9 降到 0，论文给的检验是 p 等于 0.004。差异集中在一处，它到台阶时本来斜 50 度，36 次里摔 9 次，摆正之后 36 次全成，另外四个区两臂都是 144 次全成。</p>
+<p>台阶策略的入口剖面单独扫过一遍。378 次接触仿真、604 次交接，交接处航向误差 5 度以内通过率 98.7%，超过 25 度掉到 32.7%。把闸门那两个阈值当分类器用，界内通过率 98.1%（265/270，没有一次摔），界外 72.2%（241/334，25 次摔）。这条曲线和入口集的假设对得上。</p>
+<p>落台就没这么漂亮。0.32 米高的石笼落台，2925 个入口铺满网格，闸门界内摔倒率 5.3%（12/225），界外 12.3%（333/2700），p 等于 0.001。成功率却只差 5.5 点，61.8% 对 56.3%，p 等于 0.12。大约三分之一的入口在台沿上卡住，二十秒内既没上去也没摔。</p>
+<p>这组数对搬运性判断最有用。闸门在台阶上买到的是安全，在落台上买到的也是安全，成功率基本没动。原因不难猜，落台的第一道坎是能不能挂上去，姿态只是其中一项。</p>
+<h3>4.3 被推离之后回不回得来</h3>
+<p>条件。接触仿真，八个定好的路段，23 个种子，其中 20 个在开跑前就固定，共 1280 次执行。在 8 米进度或路段长度 40% 处，如果地面有效就侧推 1.2 米。评分按两条规则都算，比赛规则是机身碰到 0.25 米的航点圆盘，基准规则是中心进 0.20 米，基准规则的圆盘面积小 36%。</p>
+<div class="scroll"><table><thead><tr><th>处理方式</th><th>比赛规则完成率</th><th>基准规则完成率</th><th>终端离线路平均距离</th></tr></thead><tbody><tr><td>停住</td><td>0.4%</td><td>0%</td><td>1.11 米</td></tr><tr><td>默认的转向加侧移</td><td>61.4%</td><td>44.4%</td><td>0.28 米</td></tr><tr class='hl'><td>前进加转向（本文）</td><td><strong>75.9%</strong></td><td><strong>56.8%</strong></td><td><strong>0.14 米</strong></td></tr><tr><td>同一批单元未受扰</td><td>78.0%</td><td>55.2%</td><td>0</td></tr></tbody></table></div>
+<p>（表 14 与表 17，241 个三臂都受扰的单元）</p>
+<p>最干净的一句话在这里。1.2 米侧推后，226 次里 226 次先回到走廊内，再谈完成率；停住那一臂做到 2 次。<mark>1.2 米推离之后的完成率回到未受扰水平，到下一个航点只多花 1.6 秒。</mark></p>
+<p>推离距离有上限，这个上限是设计出来的。0.3 到 1.2 米，回归后的完成率都在未受扰水平的 3.4 点以内。1.5 米触发了 1.5 米的安全规则，218 次里 104 次直接停住；1.8 米全部停住。这条规则是一把双刃剑，它挡住越推越远的发散，也把 1.5 米以上的努力清零。</p>
+<p>箱子实验更值得看，因为它暴露了回归的反面。0.45 米×0.50 米×0.55 米的测试箱放在开阔段，横向偏 0、0.3、0.6、0.9 米。偏 0.3 与 0.6 米时回归让完成率升到 65.2% 与 60.9%（停住臂 35.9% 与 34.8%）。箱子正压在路线上，走廊里没有通道，完成率掉到 9.2%，因为回归而继续往前推，184 次里有 154 次撞上箱子且没有进展。楼梯上更糟，箱子偏 0.3 米那一档 46 次全摔。</p>
+<h3>4.4 实地</h3>
+<p>比赛日的数是这些。270.9 米、28 段、29 个航点、3 处落台、十种以上地形，人跟道具在每次跑之间会变。最终版本跑了六次，六次全部自主完成，每次都按顺序碰到 29 个航点。全地形巡逻任务第三名，全部赛道 2999 份有效初赛提交，该任务的决赛队伍里只有它全程自主。<mark>同一份路线包，站点上没有训练，六次全是它跑出来的。</mark></p>
+<p>前一晚的端到端日志更细。29 个航点 386.6 秒，平均 0.70 米每秒。第一处落台（0.22 米）第一次接近差了 <strong>0.16 米</strong>，超过 0.10 米的界，闸门拒绝，后退，回来差 0.01 米，过台时最大偏移 0.07 米。第二处（0.25 米）一次通过，偏 0.03 米。第三处（0.39 米）在检查点原地转，漂到 0.15 米，后退一次，过台偏 0.05 米。26 次换步态请求全部确认，22 条速度流全部来自导航节点。</p>
+<figure><img src="figs/2611.25788-fig5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　论文图 5。(a) 存下来的路线按步态上色，标出三处落台与最陡的地面。早一版把落台当航点，两次全速跑都卡在第一处；最终版把落台存成事件加闸门，29 个航点 387 秒，全程没停过。(b) 第一处落台的日志，上半是横向偏离存下来的线的距离，虚线是正负 0.10 米的界，下半是前向指令。第一次在 0.16 米被拒，后退，第二次在 0.07 米内过台。(b) 里三张视频帧是同一套动作在第三处落台的现场记录。</figcaption></figure>
+<p>表 11 那六行是这份工作里最诚实的一段，它把失败按时间顺序排出来。落台当航点的三行，1.67 米每秒的速度下机器人到航点就贴着台面转向下一个点，转向指令打满，停在原地 11 秒。改成事件之后第一行还是失败，对齐到了 0.05 米以内，可过台速度 0.4 米每秒上不去。把速度上限提到 0.7 米每秒，下一行就过了。同一天行走速度从 1.0 提到 1.67 米每秒也是一步步试出来的，理由是平台的时间戳在高速下偶尔对不齐。没有一处重新训练。</p>
+<figure><img src="figs/2611.25788-fig2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　论文图 2。(a) 存下来的路线按存下来的步态上色，29 个航点，菱形是三处落台事件，起点到终点 271 米。(b) 机器人按路线顺序出现在每个航点上，编号颜色跟着该处的路线颜色走。这张图交代的是这条路线的地形种类，石阶、草坡、干塘底、石笼落台都在其中。</figcaption></figure>
+<h3>4.5 路线准备与观测选择</h3>
+<p>还有一组实验在问，中心线该怎么准备、规划器该看什么。四个配置共用一个执行器与同一套通道字段，差别只在中心线的来源和观测来源。</p>
+<div class="scroll"><table><thead><tr><th>配置</th><th>700 次有效任务里的完成率</th><th>记录到的摔倒</th></tr></thead><tbody><tr><td>存下来的路线加路线先验</td><td>40.7%</td><td>350</td></tr><tr><td>同一条路线改用实时感知</td><td><strong>62.6%</strong></td><td>172</td></tr><tr><td>走廊里重规划最短路径</td><td>44.0%</td><td>330</td></tr><tr><td>换成体质感知风险图（RB-TRG）</td><td>43.6%</td><td>324</td></tr></tbody></table></div>
+<p>（表 22，每配置 700 次，七个任务，标称与位姿噪声两种条件）</p>
+<p>最短路径与风险图这两条基线换掉的只是中心线的坐标，段端点与其他执行字段原样保留。实时感知比它们高 18.6 与 19.0 点，配对区间不含零。</p>
+<p>这张表里有一个对本文不利的格子。全程吃路线先验的那条配置只有 40.7%，比实时感知低 21.9 点，摔倒数还多一倍。本文在实地用的不是这条配置，实地的做法是只在台阶段与落台窗口吃先验，其余 58% 的里程吃实时感知。表 22 里的先验臂是全程先验，与实地配置不是一回事，论文没有明说这一层。</p>
+<p>还有一个反向证据论文自己写进了附录。同一套结构性比较换执行环境之后，排序翻了。macOS 上先验参考是 70.4%，实时感知低 7.4 点；换到 Linux 重跑同样的源，先验参考 51.9%，实时感知反过来高 18.5 点；再换新种子，先验 48.1%，实时感知高 11.1 点。论文把三批分开报，理由是执行环境与种子集不同。三批不能合并，合并会得出相反的结论。</p>
+<p>建图路线本身也跑不通。赛前用同一张点云地图加官方航点序列，写了两个栅格规划器。联合搜索格子和步态的那个能给 29 段里的 26 段出解，前提是把以前有轨迹经过的格子清成可通行；去掉这个覆盖只剩 13 段，再加 0.4 米体宽净空只剩 4 段。25 处失败里有 20 处是航点格子本身在地图里不可通行。地图的 0.1 米格子只有 51% 已知，31% 是直接观测到的。</p>
+<p>这节要你记住的是，几何靠闸门，安全靠对齐，可恢复性靠回归。</p>
+<h2>五、局限</h2>
+<p>论文自己承认的，按原文顺序列。</p>
+<ol><li>换路线要重来。原文的说法是新路线要新示教加重新编译，已有落台的地形变了要重录那一段。走廊宽度与容差属于配置改动，可以不动记录。</li></ol>
+<ol><li>闸门保守，代价是时间。重试把平均过台时间从 4.2 秒推到 11.3 秒，被拒的接近里 50.8% 本来能成。论文把“从每次运行的日志里学闸门区域，少拒好入口”列为下一步。</li></ol>
+<ol><li>噪声下会停住。两次后退之后仍有 5.5% 停在原地，全部集中在 0.3 与 0.4 米的横向偏移；闸门看的是带噪位姿，691 次里有 2 次出阈值。</li></ol>
+<ol><li>规则做不了的判断。哪个技能接下一个、眼前这个障碍能不能踩过去，现在靠显式规则；在杂乱环境里这些会变成语义问题，论文说打算蒸馏成一个小型板载模型。</li></ol>
+<ol><li>证据面窄。一个场地、一台机器人、一条赛道；接触仿真只在一个重建场景上；出厂步态的入口限值没有测过，原文写的是 we have no such tests for the factory gaits。这句话要紧，它意味着 0.10 米与 10 度这两个阈值是从平台行为里估出来的，不是标定出来的。</li></ol>
+<ol><li>日志缺航向。机载日志没有航向通道，只报横向偏移，所以机器人上唯一能核的是横向那一维。</li></ol>
+<p>编者的补充分三段，论文未将其列为局限。</p>
+<p>第一段关于检查点。闸门的保证只覆盖机器人走到检查点的那一刻，不覆盖它怎么走到。原文明确写了从检查点之后就位的不判。位姿噪声下触发判据读的是带噪的路线进度，691 次里有 1 次错过那 8 厘米的触发窗。这是一次性关卡，不是闭环收敛。如果重规划把机器人送到检查点侧后方，或者定位在那一刻跳了一下，判据就空过。改动方向是把一次性判定改成窗口内的持续收敛，第七节再提。</p>
+<p>第二段关于技能本身。整套方法的有效性建立在入口集不随时间漂移上。轮胎磨损、载重变化、地面湿滑、光照变化都会让同一套步态在同一处落台上的入口集变形，而存下来的那次穿越还是那次穿越，闸门还是那个闸门。<mark>闸门保的是当年成功的那个位置，技能漂移它看不见。</mark> 论文自己的数给了提示，落台策略在闸门界内仍有三分之一的入口在台沿卡住，5.3% 摔。闸门修不了本来就临界的技能，它只保证机器人站在当年成功的那个位置上。</p>
+<p>第三段关于那六次。比赛规则是机身碰到 0.25 米的圆盘，基准规则是中心进 0.20 米，基准规则的圆盘面积小 36%。六次全成是在比赛规则下计的，同一批仿真数据换成基准规则，完成率从 75.7% 掉到 57.1%。这不是说成绩有水分，赛场规则就是赛场规则，只是搬到自己项目上时要按自己的评分口径重算。</p>
+<p>这节要你记住的是，闸门只覆盖检查点那一刻，不覆盖技能的漂移。</p>
+<h2>六、我的评价</h2>
+<p>做得对的，有四件。</p>
+<p>问题命名准。“碰撞无解不等于能过台”指出了一个真实的责任真空，规划器交出一条线，技能要一个集合，中间没人负责。工程上这种真空最贵，它平时不出错，只在现场出错。</p>
+<p>存什么和配什么分开，还做成表。这是可审计的设计，出问题能定位到是记录错了还是阈值配错了。多数系统论文到不了这一层。</p>
+<p>单变量因子试验加比特级一致的对照组。全关与全开两臂与旧诊断的输出完全一致，最大差是 0，这是很硬的复现性证据。</p>
+<p>判据的审计。1470 次接近、350 次接受全部成功，用日志反过来验证判据，比再刷一个成功率有用。</p>
+<p>存疑的，也有四件。</p>
+<p>100% 这个数有点自证。闸门的设计就是不合格就重来直到合格，在确定性运动学仿真里它当然能到 100%，除非停住。有信息量的是停住率、重试耗时间和噪声下的 88.6%。读者只记住 100%，会高估这套东西。</p>
+<p>10 度这个阈值缺少直接依据。判点处航向误差在拟合里权重接近零，因为最后 0.7 米能把它收掉；交接处的接触实验却说航向是最要紧的变量，98.7% 对 32.7%。两件事不矛盾，前提是判点与交接点隔着 0.7 米。论文没有把这两个位置的关系讲透，读者容易把它们当成一个。</p>
+<p>主结果里最能说明事件这个抽象的，是 −0.2 点的路线先验窗和 93.9% 的单独闸门。抽象的价值主要在把判据钉在弧长上、让它活过重规划，性能增量主要来自阈值加拒绝重试。这个判断是我的，论文没有这样拆。</p>
+<p>实地证据是 n 等于 1。一条赛道、一台机器人、六次。六次全成的统计意义有限，它证明这套东西能跑通，不能证明它稳定。</p>
+<p>它想走去哪，写在讨论里。把闸门区域从日志里学出来，把语义规则蒸馏成小模型，多机共享路线时怎么分段落与窄口通行。</p>
+<p><mark>它是工程纪律，不是新算法。把哪个量该被记下来、哪个量该被判一次说清楚，本身就是贡献。</mark></p>
+<p>这节要你记住的是，可搬走的是那几条纪律，算法搬不走。</p>
+<h2>七、可以接着做什么</h2>
+<ol><li>把一次性判定改成窗口收敛。现在的判据是过点判一次，改成一个 0.7 米内的收敛控制器，横向偏移与航向做终端约束，失败判据从过点不合格变成窗口末仍不合格。这能接到 MPC 的终端约束上，也能吃掉从检查点之后就位不判这个洞。</li></ol>
+<ol><li>在线监测入口集漂移。每次过台的成败与入口姿态都在日志里，把（d, Δψ, 成败）做成在线更新的分类边界，配合论文拟合出的 27.5 厘米边界，可以得到随车况变化的阈值。风险是闭环自证，需要独立的摔倒标注。</li></ol>
+<ol><li>按自己的评分口径重定阈值。0.10 米与 10 度是平台相关的。换机器人第一件事应该是在自己的落台上扫一遍入口网格，像附录 N 那样扫 2925 个入口，再定阈值。</li></ol>
+<ol><li>长周期重复性实验。巡检场景的真问题是第 100 次、第 500 次还成不成。论文只跑了六次。这类实验便宜，价值高，能直接暴露入口集漂移。</li></ol>
+<ol><li>先验与实时的配比。论文的实地配置是 58% 实时加台阶段先验，表 22 说全程先验只有 40.7%。哪个区间该吃先验可以当成优化问题，而不是配置常量。</li></ol>
+<ol><li>回归与没有通道的情形。箱子正压在路线上时，回归让机器人往前推到撞箱子。缺一条“回归失败就换策略”的判断，比如连续两次回归没有净进展就退回上一层规划。</li></ol>
+<ol><li>多机。窄口通行与路线分段在讨论里被提到，没有任何实验。共享一条示教路线时，入口事件是所有机器人的公共约束，这会引出排队与让行的新问题。</li></ol>
+<p>这节要你记住的是，能接着做的地方都在一次性判据的边界上。</p>
+<div class="fine">以上七条是写完这篇之后的即时联想，没有做实验，没有查证过相关工作是否已经做过，只当选题线索。</div>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>轮腿机器人</td><td>轮子加腿的平台，平地靠轮子，台阶靠腿</td></tr><tr><td>入口集</td><td>一套步态能成功起步的那片位姿与速度</td></tr><tr><td>事件</td><td>路线上的一处地形过渡记录，含位置、方向、步态区间</td></tr><tr><td>步态区间</td><td>沿路线划出的一段，这段里请求某套步态</td></tr><tr><td>位姿噪声</td><td>加在定位位姿上的高斯扰动，0.03 米与 1 度</td></tr><tr><td>穿越帧</td><td>事件里存的落台位置与方向，闸门在它里面算偏差</td></tr><tr><td>接近窗</td><td>落台前后的一段路线，窗内减速并盯近处</td></tr><tr><td>闸门</td><td>检查点上按两个阈值判一次，不过就重试</td></tr><tr><td>松弛边界</td><td>后退次数用尽后的放宽上界，0.25 米</td></tr><tr><td>路线先验观测</td><td>用存下来的路线高程替代实时网格</td></tr><tr><td>回归</td><td>偏离路线后往前走，把转向点指回线上</td></tr><tr><td>冻结技能库</td><td>不训练、不改造的步态集合</td></tr><tr><td>体扫检查</td><td>沿路线扫 0.9×0.5 米足迹查净空</td></tr><tr><td>任务平衡完成率</td><td>每个任务与每种条件等权的完成率</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/1907.00520" target="_blank" rel="noopener">Teach-Repeat-Replan</a><span style="color:var(--ink3);font-size:13px">　arXiv:1907.00520　它把不完美的示教轨迹修成平滑可行参考并按未建图障碍重规划，本文不重算曲线，只存落台的穿越帧并用两维阈值判一次</span></li><li><a href="https://arxiv.org/abs/2211.02047" target="_blank" rel="noopener">Along Similar Lines (Sehn et al.)</a><span style="color:var(--ink3);font-size:13px">　arXiv:2211.02047　它在曲线坐标里跟踪并对偏离示教路径加连续惩罚，本文把入口做成离散事件，偏离是被拒绝重来而不是被罚</span></li><li><a href="https://arxiv.org/abs/2504.17901" target="_blank" rel="noopener">Task and Skill Planning (Hedegaard et al.)</a><span style="color:var(--ink3);font-size:13px">　arXiv:2504.17901　它做层次规划并插入运动规划把机器人送到黑箱技能能启动的构型，本文用一次示教给出入口集的保守内估计</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.25788" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.25788） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
+</div></body></html>

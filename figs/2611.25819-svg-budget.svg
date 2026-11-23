@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .ttl{fill:#1b1b1f;font-size:16px;font-weight:700}
+    .lb{fill:#1b1b1f;font-size:13.5px;font-weight:700}
+    .ld{fill:#6b6b78;font-size:11px}
+    .vl{fill:#1b1b1f;font-size:13.5px;font-weight:700}
+    .an{fill:#3d3d47;font-size:11.5px}
+    .ax{fill:#6b6b78;font-size:11px}
+    .note{fill:#4a4a55;font-size:11.5px}
+    .b1{fill:#dbe6f0;stroke:#8fb0cc;stroke-width:1.4}
+    .b2{fill:#f7e8d2;stroke:#d9ab6a;stroke-width:1.4}
+    .b3{fill:#e7efe1;stroke:#9dbb8a;stroke-width:1.4}
+    .tick{stroke:#c9c4bb;stroke-width:1}
+  </style>
+
+  <text class="ttl" x="30" y="34">1.13 秒的去向（IPD 测试集，四视一场的均值）</text>
+
+  <!-- 行 1 稀疏 TSDF 重建 -->
+  <text class="lb" x="30" y="92">稀疏 TSDF 重建</text>
+  <text class="ld" x="30" y="110">四视深度与彩色积进块哈希网格</text>
+  <rect class="b1" x="250" y="72" width="330" height="44" rx="4"/>
+  <text class="vl" x="592" y="100">0.837 s</text>
+  <text class="an" x="660" y="92">这是节拍的大头</text>
+  <text class="an" x="660" y="110">随采集体积与视数走</text>
+
+  <!-- 行 2 前向 + 聚类 + 分类 -->
+  <text class="lb" x="30" y="162">前向 + 聚类 + 分类</text>
+  <text class="ld" x="30" y="180">热图裁剪、PTv3、DBSCAN、类别众数</text>
+  <rect class="b2" x="250" y="142" width="86" height="44" rx="4"/>
+  <text class="vl" x="348" y="170">0.217 s</text>
+  <text class="an" x="660" y="162">随留下来的前景点数走</text>
+  <text class="an" x="660" y="180">不做固定基数降采样</text>
+
+  <!-- 行 3 批量 SVD -->
+  <text class="lb" x="30" y="232">批量闭式解</text>
+  <text class="ld" x="30" y="250">每物体一次 3×3 SVD，整场批处理</text>
+  <rect class="b3" x="250" y="212" width="31" height="44" rx="4"/>
+  <text class="vl" x="293" y="240">0.079 s</text>
+  <text class="an" x="660" y="232">每物体一次 3×3 分解</text>
+  <text class="an" x="660" y="250">整场一次批量做，量级可忽略</text>
+
+  <!-- 坐标轴 -->
+  <line class="tick" x1="250" y1="282" x2="645" y2="282"/>
+  <line class="tick" x1="250" y1="276" x2="250" y2="288"/>
+  <text class="ax" x="244" y="304">0</text>
+  <line class="tick" x1="329" y1="276" x2="329" y2="288"/>
+  <text class="ax" x="321" y="304">0.2</text>
+  <line class="tick" x1="408" y1="276" x2="408" y2="288"/>
+  <text class="ax" x="400" y="304">0.4</text>
+  <line class="tick" x1="487" y1="276" x2="487" y2="288"/>
+  <text class="ax" x="479" y="304">0.6</text>
+  <line class="tick" x1="566" y1="276" x2="566" y2="288"/>
+  <text class="ax" x="558" y="304">0.8</text>
+  <line class="tick" x1="645" y1="276" x2="645" y2="288"/>
+  <text class="ax" x="637" y="304">1.0</text>
+  <text class="ax" x="668" y="304">时间（秒）</text>
+
+  <!-- 脚注 -->
+  <text class="note" x="30" y="342">三项相加 0.837 + 0.217 + 0.079 = 1.133，与原文报的 1.13 秒一致。</text>
+  <text class="note" x="30" y="366">原文的说法是，随箱内件数增长的只有 DBSCAN 与批量分解两处，其余各段只随留下来的点数走。</text>
+  <text class="note" x="30" y="390">同一条流水线在 ROBI 上是 1.02 秒，体素细到 0.5 毫米，采集体积更小，变的正是第一格。</text>
+</svg>

@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.06308.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.06308.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">SLAM 与状态估计 · 论文精读</div>
@@ -67,9 +67,9 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>图 2 是论文给的两个模块。上图是锚点，下图是回环。</p>
-<figure><img src="figs/2611.06308-fig2a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2(a)</b>　参考子图与当前子图各有一串检索帧，SALAD 挑最像的一对，联合 VGGT 推理给出相对尺度，一条边就从 S_0 跨到 S_i。原来那条重叠链一格没动，跨视角的旋转与平移没有写进图。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig2a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2(a)</b>　参考子图与当前子图各有一串检索帧，SALAD 挑最像的一对，联合 VGGT 推理给出相对尺度，一条边就从 S_0 跨到 S_i。原来那条重叠链一格没动，跨视角的旋转与平移没有写进图。</figcaption></figure>
 <p>锚点这一侧的关键在两张图各自只贡献一个数。SALAD 在两串帧里挑一对，这一对再跑一次两图推理，得到的相对尺度作为一条一维观测挂在标量图上。原来的重叠链照旧，所以锚点是往图上加一条长边，不是改已有边的权重。</p>
-<figure><img src="figs/2611.06308-fig2b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2(b)</b>　历史与当前各取三帧，中心那一对是被检索到的重访，两侧各一帧是邻域对。三对各自跑一次两图推理，再一起做跨对变换一致性检查，通过之后只给中心对的两个节点 X_h 与 X_q 加一条鲁棒 Sim(3) 因子。邻域对不出边。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig2b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2(b)</b>　历史与当前各取三帧，中心那一对是被检索到的重访，两侧各一帧是邻域对。三对各自跑一次两图推理，再一起做跨对变换一致性检查，通过之后只给中心对的两个节点 X_h 与 X_q 加一条鲁棒 Sim(3) 因子。邻域对不出边。</figcaption></figure>
 <p>回环这一侧的关键在证据与边被拆开了。<mark>三对图一起决定采纳与否，但只有中心对生成一条边</mark>，邻域对不变成额外的回环观测，也不引入辅助节点。</p>
 <p>图注里还有一句容易漏，邻域对的索引是示意性的。三对图的时间间隔由两帧半径决定，图里画的距离不代表真实帧数。</p>
 <p>把图上的环节与论文章节对上，排成一张表。</p>
@@ -78,7 +78,7 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <p>图 2 里没写出来的两件事，读的时候要补上。</p>
 <p>第一件是时间顺序。一个子图处理完，才轮到它去尝试锚点，所以锚点是随建图顺序一个个加上去的，不是最后一次性补的。回环同理，候选要等当前子图建完才检索。</p>
 <p>第二件是资格。锚点从子图 6 开始试，回环要求子图索引间隔至少四，这两条说的是同一件事，太近的子图之间的连接不算非局部信息。前面那几个子图只有重叠链，锚点还插不进去。</p>
-<figure><img src="figs/2611.06308-svg-stages.svg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左边两条支路都以 SALAD 选图开头，橙色那条落到标量尺度图，蓝色那条落到 Sim(3) 校正图。中间三个图自上而下是尺度、SL(4) 位姿、Sim(3) 位姿，箭头上的标注是上一个图交给下一个图的量。右边是输出。图里没有画成一个大目标函数，因为论文明确说这是分阶段优化。</figcaption></figure>
+<figure><img src="figs/2611.06308-svg-stages.svg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左边两条支路都以 SALAD 选图开头，橙色那条落到标量尺度图，蓝色那条落到 Sim(3) 校正图。中间三个图自上而下是尺度、SL(4) 位姿、Sim(3) 位姿，箭头上的标注是上一个图交给下一个图的量。右边是输出。图里没有画成一个大目标函数，因为论文明确说这是分阶段优化。</figcaption></figure>
 <p>这一栏目常看的五件事，在这篇里的分布不太均匀，先把位置交代清楚，免得读到后面找不到。</p>
 <div class="scroll"><table><thead><tr><th>必读项</th><th>落在哪</th><th>这篇怎么落</th></tr></thead><tbody><tr><td>状态量怎么选</td><td>3.1 节</td><td>每个子图一个标量尺度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mn>0</mn></msub></mrow></math></math> 固定。刻意排除绝对尺度、锚点给出的跨视角位姿、重力</td></tr><tr><td>可观性的账</td><td>3.1 节与 3.5 节到 3.7 节</td><td>无重访时尺度只有链一条通路。锚点不加任何质量门，靠 0.1 的权重兜底</td></tr><tr><td>初始化</td><td>3.10 节</td><td>尺度由检索对加联合推理给，重力没有任何人给，初值是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mn>0</mn></msub></mrow></math></math> 为 1 与单位相似尺度</td></tr><tr><td>漂移与回环</td><td>3.5 节到 3.8 节</td><td>三对图一致性检验，秩、符号、位置误差全过才采纳，采纳后只连中心对</td></tr><tr><td>评价口径</td><td>4.1 节</td><td>一次全局 Sim(3) 对齐之后的位置 ATE，成功率不定义，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi></mrow></math></math> 只计采纳数</td></tr></tbody></table></div>
 <blockquote><p>📌 <strong>控制视角</strong>　分阶段是有代价的。尺度一旦在第一阶段定了，第二阶段的位姿残差不会回头改它。位姿一旦在第二阶段定了，第一阶段的尺度误差也不会被位姿纠正。这条耦合被论文主动切断了，换来的好处是两个模块可以各自做消融，坏处是误差不能互相兜底。表 IV 里辅助子图那条路把每条回环经一个两图子图接进原系统，在 Apartment 上从只开锚点的 0.140 掉到 0.505 米。这个对比里同时变了三样东西，分阶段只是其中之一，所以它只能算一条不反对分阶段的证据。</p></blockquote>
@@ -103,7 +103,7 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <h3>3.3 谁选图，谁给尺度</h3>
 <p>锚点这一步的顺序是先用描述子选图，再用几何量尺度。</p>
 <p>SALAD 在子图 0 与子图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math> 之间给所有图像对排序，取描述子距离最小的那一对。这一步只用到描述子，不用几何。</p>
-<figure><img src="figs/2611.06308-fig1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　上半是动机。(a) 里两个相距很远、没有视觉重叠的视角各自看到一把椅子，同一类别不同实例，尺寸可比。这是论文说的隐式语义几何直觉，图里的物体是示意。(b) 是实际构造。SALAD 选出这一对图，联合 VGGT 推理给出相对尺度，再取两次推理的点范数比。一条边从 S_0 跨到 S_i，原来的重叠链保留，跨视角旋转与平移不施加。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　上半是动机。(a) 里两个相距很远、没有视觉重叠的视角各自看到一把椅子，同一类别不同实例，尺寸可比。这是论文说的隐式语义几何直觉，图里的物体是示意。(b) 是实际构造。SALAD 选出这一对图，联合 VGGT 推理给出相对尺度，再取两次推理的点范数比。一条边从 S_0 跨到 S_i，原来的重叠链保留，跨视角旋转与平移不施加。</figcaption></figure>
 <p>三条规矩写死了这个参考端。参考永远是子图 0，不换。没有描述子阈值，选出来就用。没有回退到别的历史子图的机制，选不出来就没有锚点。尝试从 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>6</mn></mrow></math></math> 开始，此后每完成一个子图试一次。</p>
 <p>没有阈值这件事有一个直接后果。最像的一对也可能并不像，系统仍然会用它，因为论文没有准备回退路径。锚点这一侧的保护只有 3.4 节那个 0.1 的权重与 Huber 核。</p>
 <p>选出来的这一对图再跑一次两图 VGGT 推理。这一步的目的只有一个，把两张图放进同一个重建，让它们共享一个尺度。</p>
@@ -231,14 +231,14 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <p>权重扫描做在四条序列上，取了 0、0.05、0.1、0.25、0.5、1、2 七个值。响应跟序列有关，0.25 在 Corridor 上更好，在 Indoor 与 LaMAR 上比 0.1 差，Rosbag 上几乎不动。所以报出来的实验一律用预先定好的 0.1，不做逐序列调。</p>
 <h3>4.5 图 3，局部尺度误差长什么样</h3>
 <p>图 3 是一个事后的尺度诊断，用同一批普通子图预测与匹配好的尺度图重画。</p>
-<figure><img src="figs/2611.06308-fig3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　三条长序列各两条色带，上条不加锚点，下条加锚点。横轴是参考轨迹上的行进距离，单位米，不是时间。色标是带符号的局部对数尺度误差，蓝为负，橙为正，白为接近零，三条序列共用一套对称对数色标。右侧 RMS 按不加锚点到加锚点的顺序给出。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　三条长序列各两条色带，上条不加锚点，下条加锚点。横轴是参考轨迹上的行进距离，单位米，不是时间。色标是带符号的局部对数尺度误差，蓝为负，橙为正，白为接近零，三条序列共用一套对称对数色标。右侧 RMS 按不加锚点到加锚点的顺序给出。</figcaption></figure>
 <p>定义是这样的。对子图 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math>，设 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>i</mi></msub></mrow></math></math> 是估计与参考的相机中心距离之比的中位数，只统计参考间距不小于 0.1 米的位姿对。误差取 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>e</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003B1;</mi><msub><mi>c</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B1;</mi></mrow></math></math> 是整条轨迹一次全局 Sim(3) 对齐的尺度，局部子图不单独缩放。</p>
 <p>三个 RMS 都降了。LaMAR 从 0.407 到 0.129，Corridor 从 0.265 到 0.171，ADVIO 02 从 0.879 到 0.670。</p>
 <p>子图数是 64、20、34，首尾两个子图都留着。序列两端还残留的颜色说明改善在子图之间并不均匀。</p>
 <p>三条的色带形状不一样。LaMAR 那一组加锚点之后整条明显变白，只剩两端还有一点颜色。Corridor 的误差集中在中段，加锚点把那一段压浅，两端变化不大。ADVIO 两条带子都偏花，改善体现在整体变浅，并非某一段彻底消失。</p>
 <p>这个诊断用相机中心位移当尺度的代理量，所以局部形变与参考误差也会进到数里。论文也说了，这是最终的、单次运行的轨迹，不是因果在线估计。</p>
 <p>图 4 是同一件事在轨迹上的样子。LaMAR 的 B0 与 B1，一次全局 Sim(3) 对齐之后叠在参考上，ATE 从 7.948 到 1.622 米。</p>
-<figure><img src="figs/2611.06308-fig4.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　灰虚线是参考，深色虚线是不加锚点的 B0，实线是加锚点的 B1。圆圈与方块标出起点与终点。横轴与纵轴都是米，取自参考轨迹的坐标系，两条估计轨迹各自做过一次全局 Sim(3) 对齐。上半段的分叉是尺度累积误差最明显的地方。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig4.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　灰虚线是参考，深色虚线是不加锚点的 B0，实线是加锚点的 B1。圆圈与方块标出起点与终点。横轴与纵轴都是米，取自参考轨迹的坐标系，两条估计轨迹各自做过一次全局 Sim(3) 对齐。上半段的分叉是尺度累积误差最明显的地方。</figcaption></figure>
 <h3>4.6 表 IV，检验与连接分开比</h3>
 <p>表 IV 的上半是同一批候选上的计数，下半是轨迹精度。</p>
 <div class="scroll"><table><thead><tr><th>项目</th><th>Apartment</th><th>Cubicle</th><th>Office</th></tr></thead><tbody><tr><td>候选池</td><td>2</td><td>4</td><td>9</td></tr><tr><td>单对图像匹配通过</td><td>2</td><td>2</td><td>2</td></tr><tr><td>短序列检验通过</td><td>1</td><td>2</td><td>1</td></tr><tr><td>只有锚点</td><td>0.140</td><td>0.043</td><td><strong>1.500</strong></td></tr><tr><td>锚点加辅助子图回环</td><td>0.505</td><td>0.175</td><td>3.370</td></tr><tr><td>锚点加直接回环（Full）</td><td><strong>0.118</strong></td><td><strong>0.033</strong></td><td>1.508</td></tr></tbody></table></div>
@@ -249,11 +249,11 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <p>辅助子图那条路把每条回环通过一个两图子图、用原来的 SL(4) 连接机制接进图。直接那条路用 3.9 节那套鲁棒 Sim(3) 校正图。三行数摆在一起看，Apartment 从 0.505 到 0.118，Cubicle 从 0.175 到 0.033，Office 从 3.370 到 1.508。前两个场景里辅助子图那条路连只有锚点的 0.140 与 0.043 都不如。</p>
 <p>论文自己给这条对比加了限定，两个变体在状态表示与鲁棒处理上也不同，所以它比的是完整的连接管线，不是单看图的拓扑。</p>
 <p>图 5 是端到端的回环对照，锚点关掉，Cubicle 场景。</p>
-<figure><img src="figs/2611.06308-fig5.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　两个面板都用 152 个键帧，都做了一次全局 Sim(3) 对齐到录制的 COLMAP 参考，坐标轴一致，ATE 是三维均方根误差。(a) 基线 0.212 米，(b) 只开本文回环模块 0.042 米。两个管线分别采纳四条与两条回环，所以这是端到端对照，不是固定回环的消融。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig5.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　两个面板都用 152 个键帧，都做了一次全局 Sim(3) 对齐到录制的 COLMAP 参考，坐标轴一致，ATE 是三维均方根误差。(a) 基线 0.212 米，(b) 只开本文回环模块 0.042 米。两个管线分别采纳四条与两条回环，所以这是端到端对照，不是固定回环的消融。</figcaption></figure>
 <p>图 5 的数字在正文里是 0.2125 到 0.0419，降 80.3%。</p>
 <p>图 6 是定性结果，用的是 INS 数据集的 NTU Indoor 序列，不在那十七条里，也不报 ATE。</p>
-<figure><img src="figs/2611.06308-fig6a.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6(a)</b>　基线在 NTU Indoor 上的稠密点图。走廊两端有压缩与重复的结构，段与段之间的错位看得出来。</figcaption></figure>
-<figure><img src="figs/2611.06308-fig6b.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6(b)</b>　两个模块都开之后的稠密点图。论文的描述是被压缩与重复的结构减少，走廊的布局更连贯。这一组只有定性，没有误差数字。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig6a.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6(a)</b>　基线在 NTU Indoor 上的稠密点图。走廊两端有压缩与重复的结构，段与段之间的错位看得出来。</figcaption></figure>
+<figure><img src="figs/2611.06308-fig6b.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 6(b)</b>　两个模块都开之后的稠密点图。论文的描述是被压缩与重复的结构减少，走廊的布局更连贯。这一组只有定性，没有误差数字。</figcaption></figure>
 <h3>4.7 运行时</h3>
 <p>吞吐在一张 NVIDIA L20 上量，稠密图导出关掉。B0 与 Full 用同一批预选键帧与同一份实现，串行跑，各重复三次。</p>
 <p>TUM room 有 186 个键帧。B0 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>9.138</mn><mi>&#x000B1;</mi><mn>0.097</mn></mrow></math></math> 键帧每秒，Full 是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>8.026</mn><mi>&#x000B1;</mi><mn>0.095</mn></mrow></math></math> 键帧每秒，处理时间从 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>20.356</mn><mi>&#x000B1;</mi><mn>0.216</mn></mrow></math></math> 秒到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>23.177</mn><mi>&#x000B1;</mi><mn>0.274</mn></mrow></math></math> 秒。</p>
@@ -335,5 +335,5 @@ arXiv:2611.06308 · 2026-11-09 · 精读约 34 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2601.19887" target="_blank" rel="noopener">VGGT-SLAM 2.0</a><span style="color:var(--ink3);font-size:13px">　arXiv:2601.19887　端到端对比基线；表 I 的 Baseline 是它在共同 16 键帧协议下的重跑，论文说明对方发表的 TUM 结果用 32 帧子图</span></li><li><a href="https://arxiv.org/abs/2503.11651" target="_blank" rel="noopener">VGGT</a><span style="color:var(--ink3);font-size:13px">　arXiv:2503.11651　被复用的前馈几何模型，本文在它上面补尺度锚定与序列一致回环</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.06308" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.06308） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

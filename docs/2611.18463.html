@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.18463.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.18463.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">隐私与安全 · 论文精读</div>
@@ -53,7 +53,7 @@ arXiv:2611.18463 · 2026-11-16 · 精读约 22 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>图 1 是整条流水线，画法本身就是这篇的论点。三个虚线框从上到下排开，每个框的边界不是装饰。</p>
-<figure><img src="figs/2611.18463-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　最上面一个虚线框是信任前端，C 注解经 Clang 归一化成 LLVM IR 再解析进 Vellvm 的 AST。中间绿框是 Rocq 覆盖的 IR 段。最下面虚线框是条件式后端，一直延伸到二进制与有限界分析。</figcaption></figure>
+<figure><img src="figs/2611.18463-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　最上面一个虚线框是信任前端，C 注解经 Clang 归一化成 LLVM IR 再解析进 Vellvm 的 AST。中间绿框是 Rocq 覆盖的 IR 段。最下面虚线框是条件式后端，一直延伸到二进制与有限界分析。</figcaption></figure>
 <p>中间那个绿框里有一条先查后改的路。第一次 <code>VellSCT</code> 跑在原 IR 上，接受就原样输出，图上的红字写的是 safe 与 keep module unchanged。不接受才往左走，先推断安全标签，再插入 MSF 操作，然后在新 IR 上再跑一次 <code>VellSCT</code>，失败就拒绝输出。这个「先查，查不过才改，改完再查」的顺序很要紧，它让检查器成为唯一的把关人，插入算法只是尽力而为。</p>
 <p>底下那个虚线框从后端一直画到二进制评估，旁边写的是 Spectector 的有限界分析与本机功能测试。这一格没有算进被证明的范围，里面的每一条都要靠假设接上去。</p>
 <p>把环节与章节对上，排成一张表。</p>
@@ -88,7 +88,7 @@ arXiv:2611.18463 · 2026-11-16 · 精读约 22 分钟</div>
 <p>有一个细节必须靠 <code>freeze</code> 兜住。分支条件可能是 poison，poison 上分支是未定义行为。所以插入的写法是先 <code>freeze i1</code> 出一个具体的布尔，然后分支与 <code>set_msf</code> 都用这一个冻结后的值。检查器验的就是这个固定搭配，不认别的 <code>freeze</code> 用法。</p>
 <h3>3.4 一次插入长什么样</h3>
 <p>图 2 给的是两个 IR 函数的对照，比任何文字都清楚。</p>
-<figure><img src="figs/2611.18463-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　左栏 (a) 的返回值是公开的，load 结果必须保护，图上画全了 flag 操作、共享的冻结守卫与入口视图。右栏 (b) 的 load 结果只进一次加法与一次写秘密内存的 store，到不了公开观测，不需要保护负载，也省去了入口地址硬化。</figcaption></figure>
+<figure><img src="figs/2611.18463-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　左栏 (a) 的返回值是公开的，load 结果必须保护，图上画全了 flag 操作、共享的冻结守卫与入口视图。右栏 (b) 的 load 结果只进一次加法与一次写秘密内存的 store，到不了公开观测，不需要保护负载，也省去了入口地址硬化。</figcaption></figure>
 <p>左栏 <code>lookup</code> 的入口先 <code>init_msf</code> 拿到 <code>%m0</code>，紧接着三个 <code>protect</code> 得到 <code>%p0</code>、<code>%i0</code>、<code>%n0</code>。这三个叫入口视图，作用是让指针与两个长度在推测执行里也是公开版本。随后 <code>icmp</code> 用 <code>%i0</code> 与 <code>%n0</code> 比大小，<code>freeze</code> 出 <code>%g</code>，分支走 <code>%g</code>。<code>yes</code> 块里 <code>set_msf(%m0, %g, true)</code> 得到 <code>%m1</code>，用 <code>%p0</code> 算地址，<code>load</code> 出 <code>%v</code>，再 <code>protect(%v, %m1)</code> 得到 <code>%r</code> 并返回。<code>no</code> 块里 <code>set_msf(%m0, %g, false)</code> 得到 <code>%m2</code>，直接返回 0。</p>
 <p>右栏 <code>compute</code> 长得朴素得多。同样有 <code>icmp</code>、<code>br</code>、<code>gep</code>、<code>load</code>，<code>%v</code> 进一次 <code>add</code> 变成 <code>%x</code>，然后 <code>store</code> 到 <code>%out</code>。图注原话是 no protection needed for <code>%v</code>。理由在于 <code>%v</code> 从来没有走到公开观测上，写进秘密内存的那一次写不构成泄漏通道，值没有出去。左栏里 <code>%v</code> 走到 <code>ret</code>，返回值是公开的，所以必须护。</p>
 <p>两栏放一起看，选择性这件事才有具体形状。同一个 <code>load</code> 指令，在左栏是必须付的费用，在右栏可以整条省掉。区分它们的是这个值往后走到哪里，与指令本身的形状无关。</p>
@@ -218,5 +218,5 @@ step 6  后端 lowering            不可溢出的 MSF 寄存器，入口 fence<
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2502.03203" target="_blank" rel="noopener">FSLH</a><span style="color:var(--ink3);font-size:13px">　arXiv:2502.03203　把选择性加固与终极加固统一成「灵活 SLH」并给出机械化相对安全保证；本文给的是检查器可靠性加参考插入器的架构保持，不证相对安全</span></li><li>Ultimate SLH<span style="color:var(--ink3);font-size:13px">　做加载后加固加保护变时间指令，但编译器变换本身没有被机器验证；本文把「插得对不对」交给独立检查器</span></li><li>Jasmin 上对 Spectre v1 的密码类型系统<span style="color:var(--ink3);font-size:13px">　normal 与 speculative 双标签加类型状态，载体是寄存器显式的 Jasmin；本文要在 SSA 汇合、poison、指针来源这些编译器内部概念上重做</span></li><li>Blade<span style="color:var(--ink3);font-size:13px">　transient 与 stable 类型加最小割放置，宿主是 Cranelift 与 WebAssembly；本文求的是掩码个数最小，放置用启发式另有独立复核者</span></li><li>LightSLH<span style="color:var(--ink3);font-size:13px">　用抽象解释加不动点自己决定插哪里；本文把「插哪里」交给类型推断、「插得对不对」交给独立检查器</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.18463" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.18463） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

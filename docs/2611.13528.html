@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.13528.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.13528.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">SLAM 与状态估计 · 论文精读</div>
@@ -57,7 +57,7 @@ arXiv:2611.13528 · 2026-11-16 · 精读约 22 分钟</div>
 <p>在线轨 O1 跑 IESKF，观测有三路，点到面残差来自 ikd-Tree 里的点云地图，光度残差来自在线高斯地图，惯导来自 IMU 预积分。它只做一件事，估位姿并按五通道契约把关键帧写进档案。五通道是矫正后的图像、雷达投出的稀疏深度、动态掩膜、矫正后的世界系点云、位姿。</p>
 <p>离线轨 O2 读这份档案。先做位姿与地图的交替优化，把位姿与高斯参数一起洗一遍。再做全局重建，从精化后的档案重新初始化高斯模型，解除在线那几条预算约束，交出最终的 3DGS 模型。</p>
 <p>旁路 O3 是外参标定。它是独立进程，每套传感器算一次，算完的结果同时喂给 O1 与 O2。旁路 O4 是重定位。跟踪丢失时被唤醒，拿查询图去匹配重定位数据库，得到粗位姿，再从高斯地图渲一张 RGB-D 做精化，最后把位姿交回前端。</p>
-<figure><img src="figs/2611.13528-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　在线轨 O1 跑 IESKF，对着紧凑的高斯跟踪参考，关键帧按五通道契约进档案。离线轨 O2 读档案，先交替优化位姿与地图，再从精化结果重初始化成最终 3DGS 模型。O3 是独立的外参标定，O4 是跟踪丢失时才走的重定位旁路，精化后的位姿交回前端。</figcaption></figure>
+<figure><img src="figs/2611.13528-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　在线轨 O1 跑 IESKF，对着紧凑的高斯跟踪参考，关键帧按五通道契约进档案。离线轨 O2 读档案，先交替优化位姿与地图，再从精化结果重初始化成最终 3DGS 模型。O3 是独立的外参标定，O4 是跟踪丢失时才走的重定位旁路，精化后的位姿交回前端。</figcaption></figure>
 <p><mark>两条主轨之间只有一个接口，就是关键帧档案</mark>。档案带原子写与版本号，写进去的东西在离线阶段被当成只读输入。这个切分值得停一下，因为它决定了离线阶段能改什么、不能改什么。能改的是位姿与高斯参数，不能改的是外参与五通道里的图像、深度、掩膜、点云。外参一旦写进档案就是常量。</p>
 <p>把图上的环节与论文章节对上，排成一张表。</p>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>外参标定</td><td>§3.2 前段</td><td>13 段各 12 秒的雷达点云与图像、支架几何给的初值</td><td>固定的雷达相机外参</td></tr><tr><td>在线建模</td><td>§3.3</td><td>雷达点云、图像、IMU 原始测量</td><td>十五维误差状态的位姿、五通道关键帧</td></tr><tr><td>位姿与地图交替优化</td><td>§3.2 后段</td><td>关键帧档案、固定外参</td><td>精化位姿、精化高斯图</td></tr><tr><td>全局重建</td><td>§3.4</td><td>精化后的关键帧档案</td><td>最终 3DGS 模型</td></tr><tr><td>重定位</td><td>§3.5</td><td>查询图像、重定位数据库</td><td>粗位姿、精位姿</td></tr></tbody></table></div>
@@ -114,7 +114,7 @@ arXiv:2611.13528 · 2026-11-16 · 精读约 22 分钟</div>
 <h3>4.1 六条序列与一台八卡机器</h3>
 <p>六条序列，一条自采五条公开。自采是九十秒的室内展厅，雷达是 RoboSense Airy 96，相机是 DECXIN-3007V1，IMU 是雷达内置的，与雷达共时间基准，关键帧 837。CBD 与 Retail 是 FAST-LIVO2 数据集里的户外场景，Bright 是同一数据集里的室内屏墙，三条都用 Livox Avia 加 MV-CA013-21UC。hku_campus 来自 R3LIVE，室内走廊，1958 个关键帧，是六条里最长的一条。tuhh_day_04 来自 MCD，户外大校园，Ouster OS1-64 加 RealSense D455b 加外置 VN200。</p>
 <p>图 2 是自采那套支架的装配关系，三个传感器的相对位置与倾角都在上面。这些尺寸同时也是 3.1 节标定初值的来源。</p>
-<figure><img src="figs/2611.13528-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　自采平台的三个传感器。RoboSense Airy 96 雷达装在上方，DECXIN-3007V1 彩色相机在下方，雷达相对相机上移 28 毫米并下倾 20 度，相机相对雷达前移 25 毫米。IMU 是雷达内置的那一颗，与雷达共用时间基准。</figcaption></figure>
+<figure><img src="figs/2611.13528-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　自采平台的三个传感器。RoboSense Airy 96 雷达装在上方，DECXIN-3007V1 彩色相机在下方，雷达相对相机上移 28 毫米并下倾 20 度，相机相对雷达前移 25 毫米。IMU 是雷达内置的那一颗，与雷达共用时间基准。</figcaption></figure>
 <p>自采这条序列的外参由 3.1 节那套方法在 13 段专用标定段上估出，之后固定。另外五条公开序列直接用数据集发布的外参做重建与重定位，因为它们的专用标定数据没有公开。标定模块在公开序列上的验证是切同一批 bag 做的，用发布的外参当初始值。</p>
 <p>评价口径三项。渲染质量用 PSNR 与 SSIM，两个都是常见指标，PSNR 按式 2 由均方误差算，SSIM 按式 3 由局部均值、方差与协方差算，两个式子原文都给了标准形式。</p>
 <div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">P</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">R</mi></mrow><mo>&#x0003D;</mo><mn>10</mn><msub><mi>log</mi><mrow><mn>10</mn></mrow></msub><mfrac><mrow><msubsup><mi>I</mi><mrow><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow></mrow><mn>2</mn></msubsup></mrow><mrow><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">S</mi><mi mathvariant="normal">E</mi></mrow></mrow></mfrac></mrow></math></math></div>
@@ -137,7 +137,7 @@ arXiv:2611.13528 · 2026-11-16 · 精读约 22 分钟</div>
 <p>表 6 是离线重建的最终状态，六条序列的 PSNR 分别是 <strong>30.31、33.83、34.07、32.89、30.31、28.09 dB</strong>，SSIM 在 0.901 到 0.957 之间。</p>
 <p>表 7 是同批关键帧的配对比较。每条序列的所有关键帧按序号一一配对，不做采样。<strong>6632 对里离线全赢，逐帧差 14.26 到 19.93 dB，胜率 100%</strong>。</p>
 <p>图 3 给出自采序列的渲染示例，是最终全局模型在训练视图上的输出。</p>
-<figure><img src="figs/2611.13528-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　自采展厅序列在标定精化并全局重建之后的训练视图渲染。这些视角来自最终的全局 3DGS 模型，用于展示高频外观细节被恢复的程度。</figcaption></figure>
+<figure><img src="figs/2611.13528-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　自采展厅序列在标定精化并全局重建之后的训练视图渲染。这些视角来自最终的全局 3DGS 模型，用于展示高频外观细节被恢复的程度。</figcaption></figure>
 <p>这个差距大得反常。PSNR 差 15 dB 意味着均方误差差三十倍，不是调参能解释的量级。论文自己做了归因，把落差拆成两块。</p>
 <p>逐条看这 6632 对，差距的排序与在线水位不重合。最大的两条是 CBD 的 19.93 dB 与 Retail 的 19.50 dB，都在户外，一条是高楼立面一条是临街带行人。hku_campus 是 17.11 dB。最小的是 tuhh_day_04 的 14.26 dB 与自采的 14.39 dB，Bright 居中在 14.96 dB。这四条里两条是户外大场景、两条是室内小场景，没有一条能按户外室内分。真要排序，差距大的那几条恰好是纹理密、结构细的场景，在线阶段的视场窗口在那里漏掉的东西最多。</p>
 <p>第一块是在线阶段的遗忘。同一张在线模型，对刚看过的帧渲染能到 21.8 到 27.2 dB，对冻结尾部的模型再渲一遍只剩 13.2 到 17.9 dB。这一块掉 6 到 14 dB，是在线机制本身的账。</p>
@@ -147,7 +147,7 @@ arXiv:2611.13528 · 2026-11-16 · 精读约 22 分钟</div>
 <h3>4.5 与 Gaussian-LIC2 的差距怎么读</h3>
 <p>表 8 是同一条 bag 上的对照。六条序列的领先量是 <strong>+5.38、+7.08、+8.03、+8.78、+9.43、+12.29 dB</strong>，最小在 hku_campus，最大在自采序列。原文的写法是全胜，区间 5.4 到 12.3 dB。</p>
 <p>图 4 把这条差距放到四个序列上直看。每行一条序列，取一个对齐过的关键帧，四列依次是真值图、我们的在线地图、我们的全局重建、Gaussian-LIC2 的地图。逐格 PSNR 都按原生分辨率算，我们对自己的关键帧真值，对方对它自己同一位姿的真值。三组数的区间是 10 到 16 dB、23 到 38 dB、14 到 34 dB。原文对这张图的说明是，上游地图把标牌与细结构糊掉了，全局重建把它们恢复回来。</p>
-<figure><img src="figs/2611.13528-f4.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　每行一条序列，取一个对齐过的关键帧，从同一批匹配位姿渲出四列。从左到右依次是真值相机图、我们的在线高斯地图（在线阶段结束时渲染）、我们的标定精化全局重建、上游 Gaussian-LIC2 的地图。逐格 PSNR 在原生分辨率上算，在线地图落在 10 到 16 dB，全局重建落在 23 到 38 dB，对方落在 14 到 34 dB。</figcaption></figure>
+<figure><img src="figs/2611.13528-f4.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　每行一条序列，取一个对齐过的关键帧，从同一批匹配位姿渲出四列。从左到右依次是真值相机图、我们的在线高斯地图（在线阶段结束时渲染）、我们的标定精化全局重建、上游 Gaussian-LIC2 的地图。逐格 PSNR 在原生分辨率上算，在线地图落在 10 到 16 dB，全局重建落在 23 到 38 dB，对方落在 14 到 34 dB。</figcaption></figure>
 <p>这张表有三个条件必须一起读。</p>
 <p>第一，分辨率不完全相同。CBD 我们是 1280×1024，Gaussian-LIC2 是 640×512 的 JPEG；hku_campus 我们是 1280×1024，对方 640×512；Bright 同样是 1280×1024 对 640×512。Retail、tuhh_day_04 与自采三条两边同分辨率。不同分辨率的图算 PSNR，本身就不是同一把尺。</p>
 <p>第二，位姿来源不同。我们用的是自己前端加离线精化的位姿，对方用的是它自己的位姿。表 8 最后一列记的是对方的轨迹漂移。CBD 是 0.029 米 / 7.10 度，Retail 是 0.035 米 / 0.55 度，Bright 是 0.321 米 / 2.80 度，hku_campus 是 0.048 米 / 4.23 度。tuhh_day_04 那一格写 tracking lost，自采那一格写 1.27 米 / 77 度并标了 drift。两条序列上基线自己就崩了。</p>
@@ -213,5 +213,5 @@ arXiv:2611.13528 · 2026-11-16 · 精读约 22 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2611.16172.html">无标签信号预训练加少量标注微调，CMP 去除率末段 RMSE 从 11.23 降到 9.32</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2507.04004" target="_blank" rel="noopener">Gaussian-LIC2</a><span style="color:var(--ink3);font-size:13px">　arXiv:2507.04004　连续时间 LIC 前端加增量 3DGS，在线跑，交出去的是运行结束时那张在线图；本文的最终图是离线重撒的</span></li><li><a href="https://arxiv.org/abs/2507.23273" target="_blank" rel="noopener">LIVE-GS</a><span style="color:var(--ink3);font-size:13px">　arXiv:2507.23273　用面元级回环维持在线全局一致，位姿精化只靠几何配准；本文的位姿由渲染损失驱动</span></li><li><a href="https://arxiv.org/abs/2504.09129" target="_blank" rel="noopener">Peng 等（粗位姿加噪点云）</a><span style="color:var(--ink3);font-size:13px">　arXiv:2504.09129　把内参、位姿、高斯参数放进一个带约束的优化里联合解，不把标定质量当重建质量的自变量；本文把它当自变量并做了剂量实验</span></li><li><a href="https://arxiv.org/abs/2408.14035" target="_blank" rel="noopener">FAST-LIVO2</a><span style="color:var(--ink3);font-size:13px">　arXiv:2408.14035　统一体素图加误差状态迭代卡尔曼的紧耦合 LIV 里程计，只出点云地图与位姿，没有高斯表达也没有离线重建段</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.13528" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.13528） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

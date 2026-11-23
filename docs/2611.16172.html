@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.16172.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.16172.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">自动化 · 论文精读</div>
@@ -61,7 +61,7 @@ arXiv:2611.16172 · 2026-11-16 · 精读约 23 分钟</div>
 <p>三段用的是同一个骨架。每段都是先把序列切成 patch，过一层 patch 嵌入，再进 Transformer 编码器。区别在编码器后面接什么。</p>
 <p>蓝色那一段接的是 K 个线性头，每个头回归一个代理目标。图上画了三个方框，标着 Proxy Target 1、Proxy Target 2、一直到 Proxy Target K，中间用省略号省掉。这里的 K 在正文里是 192，等于三个视图各 64 个目标。</p>
 <p>橙色那一段接的是池化，池化之后再分两个线性头，一个出低速模式的 MRR，一个出高速模式的 MRR，下面挂一个 Loss。绿色那一段与橙色同构，只是输入换成测试数据，没有 Loss。</p>
-<figure><img src="figs/2611.16172-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左列是产线视角，CMP 工序出传感器信号，AI 方案给出 MRR 预测，再交给 APC。右列三块分别是自监督预训练、微调与推理，三块共用 patch 嵌入与 Transformer 编码器，区别在后面的头。图上预训练那一段画了 K 个线性头，正文里 K 是 192。</figcaption></figure>
+<figure><img src="figs/2611.16172-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左列是产线视角，CMP 工序出传感器信号，AI 方案给出 MRR 预测，再交给 APC。右列三块分别是自监督预训练、微调与推理，三块共用 patch 嵌入与 Transformer 编码器，区别在后面的头。图上预训练那一段画了 K 个线性头，正文里 K 是 192。</figcaption></figure>
 <p>读这张图有一处容易读错。橙色那一格里，池化之后分出两个头，看着像一个模型同时出两种速度的结果。正文写的不是这样，两个速度模式各有一个独立模型，分别用预训练权重初始化，再分别微调，学习率与批大小都不一样。图上是把两套东西画在同一格里省地方。</p>
 <p>还有一处值得停一下。左列把 APC 画在 MRR 预测的下游，右列却没有一条箭头从预测走进 APC。这张图的边界就画在这里，预测交出去，控制不接。原文在结论里明写 APC 集成超出本文范围。</p>
 <h3>2.2 阶段与章节对上</h3>
@@ -154,7 +154,7 @@ for mode in [low_speed, high_speed]      # 两个独立模型
 <p>RQ1 分两步做。预训练用不带标签的训练序列，下游只用 10% 到 90% 的带标签序列，逐个比例与基线比。基线在同样的比例上训，条件相同。</p>
 <p>结论原文写得很保守。原话是 GREP 在部分标注受限的设定下误差更低，在多数标注比例上与基线相当，并且承认基线在某一个设定上明显更好。摘要里的说法是 competitive，加一句在某些情形下有改进。</p>
 <p><mark>这组结果全部在图 2 上，正文与摘要都没有给任何数值</mark>。原文给不出一个数，只有曲线。所以&quot;标注效率提升了多少&quot;这个问题，这篇论文答不出来，只能答&quot;在某些点上更低&quot;。</p>
-<figure><img src="figs/2611.16172-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　横轴是带标签训练数据的比例，从 10% 到 90%。纵轴是 RMSE，单位 nm/min。灰色一组是特征工程基线，粉色一组是 GREP，每组五条线对应五个信噪比，0、5、10、20、30 dB。每个点带误差棒。两条主线随标注比例上升一路下降，同一个比例上不同信噪比的线挤在一起。</figcaption></figure>
+<figure><img src="figs/2611.16172-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　横轴是带标签训练数据的比例，从 10% 到 90%。纵轴是 RMSE，单位 nm/min。灰色一组是特征工程基线，粉色一组是 GREP，每组五条线对应五个信噪比，0、5、10、20、30 dB。每个点带误差棒。两条主线随标注比例上升一路下降，同一个比例上不同信噪比的线挤在一起。</figcaption></figure>
 <p>这张图能读出来的东西有三样。</p>
 <p>第一样是标注比例的主效应远大于噪声的主效应。横轴从 10% 走到 90%，误差从十几掉到四附近；同一个横坐标上，五个信噪比的线彼此贴得很近。换句话说，多要标签比少要噪声有用得多。</p>
 <p>第二样是两组曲线在 30% 那一格分开，粉色在下；在 50% 那一格反过来，灰色在下。这与原文说的&quot;在某一个设定上基线明显更好&quot;对得上。</p>
@@ -168,7 +168,7 @@ for mode in [low_speed, high_speed]      # 两个独立模型
 <h3>4.4 时间漂移这一组有硬数字</h3>
 <p>RQ3 的做法是把训练数据限制在最早的一个时间段里，然后按时间把数据切成四段，逐段看误差。这个设定测的是模型与训练期的时间距离变远之后还能不能撑住。</p>
 <p>结论是 GREP 在四段上都低于基线，第三段降 16.6%，第四段降 17.0%。第四段的绝对值是 9.32 对 11.23，单位 nm/min。</p>
-<figure><img src="figs/2611.16172-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　横轴是四个按时间切分的时间段，纵轴是 RMSE，单位 nm/min。黑线是全监督基线，粉线是自监督的 GREP，两条线四点都带误差棒。第二段两条线都落到最低，第三段一起抬到最高，第四段基本持平。</figcaption></figure>
+<figure><img src="figs/2611.16172-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　横轴是四个按时间切分的时间段，纵轴是 RMSE，单位 nm/min。黑线是全监督基线，粉线是自监督的 GREP，两条线四点都带误差棒。第二段两条线都落到最低，第三段一起抬到最高，第四段基本持平。</figcaption></figure>
 <p>这张图上有一点比正文那两句百分比更值得看。<mark>第二段有一个很深的谷，两条线都掉到 5 附近，比第一段还低</mark>。第一段是训练期所在的那一段，按理说应当最容易，结果比第二段差。</p>
 <p>这个形状说明误差不是单调随时距上升的。四段的难度本身不一样，第二段那批片子可能工艺更稳，或者那段时间的工况更接近训练条件。原文没有解释这个谷，也没有给出每段的样本数。</p>
 <p>还有一点。四条线（两条曲线各四段）的间距从头到尾大致相当，第一段的差值已经与第三、第四段接近。换句话说，这个模型在训练期内的那一段就已经领先基线一截，领先幅度到后面的段并没有明显变大。</p>
@@ -243,5 +243,5 @@ for mode in [low_speed, high_speed]      # 两个独立模型
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2301.08871" target="_blank" rel="noopener">Ti-MAE</a><span style="color:var(--ink3);font-size:13px">　arXiv:2301.08871　掩码重建，要求还原带噪的具体数值；本文不做重建，直接回归固定高斯投影的目标值</span></li><li>随机数据投影器（Sui 等）<span style="color:var(--ink3);font-size:13px">　用随机初始化后不训练的网络当投影器造目标；本文换成固定高斯线性映射，每个目标只是序列的一个加权和</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.16172" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.16172） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>

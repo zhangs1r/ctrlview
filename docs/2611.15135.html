@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261116191855"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.15135.html?force=20261116191855" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.15135.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">机器人 · 论文精读</div>
@@ -50,7 +50,7 @@ arXiv:2611.15135 · 2026-11-16 · 精读约 23 分钟</div>
 <h2>二、总体结构</h2>
 <h3>2.1 四站的分法</h3>
 <p>图 1 是四站的全景。病人台车是一个 Vention 立柱，两台 UR5e 在两侧各成 45 度挂着，顶上一台 UR5 CB3。台车上还放着主计算机与一块安全继电器。支持塔是一台二手腹腔镜塔，显示器、光源、排烟、冲洗吸引泵、电外科主机都在上面。操作台有两个 Haply Inverse3 手柄，握把上加了 3D 打印的指套，前面一副 GOOVIS G3 Max 双目头显，脚下三个遥操作踏板加两个能量踏板。监控站只有启动、监视和一个停止按钮。</p>
-<figure><img src="figs/2611.15135-f1.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　病人台车带两条器械臂与一条内窥镜臂，支持塔放电外科与辅助设备，操作台给触觉输入与双目显示，监控站放停止按钮。</figcaption></figure>
+<figure><img src="figs/2611.15135-f1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　病人台车带两条器械臂与一条内窥镜臂，支持塔放电外科与辅助设备，操作台给触觉输入与双目显示，监控站放停止按钮。</figcaption></figure>
 <p>这套分法照抄了 da Vinci 与 dVRK 的物理布局，好处是买件、摆位、术语都有参照，坏处是把算力这一层藏进了台车，控制主机与记录主机是同一台机器。</p>
 <p>传感器、执行器、算力三样单独列出来，这一栏的读者最关心这三样能不能搬走。</p>
 <div class="scroll"><table><thead><tr><th>类别</th><th>具体件</th><th>关键参数</th><th>出处</th></tr></thead><tbody><tr><td>执行器</td><td>UR5e × 2（PSM）</td><td>6 DoF，关节速度接口 500 Hz</td><td>§II-A</td></tr><tr><td>执行器</td><td>UR5 CB3（ECM）</td><td>6 DoF，位置接口 125 Hz</td><td>§II-A</td></tr><tr><td>末端</td><td>da Vinci X/Xi 器械</td><td>绕杆滚转 1 + 腕俯仰 1 + 钳口 2，含单极与双极</td><td>§II-D</td></tr><tr><td>末端</td><td>12 mm 立体内窥镜</td><td>da Vinci Si 内窥镜，两个光路各接一台相机</td><td>§II-C</td></tr><tr><td>传感</td><td>FLIR Blackfly S BFS-U3-63S4C × 2</td><td>1536×1024 原始 Bayer，30 Hz，带设备时间戳</td><td>§II-C</td></tr><tr><td>传感</td><td>Haply Inverse3 × 2</td><td>手柄位置 500 Hz，姿态与按键走无线</td><td>§III-B</td></tr><tr><td>传感</td><td>霍尔元件 + 磁铁</td><td>钳口开合，约 90 ms 更新，台阶 4.7 度</td><td>§III-B, §VI</td></tr><tr><td>传感</td><td>头显在位传感器</td><td>只用来使能与冻结离合</td><td>§III-B</td></tr><tr><td>执行</td><td>ASG-300 电外科主机</td><td>单极与双极，踏板经自研能量转接</td><td>§II-A, §II-D</td></tr><tr><td>算力</td><td>单台计算机</td><td>Ubuntu 24.04 + 实时内核，型号未给</td><td>§II-B</td></tr><tr><td>安全</td><td>安全继电器 + 停止按钮</td><td>Category 2 停，三台臂同时停</td><td>§II-E</td></tr></tbody></table></div>
@@ -89,7 +89,7 @@ arXiv:2611.15135 · 2026-11-16 · 精读约 23 分钟</div>
 <p>正运动学用指数积写成</p>
 <div class="eq"><span class="eqn"></span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><mi>T</mi><mo>&#x0003D;</mo><msup><mi>e</mi><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mn>1</mn></msub><msub><mi>&#x003B8;</mi><mn>1</mn></msub></mrow></msup><mo>&#x022EF;</mo><msup><mi>e</mi><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mn>9</mn></msub><msub><mi>&#x003B8;</mi><mn>9</mn></msub></mrow></msup><mspace width="0.167em" /><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><msub><mi>T</mi><mn>0</mn></msub></mrow></math></math></div>
 <p>其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover accent="true"><mrow><mi>s</mi></mrow><mo>&#x0005E;</mo></mover><mi>i</mi></msub></mrow></math></math> 是第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></math> 个关节的旋量，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mrow /><mrow><mi>B</mi></mrow><mrow><mi>O</mi></mrow></msubsup><msub><mi>T</mi><mn>0</mn></msub></mrow></math></math> 是零位时 B 的位姿。关节 1 到 6 是 UR5e 的，7 是器械滚转，8 是腕俯仰，9 是钳口均值。该式在原文中无编号。</p>
-<figure><img src="figs/2611.15135-f2.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　关节 1 到 6 属于 UR5e，7 是器械滚转，8 是腕俯仰，9 是钳口均值。远心点帧 R 在杆的远端、关节 7 之前，z 轴沿杆。</figcaption></figure>
+<figure><img src="figs/2611.15135-f2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　关节 1 到 6 属于 UR5e，7 是器械滚转，8 是腕俯仰，9 是钳口均值。远心点帧 R 在杆的远端、关节 7 之前，z 轴沿杆。</figcaption></figure>
 <p>图 2 里有两件事要看准。R 在器械滚转之前，所以 R 的姿态不含关节 7 的转角，这是式 3 只含关节 1 到 6 的原因。杆上与远心点重合的那一点在 R 里距原点 λ，它只允许沿杆滑动。</p>
 <h3>3.3 三条约束行各挡什么</h3>
 <p>远心点帧 R 在杆的远端，z 轴沿杆。那一点在 R 里的速度是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mrow /><mrow><mi>R</mi></mrow></msup><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>p</mi></msub><mo>&#x0003D;</mo><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub><mo>&#x0002B;</mo><msub><mover><mrow><mi>&#x003C9;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub><mo>&#x000D7;</mo><mi>&#x003BB;</mi><msub><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>z</mi></msub></mrow></math></math>，其中 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003BD;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>&#x003C9;</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>R</mi></msub></mrow></math></math> 是 R 的线速度与角速度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mover><mrow><mi>e</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mi>z</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><msup><mo stretchy="false">]</mo><mrow><mi>&#x00054;</mi></mrow></msup></mrow></math></math>。要求它的 x 与 y 分量抵消杆相对远心点的实测偏移，得到两行</p>
@@ -156,7 +156,7 @@ arXiv:2611.15135 · 2026-11-16 · 精读约 23 分钟</div>
 <p>六名操作者各做一次录制的 FLS 取环任务，三名专家有两年以上手术机器人遥操作经验，三名新手没有。每人先练 5 分钟，任务是六个三角片用一把持针器夹起，在空中交给另一把，再放到对侧柱上，远心点开在腹腔镜训练箱的套管口，限时 300 秒。</p>
 <p>三名专家全部完成，93.2 到 144.8 秒，平均 <strong>121.5 秒</strong>，一次没掉。两名新手完成，162.1 与 219.1 秒；第三名到 300 秒时转过五个，视线内掉了一个。全程没有三角片掉出视野，碰撞监视一次都没有停臂。<mark>任务中的运动学远心点偏差与脚本运动时同量级</mark>，中位数 0.022 到 0.034 毫米，按每条臂每次试验算，最大 0.252 毫米。这一格是全文最有力的一处，说明远心点约束在人自由操作时也守住了。</p>
 <p>一名新手的试验因为手柄停止发送数据被排除，换了另一名新手重做。原文把这句写在实验设计里，没有展开。</p>
-<figure><img src="figs/2611.15135-f3.jpg?v=20261116191855" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　左边是缝合，右边是取环，关键帧自上而下按时间排列，外部相机拍摄。</figcaption></figure>
+<figure><img src="figs/2611.15135-f3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　左边是缝合，右边是取环，关键帧自上而下按时间排列，外部相机拍摄。</figcaption></figure>
 <p>缝合只有一名专家做了一次，两个持针器，缝在缝合垫上，原文定性为演示。图 3 左列是那一次的序列帧，右列是取环的序列帧。它能证明这台机器能双手配合完成缝合动作，不能证明缝合做得好，因为既没有针距也没有打结质量的量。</p>
 <p>这节要你记住的是，所有数字都在真机上，量具都是外部仪器。</p>
 <hr>
@@ -205,5 +205,5 @@ arXiv:2611.15135 · 2026-11-16 · 精读约 23 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2610.05792" target="_blank" rel="noopener">DASH</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.05792　把 da Vinci 器械接到人形与串联臂上，没有机器人内窥镜臂、没有能量器械、没有硬件同步；物理支点误差 3.37 毫米量级，但手到臂延迟 20.3 毫秒优于本文的 58 毫秒</span></li><li><a href="https://arxiv.org/abs/2603.08490" target="_blank" rel="noopener">开源腹腔镜研究平台</a><span style="color:var(--ink3);font-size:13px">　arXiv:2603.08490　有内窥镜臂并部署过学到的策略、含活体试验；本文只在自由空气里验，运动学远心点偏差 0.035 到 0.079 毫米更小</span></li><li><a href="https://arxiv.org/abs/2604.21017" target="_blank" rel="noopener">Open-H-Embodiment</a><span style="color:var(--ink3);font-size:13px">　arXiv:2604.21017　给的是医疗机器人数据规模而不是硬件平台，正好是本文想解决的数据瓶颈那一侧</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.15135" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.15135） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-16 19:18</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
 </div></body></html>
