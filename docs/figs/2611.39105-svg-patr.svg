@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="960" height="560" fill="#ffffff"/>
+
+  <text x="24" y="34" font-size="19" font-weight="700" fill="#1c2530">PATR 一次重分配里，机器人往哪儿搬</text>
+  <text x="24" y="58" font-size="13" fill="#3d4a58">三行地形类型的成功率不同，搬走的权重却按成功后剩余缺口的平方分</text>
+
+  <!-- column headers -->
+  <text x="30" y="92" font-size="12" fill="#7a8794">地形类型 k</text>
+  <text x="196" y="92" font-size="12" fill="#7a8794">成功率 sₖ</text>
+  <text x="300" y="92" font-size="12" fill="#7a8794">缺口 gₖ</text>
+  <text x="600" y="92" font-size="12" fill="#7a8794">被抽中的权重 gₖ²</text>
+
+  <line x1="24" y1="100" x2="936" y2="100" stroke="#d5dde5" stroke-width="1"/>
+
+  <!-- row A -->
+  <g>
+    <rect x="24" y="106" width="912" height="86" rx="6" fill="#f3f7fa"/>
+    <text x="34" y="136" font-size="13.5" fill="#1c2530">台阶</text>
+    <text x="34" y="158" font-size="11" fill="#7a8794">已过线，不参与重分配</text>
+    <text x="196" y="140" font-size="16" font-weight="700" fill="#2c5c86">0.86</text>
+    <text x="300" y="140" font-size="14" fill="#3d4a58">0</text>
+    <rect x="300" y="152" width="240" height="9" rx="4" fill="#e4ebf1"/>
+    <text x="600" y="140" font-size="14" fill="#3d4a58">0</text>
+    <text x="600" y="160" font-size="11" fill="#7a8794">永远留在主场</text>
+  </g>
+
+  <!-- row B -->
+  <g>
+    <rect x="24" y="200" width="912" height="86" rx="6" fill="#fdf6ec"/>
+    <text x="34" y="230" font-size="13.5" fill="#1c2530">独木桥</text>
+    <text x="34" y="252" font-size="11" fill="#7a8794">未过线</text>
+    <text x="196" y="234" font-size="16" font-weight="700" fill="#8a4a12">0.62</text>
+    <text x="300" y="234" font-size="14" fill="#3d4a58">0.18</text>
+    <rect x="300" y="246" width="240" height="9" rx="4" fill="#f6e6d4"/>
+    <rect x="300" y="246" width="77" height="9" rx="4" fill="#d98032"/>
+    <text x="600" y="234" font-size="14" fill="#3d4a58">0.0324</text>
+    <text x="600" y="254" font-size="11" fill="#7a8794">约 12% 的搬迁名额</text>
+  </g>
+
+  <!-- row C -->
+  <g>
+    <rect x="24" y="294" width="912" height="86" rx="6" fill="#fdf0e6"/>
+    <text x="34" y="324" font-size="13.5" fill="#1c2530">石堆</text>
+    <text x="34" y="346" font-size="11" fill="#7a8794">未过线，最需要补课</text>
+    <text x="196" y="328" font-size="16" font-weight="700" fill="#8a4a12">0.24</text>
+    <text x="300" y="328" font-size="14" font-weight="700" fill="#8a4a12">0.56</text>
+    <rect x="300" y="340" width="240" height="9" rx="4" fill="#f6e0cc"/>
+    <rect x="300" y="340" width="240" height="9" rx="4" fill="#d98032"/>
+    <text x="600" y="328" font-size="14" font-weight="700" fill="#8a4a12">0.3136</text>
+    <text x="600" y="348" font-size="11" fill="#7a8794">约 85% 的搬迁名额</text>
+  </g>
+
+  <text x="24" y="412" font-size="12.5" fill="#3d4a58">平方这一步把倾斜放大。缺口 0.56 是 0.18 的三倍，权重却是它的 9.7 倍。</text>
+
+  <line x1="24" y1="432" x2="936" y2="432" stroke="#d5dde5" stroke-width="1"/>
+
+  <text x="24" y="458" font-size="12.5" fill="#3d4a58">整体搬迁概率还乘一个雨刷项 (1 − α) · min(1, Σgₖ / s_cut)，α 取 0.4，所以最多四成机器人参与。</text>
+  <text x="24" y="482" font-size="12.5" fill="#3d4a58">被搬走的机器人，难度取目的地的平均水平，既不从头练起，也不直接上最高档。</text>
+
+  <rect x="24" y="506" width="912" height="38" rx="5" fill="#eef6f4" stroke="#bfdcd5" stroke-width="1"/>
+  <text x="36" y="522" font-size="11.5" fill="#1f5e57">表里的 sₖ 是示意值。真实训练中每个 episode 重置时重算一遍，</text>
+  <text x="36" y="538" font-size="11.5" fill="#1f5e57">所有地形类型都过线时，全部 gₖ 归零，无人被搬走。</text>
+</svg>

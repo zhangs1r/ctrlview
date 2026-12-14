@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 440" width="940" height="440" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .h{font-size:14px;font-weight:700}
+    .s{font-size:12.5px;fill:#6b6b78}
+    .m{font-size:12px;fill:#6b6b78}
+    .cp{font-size:13px;fill:#1b1b1f;font-weight:600}
+    .good{fill:#3f7d55}
+    .bad{fill:#b85028}
+    .mid{fill:#8a6a2d}
+  </style>
+
+  <!-- 轴标签 -->
+  <text class="s" x="500" y="26" text-anchor="middle">横轴　考试用的世界</text>
+  <text class="s" x="16" y="230" transform="rotate(-90 16,230)" text-anchor="middle">纵轴　练习用的世界</text>
+
+  <text class="cp" x="286" y="56" text-anchor="middle">正确</text>
+  <text class="cp" x="716" y="56" text-anchor="middle">有缺陷</text>
+  <text class="cp" x="130" y="136" text-anchor="middle">正确</text>
+  <text class="cp" x="130" y="316" text-anchor="middle">有缺陷</text>
+
+  <!-- 左上 正确练 正确考 -->
+  <rect x="180" y="66" width="360" height="140" rx="9" fill="#f4f8fb" stroke="#c6d6e4" stroke-width="1.5"/>
+  <text class="cp" x="198" y="92">基线格</text>
+  <text class="m" x="198" y="116">练完在正确的世界里考</text>
+  <text class="m" x="198" y="140">表 1 与表 5 的仿真列都在这一格</text>
+  <text class="m" x="198" y="164">源机器人八个任务平均 97</text>
+  <text class="m" x="198" y="188">正确世界里打坏技能的次数是 0 比 6</text>
+
+  <!-- 右上 正确练 缺陷考 -->
+  <rect x="556" y="66" width="368" height="140" rx="9" fill="#fbf6f4" stroke="#e6d3c9" stroke-width="1.5"/>
+  <text class="cp bad" x="574" y="92">方向二　这一格不容忍</text>
+  <text class="m" x="574" y="116">在正确世界学到手的技能，换个世界就坏</text>
+  <text class="m" x="574" y="140">物体放大一成到两成，十八个世界里坏十二个</text>
+  <text class="m" x="574" y="164">桌面压低两厘米，六个世界里坏三个</text>
+  <text class="m" x="574" y="188">相机偏移与摩擦变化被在线定位吃掉了</text>
+
+  <!-- 左下 缺陷练 正确考 -->
+  <rect x="180" y="226" width="360" height="150" rx="9" fill="#f5faf6" stroke="#cde0d2" stroke-width="1.5"/>
+  <text class="cp good" x="198" y="252">方向一　多数能扛</text>
+  <text class="m" x="198" y="276">在错的世界里练，回正确世界里考</text>
+  <text class="m" x="198" y="300">楼塔 42 到 100，套餐盒 0 到 100</text>
+  <text class="m" x="198" y="324">两类会栽，一类练不动，一类练得很顺却学错</text>
+  <text class="m" x="198" y="348">叠杯桌面压低那三跑，练习里 98，回来只剩 18 到 20</text>
+
+  <!-- 右下 空白 -->
+  <rect x="556" y="226" width="368" height="150" rx="9" fill="#fbfbfc" stroke="#d9d9e0" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text class="cp" x="574" y="252">这一格论文没有测</text>
+  <text class="m" x="574" y="276">在缺陷世界里练，再在缺陷世界里考</text>
+  <text class="m" x="574" y="300">它直接决定练习时看到的分数能不能当坐标用</text>
+  <text class="m" x="574" y="324">也决定自改进的奖励信号有没有被世界带偏</text>
+
+  <text class="s" x="180" y="404">四个格子按「练习世界」与「考试世界」是否注入缺陷划分。数字取自表 2 与表 3，只覆盖刚性桌面任务。</text>
+  <text class="s" x="180" y="424">左下格标的是论文里真实出现的两类失败，右下格是论文没有做的对照。</text>
+</svg>

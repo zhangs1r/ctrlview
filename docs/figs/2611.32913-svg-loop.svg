@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 470" width="940" height="470" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .hd{fill:#1b1b1f;font-size:13.5px;font-weight:650}
+    .sm{fill:#6b6b78;font-size:12px}
+    .data{fill:#eef4f9;stroke:#7fa3c2;stroke-width:1.6}
+    .model{fill:#f7f0e4;stroke:#c8a878;stroke-width:1.6}
+    .set{fill:#e9f2ea;stroke:#79a883;stroke-width:1.7}
+    .judge{fill:#f7e2ce;stroke:#c99a63;stroke-width:1.6}
+    .out{fill:#f7dcdc;stroke:#c07a7a;stroke-width:1.6}
+    .arr{stroke:#6b6b78;stroke-width:1.7;fill:none;marker-end:url(#ah)}
+    .dash{stroke:#9a9ea8;stroke-width:1.5;fill:none;stroke-dasharray:5 4;marker-end:url(#ah2)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b6b78"/>
+    </marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9a9ea8"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="30" y="30">失配怎么从数据走成设计决策</text>
+  <text class="sm" x="30" y="52">上排是辨识与标定，下排是标定结果进入设计审阅的那一步。下排虚线是更新回路，它只改不确定集的宽度，模型方程不动。</text>
+
+  <rect class="data" x="30" y="78" width="150" height="66" rx="7"/>
+  <text class="hd" x="105" y="104" text-anchor="middle">台架实测数据</text>
+  <text class="sm" x="105" y="124" text-anchor="middle">八组工况，每组一百拍</text>
+  <text class="sm" x="105" y="140" text-anchor="middle">参考压力与轮缸压力、力矩</text>
+
+  <rect class="model" x="220" y="78" width="150" height="66" rx="7"/>
+  <text class="hd" x="295" y="104" text-anchor="middle">确定性模型</text>
+  <text class="sm" x="295" y="124" text-anchor="middle">延迟链加一阶滞后</text>
+  <text class="sm" x="295" y="140" text-anchor="middle">参数按均方误差拟合</text>
+
+  <rect class="model" x="410" y="78" width="150" height="66" rx="7"/>
+  <text class="hd" x="485" y="104" text-anchor="middle">注入不确定量</text>
+  <text class="sm" x="485" y="124" text-anchor="middle">参数写成参数加扰动</text>
+  <text class="sm" x="485" y="140" text-anchor="middle">扰动限制在有界集内</text>
+
+  <rect class="set" x="600" y="78" width="150" height="66" rx="7"/>
+  <text class="hd" x="675" y="104" text-anchor="middle">线性规划标定</text>
+  <text class="sm" x="675" y="124" text-anchor="middle">压窄半宽</text>
+  <text class="sm" x="675" y="140" text-anchor="middle">同时要求包住每条实测</text>
+
+  <rect class="data" x="30" y="222" width="150" height="66" rx="7"/>
+  <text class="hd" x="105" y="248" text-anchor="middle">新数据或新设计</text>
+  <text class="sm" x="105" y="268" text-anchor="middle">加一条试验工况</text>
+  <text class="sm" x="105" y="284" text-anchor="middle">或者只加一个工程余量</text>
+
+  <rect class="out" x="220" y="222" width="150" height="66" rx="7"/>
+  <text class="hd" x="295" y="248" text-anchor="middle">设计决策</text>
+  <text class="sm" x="295" y="268" text-anchor="middle">改结构、改参数、改逻辑</text>
+  <text class="sm" x="295" y="284" text-anchor="middle">此时改动最便宜</text>
+
+  <rect class="judge" x="410" y="222" width="150" height="66" rx="7"/>
+  <text class="hd" x="485" y="248" text-anchor="middle">与禁区判交</text>
+  <text class="sm" x="485" y="268" text-anchor="middle">空集则安全</text>
+  <text class="sm" x="485" y="284" text-anchor="middle">相交则报出具体时段</text>
+
+  <rect class="set" x="600" y="222" width="150" height="66" rx="7"/>
+  <text class="hd" x="675" y="248" text-anchor="middle">可达集随时间展开</text>
+  <text class="sm" x="675" y="268" text-anchor="middle">一族轨迹围成包络</text>
+  <text class="sm" x="675" y="284" text-anchor="middle">带覆盖概率下界</text>
+
+  <path class="arr" d="M 180 111 L 218 111"/>
+  <path class="arr" d="M 370 111 L 408 111"/>
+  <path class="arr" d="M 560 111 L 598 111"/>
+  <path class="arr" d="M 675 144 L 675 220"/>
+  <path class="arr" d="M 600 255 L 562 255"/>
+  <path class="arr" d="M 410 255 L 372 255"/>
+
+  <path class="dash" d="M 295 288 L 295 330 L 105 330 L 105 290"/>
+  <text class="sm" x="200" y="350" text-anchor="middle">只改不确定集，模型方程不动</text>
+
+  <text class="sm" x="30" y="392">下排那个虚线回路就是论文第三节讲的三类更新。λ 取一表示系统没变，取小于一表示只保留一部分旧证据，取零等于重做一遍辨识。</text>
+  <text class="sm" x="30" y="414">设计决策越晚做出，改动要退的层级越多，论文第 1 节把这条返工路算作早期建模本来要避免的浪费。</text>
+  <text class="sm" x="30" y="436">这张图是编者按论文第 1 节与第 3 节画的，不是原文插图。</text>
+</svg>

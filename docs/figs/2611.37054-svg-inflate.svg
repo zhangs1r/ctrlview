@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" width="980" height="500" font-family="Microsoft YaHei, Helvetica, Arial, sans-serif">
+  <rect width="980" height="500" fill="#ffffff"/>
+  <defs>
+    <marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#555555"/>
+    </marker>
+    <pattern id="wall" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="10" height="10" fill="#ced1d7"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#9aa0a8" stroke-width="2.4"/>
+    </pattern>
+    <clipPath id="up"><rect x="77.0" y="40.3" width="490.0" height="66.6"/></clipPath>
+    <clipPath id="dn"><rect x="77.0" y="293.1" width="490.0" height="66.6"/></clipPath>
+  </defs>
+  <rect x="77.0" y="106.9" width="490.0" height="186.2" fill="#f2f7fa"/>
+  <rect x="77.0" y="40.3" width="490.0" height="66.6" fill="url(#wall)" stroke="#7d838c" stroke-width="1"/>
+  <rect x="77.0" y="293.1" width="490.0" height="66.6" fill="url(#wall)" stroke="#7d838c" stroke-width="1"/>
+  <circle cx="322.0" cy="200.0" r="129.2" fill="#f5c99b" fill-opacity="0.16" stroke="#c8702a" stroke-width="2.2" stroke-dasharray="7 5"/>
+  <g clip-path="url(#up)"><circle cx="322.0" cy="200.0" r="133.5" fill="none" stroke="#bf3b2b" stroke-width="3"/></g>
+  <g clip-path="url(#dn)"><circle cx="322.0" cy="200.0" r="133.5" fill="none" stroke="#bf3b2b" stroke-width="3"/></g>
+  <path d="M198.5,234.9 L198.8,235.6 L199.0,236.3 L199.3,237.1 L199.5,237.8 L199.8,238.5 L200.1,239.2 L200.4,239.9 L200.6,240.6 L200.9,241.3 L201.2,242.0 L207.0,255.9 L207.3,256.6 L207.6,257.3 L207.9,258.0 L208.2,258.7 L208.5,259.4 L208.8,260.1 L209.1,260.8 L209.5,261.5 L209.8,262.2 L210.1,262.9 L210.5,263.5 L210.8,264.2 L211.2,264.9 L211.5,265.6 L211.9,266.2 L212.3,266.9 L212.7,267.6 L213.0,268.3 L213.4,268.9 L213.8,269.6 L214.2,270.2 L214.6,270.9 L215.0,271.5 L215.4,272.2 L215.8,272.8 L216.2,273.5 L216.6,274.1 L217.1,274.8 L217.5,275.4 L217.9,276.0 L231.8,281.8 L412.2,281.8 L426.1,276.0 L426.5,275.4 L426.9,274.8 L427.4,274.1 L427.8,273.5 L428.2,272.8 L428.6,272.2 L429.0,271.5 L429.4,270.9 L429.8,270.2 L430.2,269.6 L430.6,268.9 L431.0,268.3 L431.3,267.6 L431.7,266.9 L432.1,266.2 L432.5,265.6 L432.8,264.9 L433.2,264.2 L433.5,263.5 L433.9,262.9 L434.2,262.2 L434.5,261.5 L434.9,260.8 L435.2,260.1 L435.5,259.4 L435.8,258.7 L436.1,258.0 L436.4,257.3 L436.7,256.6 L437.0,255.9 L442.8,242.0 L443.1,241.3 L443.4,240.6 L443.6,239.9 L443.9,239.2 L444.2,238.5 L444.5,237.8 L444.7,237.1 L445.0,236.3 L445.2,235.6 L445.5,234.9 L445.5,165.1 L445.2,164.4 L445.0,163.7 L444.7,162.9 L444.5,162.2 L444.2,161.5 L443.9,160.8 L443.6,160.1 L443.4,159.4 L443.1,158.7 L442.8,158.0 L437.0,144.1 L436.7,143.4 L436.4,142.7 L436.1,142.0 L435.8,141.3 L435.5,140.6 L435.2,139.9 L434.9,139.2 L434.5,138.5 L434.2,137.8 L433.9,137.1 L433.5,136.5 L433.2,135.8 L432.8,135.1 L432.5,134.4 L432.1,133.8 L431.7,133.1 L431.3,132.4 L431.0,131.7 L430.6,131.1 L430.2,130.4 L429.8,129.8 L429.4,129.1 L429.0,128.5 L428.6,127.8 L428.2,127.2 L427.8,126.5 L427.4,125.9 L426.9,125.2 L426.5,124.6 L426.1,124.0 L412.2,118.2 L231.8,118.2 L217.9,124.0 L217.5,124.6 L217.1,125.2 L216.6,125.9 L216.2,126.5 L215.8,127.2 L215.4,127.8 L215.0,128.5 L214.6,129.1 L214.2,129.8 L213.8,130.4 L213.4,131.1 L213.0,131.7 L212.7,132.4 L212.3,133.1 L211.9,133.8 L211.5,134.4 L211.2,135.1 L210.8,135.8 L210.5,136.5 L210.1,137.1 L209.8,137.8 L209.5,138.5 L209.1,139.2 L208.8,139.9 L208.5,140.6 L208.2,141.3 L207.9,142.0 L207.6,142.7 L207.3,143.4 L207.0,144.1 L201.2,158.0 L200.9,158.7 L200.6,159.4 L200.4,160.1 L200.1,160.8 L199.8,161.5 L199.5,162.2 L199.3,162.9 L199.0,163.7 L198.8,164.4 L198.5,165.1 Z" fill="#8fc9bd" fill-opacity="0.48" stroke="#1f6f61" stroke-width="2.6"/>
+  <path d="M420.0,151.0 L420.0,249.0 L224.0,249.0 L224.0,151.0 Z" fill="#e3e8ef" stroke="#22456e" stroke-width="2.6"/>
+  <line x1="106.4" y1="106.9" x2="106.4" y2="293.1" stroke="#555" stroke-width="1.1" marker-start="url(#dim)" marker-end="url(#dim)"/>
+  <text x="96.4" y="197.0" font-size="12" fill="#2f2f2f" text-anchor="end">通道净宽</text>
+  <text x="96.4" y="214.0" font-size="12" fill="#2f2f2f" text-anchor="end">0.95 m</text>
+  <line x1="224.0" y1="200.0" x2="420.0" y2="200.0" stroke="#22456e" stroke-width="1.2"/>
+  <text x="322.0" y="194.0" font-size="11.5" fill="#22456e" text-anchor="middle">船体 1.0 m</text>
+  <line x1="77.0" y1="392.1" x2="567.0" y2="392.1" stroke="#555" stroke-width="1.1"/>
+  <line x1="126.0" y1="392.1" x2="126.0" y2="387.1" stroke="#555" stroke-width="1.1"/>
+  <text x="126.0" y="407.1" font-size="11.5" fill="#444" text-anchor="middle">-1</text>
+  <line x1="224.0" y1="392.1" x2="224.0" y2="387.1" stroke="#555" stroke-width="1.1"/>
+  <text x="224.0" y="407.1" font-size="11.5" fill="#444" text-anchor="middle">-0.5</text>
+  <line x1="322.0" y1="392.1" x2="322.0" y2="387.1" stroke="#555" stroke-width="1.1"/>
+  <text x="322.0" y="407.1" font-size="11.5" fill="#444" text-anchor="middle">0</text>
+  <line x1="420.0" y1="392.1" x2="420.0" y2="387.1" stroke="#555" stroke-width="1.1"/>
+  <text x="420.0" y="407.1" font-size="11.5" fill="#444" text-anchor="middle">0.5</text>
+  <line x1="518.0" y1="392.1" x2="518.0" y2="387.1" stroke="#555" stroke-width="1.1"/>
+  <text x="518.0" y="407.1" font-size="11.5" fill="#444" text-anchor="middle">1</text>
+  <text x="579.0" y="396.1" font-size="11.5" fill="#333">x（m）</text>
+  <text x="77.0" y="428.1" font-size="10.5" fill="#777">原点取在参考轨迹点上，几何按 §V-A 的 1.0 × 0.5 m 船体与 ±0.10 m、±8° 误差上限绘制</text>
+  <rect x="620" y="26" width="336" height="330" rx="10" fill="#fbfcfd" stroke="#d5d9df"/>
+  <rect x="636" y="45" width="30" height="15" rx="2" fill="#e3e8ef" fill-opacity="0.62" stroke="#22456e" stroke-width="1.8"/>
+  <text x="674" y="56" font-size="13" font-weight="bold" fill="#2f2f2f">名义船体</text>
+  <text x="674" y="73" font-size="11.5" fill="#555">侧向半宽 0.25 m，纵向半长 0.50 m</text>
+  <rect x="636" y="119" width="30" height="15" rx="2" fill="#8fc9bd" fill-opacity="0.62" stroke="#1f6f61" stroke-width="1.8"/>
+  <text x="674" y="130" font-size="13" font-weight="bold" fill="#2f2f2f">形变占据 K</text>
+  <text x="674" y="147" font-size="11.5" fill="#555">侧向半宽 0.42 m，纵向半长 0.63 m</text>
+  <rect x="636" y="193" width="30" height="15" rx="2" fill="#f5c99b" fill-opacity="0.62" stroke="#c8702a" stroke-width="1.8" stroke-dasharray="6 4"/>
+  <text x="674" y="204" font-size="13" font-weight="bold" fill="#2f2f2f">各向同性膨胀圆</text>
+  <text x="674" y="221" font-size="11.5" fill="#555">半径 0.66 m，横竖不分</text>
+  <text x="638" y="288" font-size="11.5" fill="#555">三种形状画在同一比例尺上</text>
+  <text x="638" y="312" font-size="11.5" fill="#c0392b">红弧段是膨胀圆越出通道的两截</text>
+  <text x="638" y="336" font-size="11.5" fill="#555">同一组误差界下，圆要 1.32 m 才放得下</text>
+</svg>

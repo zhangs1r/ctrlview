@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>把容量和内阻先估出来，再把网络压成 8 位塞进单片机 · CtrlView</title>
+<meta name="description" content="把容量和内阻先估出来，再把网络压成 8 位塞进单片机">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2612.17790.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">信息物理系统 · 论文精读</div>
+<h1>把容量和内阻先估出来，再把网络压成 8 位塞进单片机</h1>
+<div class="meta"><b>Hyungjun Ha, Aryan Chollera, Byunghoo Jung</b><br>
+arXiv:2612.17790 · 2026-12-14 · 精读约 28 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-电池健康状态估计">电池健康状态估计</a><a class="tag" href="topics.html#t-无迹卡尔曼滤波">无迹卡尔曼滤波</a><a class="tag" href="topics.html#t-TinyML">TinyML</a><a class="tag" href="topics.html#t-训练后量化">训练后量化</a><a class="tag" href="topics.html#t-等效电路模型">等效电路模型</a><a class="tag" href="topics.html#t-嵌入式部署">嵌入式部署</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>电动车和储能柜里的电池管理板一直在算一个数，这节电芯还剩多少健康度。最直观的写法是容量比，可用放电容量除以额定容量，新电芯接近百分之百，掉到七成八成就要考虑换。这个数准不准，直接牵连保修、二手电芯还能不能再上梯，以及温度失控的预警边界。</p>
+<p>麻烦在于它没法直接测。车上没有人会在每次停车之后做一次完整放电，能读到的只有端电压、电流、温度这三路已经接进电池管理系统（BMS）的信号。想从这三路里反推容量衰减和内阻增长，先得有一个物理模型，再有一套能把模型参数一路追住的估计器。</p>
+<p>现成的两条路各有各的贵。电化学阻抗谱那条要在电芯上加小信号激励，还要专门的测量通道，BMS 现成的采样里没有这一项。窗口或分段那条要把一段充放电曲线攒够再算，攒的过程本身就是时延，攒得越长越准，也越来不及。</p>
+<p>这篇的做法是把两件事叠起来。先让无迹卡尔曼滤波在电压电流温度序列上跑，把容量和内阻当成状态的一部分估出来，再把这两个估计量当成特征喂给一个很小的网络，由网络输出健康度。滤波器在这条链路里不负责输出健康度，只负责把原始信号压成两个带物理含义的数。</p>
+<p>卡住链路的是最后一步。网络要跑在单片机上，参数从三十二位浮点压到八位整数，压缩比接近八倍，单次推理一点八八三毫秒。压缩会掉精度，掉多少、掉在哪一档训练配方上，是这篇文章花了一半篇幅回答的问题。</p>
+<p><strong>这节要你记住的是，物理层只出两个中间量，学习层才出健康度，位宽压缩是第三段。</strong></p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 电池的两个时间尺度</h3>
+<p>被监测的对象是一节锂离子电芯。论文用二阶等效电路加一个串联电感来描述它，两条 RC 支路分别对应短期和长期的极化过程，电感项吃掉电流的快速跳变，开路电压由一条拟合出来的曲线按荷电状态查表给出。</p>
+<figure><img src="figs/2612.17790-fig3.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption>图 3　二阶等效电路加串联电感。电压源 V(SoC) 按荷电状态给开路电压，Rₛ 是欧姆内阻，L 是串联电感，两条 RC 支路对应短期与长期极化。</figcaption></figure>
+<p>被估计的量分两类。一类是快变量，荷电状态和两个极化电压，它们在秒级随电流变动。另一类是慢变量，容量和内阻，它们随老化在几百次充放电循环的尺度上漂移。论文把这两类塞进同一个十维状态向量，交给同一个滤波器一起追。</p>
+<p>两个尺度差着四到五个数量级，这个事实在后面每一处细节上都会冒出来。数据集的横轴从一月走到六月，参考放电容量从 2.0 Ah 附近掉到 1.2 Ah 附近（读论文图 5 的纵轴），而采样是连续的秒级序列。</p>
+<p><mark>老化的尺度是几百次循环，采样的尺度是秒，两者差四到五个数量级</mark>。这句话决定了三件事。滤波器的每一步修的是快变量，慢变量只能靠随机游走慢慢爬，而监督学习的标签只在参考放电那几次事件上有值。</p>
+<h3>1.2 为什么难</h3>
+<p>第一个难点是可辨识性。式 (15) 的增广状态有十个分量，三个快变量加七个参数。每个采样时刻只进来一个标量观测，就是端电压。</p>
+<div class="eq"><span class="eqn">(14)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>z</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>v</mi><mrow><mi>p</mi><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>v</mi><mrow><mi>p</mi><mn>2</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>R</mi><mi>s</mi></msub><msub><mi>I</mi><mi>k</mi></msub><mo>&#x02212;</mo><mi>L</mi><mfrac><mrow><msub><mi>I</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mi>I</mi><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow><mrow><mi>&#x00394;</mi><mi>t</mi></mrow></mfrac></mrow></math></div>
+<p><mark>十个未知数配一个标量方程，单步看严重欠定，滤波器能跑起来全靠电流激励在时间上把参数分开</mark>。电流阶跃时电感项先反应，毫秒级；之后两条 RC 支路按各自的时间常数分开；容量只在荷电状态明显变动时才在式 (6) 的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>t</mi><mo>&#x0002F;</mo><msub><mi>Q</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow></mrow></msub></mrow></math> 乘子上留下痕迹。</p>
+<div class="eq"><span class="eqn">(6)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>z</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mi>z</mi><mi>k</mi></msub><mo>&#x02212;</mo><mfrac><mrow><mi>&#x00394;</mi><mi>t</mi></mrow><mrow><msub><mi>Q</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow><mo>&#x0002C;</mo><mi>k</mi></mrow></msub></mrow></mfrac><msub><mi>I</mi><mi>k</mi></msub></mrow></math></div>
+<p><u>可辨识性说的是只靠现有量测能不能把参数唯一确定下来，这和滤波器收敛得快不快是两件事</u>。</p>
+<p>第二个难点是信息源被砍过。论文只用电压、电流、温度，因为这三样 BMS 本来就有。代价是丢掉了阻抗谱里最敏感的那一段，低频对应扩散、中频对应电荷转移，那些要靠外加激励才测得出。</p>
+<p>第三个难点在部署侧。终端是单片机，不是车载计算平台。三百多 KB 的浮点模型塞不进几十 KB 的 flash，一定要量化。量化把权重和激活都压到八位，舍入误差会落到健康度的最后几位上。</p>
+<h3>1.3 前人三条路各自缺什么</h3>
+<p>阻抗谱这条路。机制是在设定频率上给电芯加小信号激励，测回阻抗谱，低频段对应扩散、中频段对应电荷转移，退化在这两段上都有明显变化。Giazitzis 等人 [39] 把紧凑网络接在阻抗谱特征上，做到了边缘可部署，代价是整条链路仍然要测阻抗。Zhang 等人 [20] 把阻抗谱导出的健康指标和 UKF 拼在一起，精度好，但阻抗测量仍然留在感知链路里。这两条路的短板都落在感知侧。</p>
+<p>窗口与分段这条路。机制是把一段充放电曲线的统计量当特征，比如恒压段的时长、部分充电段的斜率。Wang 等人 [43] 用短充电段的统计特征做物理信息网络，Kohtz 等人 [21] 用部分充电段做预测。短板落在推理时刻，这一段没走完就推不出数，时延是结构性的，工程优化消不掉。</p>
+<p>纯滤波器这条路。机制是把容量和内阻扩进状态向量，用电压残差驱动，Plett 的两篇 [9][10] 是这套做法的源头。短板是对模型假设的依赖，等效电路结构选错、开路电压标定偏了、协方差整定不合适，估计就会漂。论文在引言里把这三点列为这条路的主要问题。</p>
+<p>这篇的取舍是留下第三条路的物理结构，把它降级成特征提取器，把映射交给数据驱动模型，同时不引入第一条路的感知开销。代价是要标签、要训练、换化学体系要重训。论文在第五节结尾自己写了这层意思，学习环节不只是复述滤波器的输出，它把依赖模型的中间量修成了准确度更高的健康度。<mark>这个分层的收益是滤波器的系统偏差被下游模型吸收，而不是原样传到结论里</mark>。</p>
+<p><strong>这节要你记住的是，三条前人路分别卡在感知、时延和模型假设上，这篇想一次绕开三样。</strong></p>
+<hr>
+<h2>二、总体结构</h2>
+<p>图 1 是一条单向流水线。上排四个框，从数据到特征。最左是 NASA 公开的电池老化数据，四节锂离子电芯在随机电流工况下循环到寿命末期，只有电压、电流、温度三列。第二个框做等效电路参数提取，里面并排放着开路电压查表和 UKF，UKF 再吐出内阻与容量两个量。第三个框做预处理，四套特征配置各自拼成向量，再做时间序列化和最小最大缩放。第四个框是阶段一，四套特征乘四个骨干排成一张表，筛出骨干架构。</p>
+<figure><img src="figs/2612.17790-fig1.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption>图 1　整体框架。上排从 NASA 的电压电流温度出发，经 UKF 提取内阻与容量，四套特征配置进入阶段一的架构筛选。下排是阶段二全精度调参、阶段三 TFLite 动态范围量化，最后落到 NUCLEO-G474RE 开发板上，输出健康度。</figcaption></figure>
+<p>下排三个框接着走。阶段二只保留选中的组合，改学习率、改循环单元数、改卷积核数，跑出五个配方。阶段三把它们转成 TFLite 动态范围量化模型。部署框在开发板上复算三项误差指标，输出健康度。</p>
+<p><mark>这条链路是一条直线，没有回环，滤波器不参与训练，网络也不反过来修滤波器</mark>。它和自适应估计、联合估计那类做法的形态差别就在这里，所有物理信息都在前向那一小段里用掉。</p>
+<p>表 1 把七个阶段、对应章节和输入输出对起来。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>对应章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>开路电压标定</td><td>III-B</td><td>CALCE 的 INR 18650-20R 开路电压与荷电状态对</td><td>分段参数化曲线，拟合残差 0.2 mV</td></tr><tr><td>等效电路与滤波器</td><td>III-C, III-D</td><td>NASA 的电压电流温度序列</td><td>十维增广状态，含容量与内阻</td></tr><tr><td>特征构造</td><td>III-E</td><td>两个估计量与三路原始信号</td><td>四套特征配置</td></tr><tr><td>阶段一 架构筛选</td><td>IV-C 到 IV-E, V-B</td><td>四套特征乘四个骨干，RW9 到 RW11 训练</td><td>表 4，选定容量加内阻配 CNN-GRU</td></tr><tr><td>阶段二 全精度调参</td><td>V-C</td><td>五个训练配方 A 到 E</td><td>表 5，最好 0.3484%</td></tr><tr><td>阶段三 量化</td><td>V-D</td><td>TFLite 动态范围量化</td><td>表 6，最好 0.3540%</td></tr><tr><td>部署</td><td>V-E</td><td>配方 A 的八位模型</td><td>表 8，38.55 KB，1.883 ms</td></tr></tbody></table></div>
+<h3>2.1 信息层在两个位置介入</h3>
+<p>第一个介入点在测量之后、学习之前。UKF 把三路连续信号变成两个慢变量的估计，改的是下游模型看到的信息内容。这个介入每个采样时刻都发生一次，影响的是特征的偏差。</p>
+<p>第二个介入点在训练之后、推理之前。量化改的是这些数在硬件上的表示精度，模型定稿后不再变，影响的是推理的舍入误差。</p>
+<p><mark>两个介入点在因果链上隔着一整次训练，所以量化误差不会被滤波器吸收回去</mark>。这也是论文最值得追问的地方，它把两件事放在同一条链路上，却只用端到端的一个误差数去评价。</p>
+<p><strong>这节要你记住的是，信息层在两个位置介入，一个改内容一个改表示，中间隔着一次训练。</strong></p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 被优化的十个量，和它的三件套</h3>
+<p>式 (15) 的增广状态把快慢两类量并成一个向量，</p>
+<div class="eq"><span class="eqn">(15)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D431;</mi><mrow><mi>a</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mi>z</mi><mi>k</mi></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>v</mi><mrow><mi>p</mi><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>v</mi><mrow><mi>p</mi><mn>2</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>Q</mi><mrow><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">p</mi></mrow><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>R</mi><mrow><mi>s</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>R</mi><mrow><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>C</mi><mrow><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>R</mi><mrow><mn>2</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>C</mi><mrow><mn>2</mn><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mi>L</mi><mi>k</mi></msub><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mrow><mo>&#x022A4;</mo></mrow></msup></mrow></math></div>
+<p>前三个是荷电状态与两条 RC 支路的极化电压，后七个是容量、欧姆内阻、两组 RC 参数和电感。十个分量即为未知数个数。</p>
+<p>观测只有一个。式 (14) 给出的是标量端电压，每个采样时刻贡献一个独立方程。于是账本是十比一，单步秩最多为一，要靠 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 个时刻连起来才有机会把秩凑到十。论文没有做可观性分析，我按式 (22) 的结构给一个下界，要让先验协方差在增广空间里满秩，至少需要十个灵敏度方向线性无关的采样时刻，且这些时刻的电流要有足够带宽去激发两条 RC 支路和电感。</p>
+<p>还有一个条件没给。式 (6) 的离散化要用到采样间隔 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>t</mi></mrow></math>，式 (14) 的电感项要用到电流的一阶差分。这两处都依赖 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x00394;</mi><mi>t</mi></mrow></math> 的数值，论文从头到尾没有给这个数，也没给 NASA 数据的采样率。读者因此无法把 4.5% 的容量误差换算到具体的时间栅格上，也无法判断电感项会不会被差分噪声盖住。</p>
+<p>被优化的量是这十个状态，三件套如下。初值论文没有给，先验均值、先验协方差、过程噪声协方差、量测噪声方差四个量的数值一个都没列。驱动残差是式 (34) 里的单标量新息，</p>
+<div class="eq"><span class="eqn">(34)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover accent="true"><mrow><mi>&#x1D431;</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>a</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub><mo>&#x0003D;</mo><msubsup><mover accent="true"><mrow><mi>&#x1D431;</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>a</mi><mo>&#x0002C;</mo><mi>k</mi></mrow><mrow><mo>&#x02212;</mo></mrow></msubsup><mo>&#x0002B;</mo><msub><mi>&#x1D40A;</mi><mi>k</mi></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>V</mi><mi>k</mi></msub><mo>&#x02212;</mo><msub><mover accent="true"><mrow><mi>V</mi></mrow><mo>&#x0005E;</mo></mover><mi>k</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p>兜底靠两样，一是式 (19) 的随机游走把七个参数锁在慢变上，二是上一时刻的协方差当先验压住每个 sigma 点的散布。</p>
+<div class="eq"><span class="eqn">(19)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="bold-italic">&#x003B8;</mi></mrow><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mrow><mi mathvariant="bold-italic">&#x003B8;</mi></mrow><mi>k</mi></msub><mo>&#x0002B;</mo><msub><mi>&#x1D430;</mi><mrow><mi>&#x003B8;</mi><mo>&#x0002C;</mo><mi>k</mi></mrow></msub></mrow></math></div>
+<p>初值这一环缺失的后果很直接。同一个滤波器在不同初值下会收敛到不同的参数组合，下游网络学到的特征分布也随之漂移。论文把容量估计的 4.5% 误差归到模型结构与协方差整定上，这和缺初值说明是同一件事的两面。</p>
+<h3>3.2 那条开路电压曲线是从别的电芯借来的</h3>
+<p>式 (1) 是开路电压对荷电状态的参数化形式，六项里对数项管两端、指数项管低荷电状态那一小段。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>V</mi><mrow><mrow><mi mathvariant="normal">O</mi><mi mathvariant="normal">C</mi><mi mathvariant="normal">V</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003B1;</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>&#x003B1;</mi><mn>1</mn></msub><mi>z</mi><mo>&#x0002B;</mo><msub><mi>&#x003B1;</mi><mn>2</mn></msub><mi>ln</mi><mi>z</mi><mo>&#x0002B;</mo><msub><mi>&#x003B1;</mi><mn>3</mn></msub><mi>ln</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>&#x003B1;</mi><mn>4</mn></msub><mi>exp</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><msub><mi>&#x003B1;</mi><mn>5</mn></msub><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>单条曲线贴不住全区间，论文按低、中、高三段分开拟合，低荷电状态那段再细分一次。CALCE 的 INR 18650-20R 数据上，整体拟合残差 0.2 mV，最大误差低于 0.6 mV。</p>
+<p>这两个数字说的是拟合曲线对 CALCE 那组点的贴合程度，不是这条曲线用到 NASA 电芯上的误差。论文在 III-A 里写明，NASA 数据集不提供开路电压与荷电状态的对应关系，所以借了化学体系与封装形式相近的电芯的数据。<mark>物理层的地基是从另一个数据集搬来的，搬的过程没有做敏感性分析</mark>。</p>
+<h3>3.3 UKF 这一层做的事</h3>
+<p>UKF 和扩展卡尔曼滤波的差别在传播方式。扩展卡尔曼滤波在上一时刻的估计点做一阶泰勒展开，用雅可比矩阵把协方差推过去。UKF 改为在均值周围确定性地取一组点，把每个点单独过一遍非线性函数，再用变换后的点重新算均值和协方差。</p>
+<p>取点数是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math>。这里的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 是增广状态维数，取十，所以每一步生成二十一个 sigma 点，</p>
+<div class="eq"><span class="eqn">(22)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mrow><mi mathvariant="bold-italic">&#x003C7;</mi></mrow><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo>&#x0003D;</mo><msub><mover accent="true"><mrow><mi>&#x1D431;</mi></mrow><mo>&#x0005E;</mo></mover><mrow><mi>a</mi><mo>&#x0002C;</mo><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mi>&#x000B1;</mi><msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msqrt><mrow><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002B;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><msub><mi>&#x1D40F;</mi><mrow><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></msqrt><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mi>i</mi></msub><mo>&#x0002C;</mo><mspace width="1em" /><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><mi>n</mi></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math> 是缩放参数，方括号那一项是协方差矩阵的平方根的第 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math> 列。<mark>二十一个 sigma 点的主要收益在免去求雅可比，精度提升是顺带的</mark>。式 (1) 里有两处对数、一处指数，解析求导能写但容易写错，数值求导又要多算一遍。</p>
+<p>代价在这一层没被计时。每一步都要对一个十阶协方差矩阵做一次平方根分解，再传播二十一个点，这部分是单片机上要现场算的开销，论文只给了网络的推理时间。</p>
+<h3>3.4 四套特征和四个骨干</h3>
+<p>滤波器输出的两个量按四种方式拼成特征向量，全部是单个时刻的量，不带任何窗口。四套配置列在表 2。</p>
+<div class="scroll"><table><thead><tr><th>配置</th><th>特征向量</th><th>含义</th></tr></thead><tbody><tr><td>容量加内阻</td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>Q</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover><mrow><mi>R</mi></mrow><mo>&#x0005E;</mo></mover><mi>s</mi></msub></mrow></math></td><td>只用两个物理中间量</td></tr><tr><td>原始加容量</td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>I</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>T</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mover><mrow><mi>Q</mi></mrow><mo>&#x0005E;</mo></mover></mrow></math></td><td>三路原始信号配容量</td></tr><tr><td>原始加内阻</td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>I</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>T</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover><mrow><mi>R</mi></mrow><mo>&#x0005E;</mo></mover><mi>s</mi></msub></mrow></math></td><td>三路原始信号配内阻</td></tr><tr><td>原始加两个</td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>V</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>I</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mi>T</mi><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><mover><mrow><mi>Q</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0002C;</mo><mtext>&#x000A0;</mtext><msub><mover><mrow><mi>R</mi></mrow><mo>&#x0005E;</mo></mover><mi>s</mi></msub></mrow></math></td><td>全拼</td></tr></tbody></table></div>
+<p>标签来自参考放电容量，也就是每次参考放电事件里测到的可用容量。这个标签只在离散事件上有值，而特征在每个采样时刻都有，两者对齐的规则论文只写了标签与相应的时段对齐，没有写是插值还是阶梯保持。</p>
+<p>监督学习这一环的三件套同样要对。初值方面，论文没有给随机种子、没有给重复次数。驱动残差方面，论文只说四个骨干都训练成回归网络输出健康度，没有给损失函数形式。兜底方面，输入做了最小最大缩放，训练验证测试用同一套缩放规则以免泄漏。</p>
+<p>四个骨干的机制差别如下。CNN 用局部卷积核在输入上滑，抽邻域模式，单时刻输入下它退化成一个带局部平滑的多层感知机。GRU 用两个门控制隐状态的写入与保留，只有一条隐状态。LSTM 用三个门加一条细胞状态，梯度沿细胞状态直通，参数多一档。CNN-GRU 先卷积抽局部，再让 GRU 走一遍时序。</p>
+<h3>3.5 量化，以及它到底动了哪几个数</h3>
+<p>先把名词定下来。训练后量化是在模型训练完之后改数值表示，不重训。动态范围量化是其中一种，转换时把权重按张量定成八位整数，每个张量配一个 scale。推理时激活不预先标定，按这个张量当次实际出现的取值范围现算 scale 再转成八位。乘加在整数上做，结果乘回 scale 变回浮点交给下一个算子。</p>
+<p>它和全整数量化的差别落在标定这一步。全整数量化要先拿一批代表性数据把激活的取值范围也标定死，算子全程整数，精度通常好一些，但多一道标定工序，标定集没覆盖到的工况会直接饱和。动态范围量化省掉标定集，代价是每步现算 scale，且部分算子仍然带浮点。</p>
+<p>被量化的量有两个，权重和三十二位的激活。权重在转换时定死，激活在运行时变。每个张量配的 scale 本身还是浮点，被压掉的只是数不是表。论文没有给逐层的位宽、scale 数值和哪些层保留浮点，只写了转换用的是 TFLite 动态范围量化这一句。TFLite 是给移动端和单片机用的推理框架，它把训练好的模型转成一个 flatbuffer 文件，板上的解释器逐个算子执行，换模型不用重编固件。</p>
+<p>误差的量级可以从两头看。逐元素看，对称八位量化的单值表示误差上限是半格，也就是该张量最大权重的 1/254。整条网络的输出误差还要乘上各层增益并沿层累积，论文没有给逐层的界，只给了端到端结果，配方 A 从 0.3498% 变到 0.3540%。</p>
+<p><mark>端到端涨 0.0042 个百分点，相对涨幅 1.20%，这是整个压缩过程付出的精度代价</mark>。换算到健康度的量程上（约 103% 到 55%，跨度 48 个百分点），这个误差占量程的万分之零点九。</p>
+<p>有意思的是两种口径给出的印象差得很远。同一组 A 配方，均方根误差只涨 1.20%，平均绝对误差从 0.1035 涨到 0.1197，涨幅 15.7%。一个说可以忽略，一个说涨了一成半。挑哪个数报结论，读者的判断会完全不同。</p>
+<p>压下来的体积有一个算不平的地方。若量化只是把每个权重从三十二位换成八位，压缩比的理论上限是四倍，对应 77.61 KB。实测从 310.45 KB 到 38.55 KB，是 8.05 倍。<mark>四倍的上限与八倍的实测对不上，说明 310.45 KB 这个基数里装的不全是推理权重</mark>。论文没有交代这个差额的构成。</p>
+<p>最后是时延的口径。一点八八三毫秒是在开发板上量的单次网络推理，论文没有给单片机的时钟频率，也没有给 UKF 单步耗时。按 3.3 节算，那一步要做二十一个 sigma 点的传播和一次十阶协方差分解，这部分不出现在一点八八三毫秒里。</p>
+<p><strong>这节要你记住的是，量化动的是权重和激活两个张量，八位，端到端只涨百分之一点二。</strong></p>
+<hr>
+<h2>四、结果</h2>
+<p>先说清楚每个数的条件。全部实验只在一个测试电芯 RW12 上做，RW9、RW10、RW11 用于训练与调参。表 4 到表 6 的误差都是逐样本的推理结果，每个采样时刻独立出一次预测，不带窗口，所以是因果的。4.1 节里 4.5% 那个容量误差是整段轨迹对齐之后算的，不是因果的。</p>
+<h3>4.1 滤波器这一层自己准不准</h3>
+<p>表 3 是滤波器这一层的自检结果。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>数值</th><th>取得条件</th></tr></thead><tbody><tr><td>端电压跟踪 RMSE</td><td><strong>0.0021 V</strong></td><td>RW12，全时段，未参与训练的留出电芯</td></tr><tr><td>端电压跟踪 R²</td><td>大于 0.999</td><td>同上</td></tr><tr><td>容量估计 RMSE</td><td>4.5%</td><td>RW12，与参考放电容量整段对齐</td></tr><tr><td>容量估计 MAE</td><td>4.3%</td><td>同上</td></tr><tr><td>容量估计 R²</td><td>0.89</td><td>同上</td></tr><tr><td>内阻估计</td><td>无数值对照</td><td>数据集不提供内阻真值，只做趋势一致性</td></tr></tbody></table></div>
+<p>电压那一行数字很小，那是因为端电压主要由开路电压和欧姆压降决定，滤波器把荷电状态追住之后电压自然贴得上。容量那一行才是关键，4.5% 的误差在整个寿命段上都有可见的残差偏置。</p>
+<p>内阻那一列是空的。论文自己写明数据集没有内阻真值，只能看估计轨迹是否单调上升，与老化时内阻增长的定性预期一致。一个没有真值的量被选进特征集。</p>
+<h3>4.2 阶段一，四套特征乘四个骨干</h3>
+<p>表 4 是在 RW12 上的全精度结果，单位是百分点。十六个格子是同一批训练配置下跑出来的，唯一的差别是输入特征与骨干。</p>
+<div class="scroll"><table><thead><tr><th>特征</th><th>骨干</th><th>RMSE</th><th>MAE</th><th>R²</th></tr></thead><tbody><tr><td>容量加内阻</td><td>CNN</td><td>0.47</td><td>0.21</td><td>0.999</td></tr><tr><td>容量加内阻</td><td>GRU</td><td>2.92</td><td>0.78</td><td>0.953</td></tr><tr><td>容量加内阻</td><td>CNN-GRU</td><td><strong>0.35</strong></td><td><strong>0.10</strong></td><td><strong>0.999</strong></td></tr><tr><td>容量加内阻</td><td>CNN-LSTM</td><td>0.54</td><td>0.24</td><td>0.999</td></tr><tr><td>原始加容量</td><td>CNN</td><td>0.66</td><td>0.21</td><td>0.998</td></tr><tr><td>原始加容量</td><td>GRU</td><td>0.55</td><td>0.19</td><td>0.998</td></tr><tr><td>原始加容量</td><td>CNN-GRU</td><td>0.52</td><td>0.20</td><td>0.999</td></tr><tr><td>原始加容量</td><td>CNN-LSTM</td><td>0.57</td><td>0.20</td><td>0.998</td></tr><tr><td>原始加内阻</td><td>CNN</td><td>14.09</td><td>12.75</td><td>0.103</td></tr><tr><td>原始加内阻</td><td>GRU</td><td>13.70</td><td>12.37</td><td>0.043</td></tr><tr><td>原始加内阻</td><td>CNN-GRU</td><td>13.91</td><td>12.59</td><td>0.075</td></tr><tr><td>原始加内阻</td><td>CNN-LSTM</td><td>13.86</td><td>12.48</td><td>0.066</td></tr><tr><td>原始加两个</td><td>CNN</td><td>1.31</td><td>0.62</td><td>0.990</td></tr><tr><td>原始加两个</td><td>GRU</td><td>16.90</td><td>9.26</td><td>0.587</td></tr><tr><td>原始加两个</td><td>CNN-GRU</td><td>0.93</td><td>0.41</td><td>0.995</td></tr><tr><td>原始加两个</td><td>CNN-LSTM</td><td>3.20</td><td>1.39</td><td>0.943</td></tr></tbody></table></div>
+<p>第一个要看的是内阻那一组。四套骨干的误差全在 13.70 到 14.09 之间，R² 在 0.043 到 0.103 之间，等于四个模型都退化成了输出一个常数。<mark>内阻单独用的时候，四个骨干全部塌到十几个百分点，这一列说明内阻对健康度没有独立信息量</mark>。论文的读法是内阻类信息不足以支撑跨电芯的健康度预测，这个读法成立。</p>
+<p>第二个要看的是加原始信号的效果。只用两个中间量的组合是 0.35，加上电压电流温度反而变成 0.93，中间那套只加容量的配置是 0.52 到 0.66。三路原始信号在这条链路里没有带来增量，只带来了额外的输入维数。</p>
+<p>第三个反直觉的格子是原始加两个配 GRU 的 16.90，R² 掉到 0.587。同一套特征在 CNN-GRU 上是 0.93，在 CNN-LSTM 上是 3.20。输入维数从二涨到五之后，单隐状态的 GRU 出现了明显的训练不稳，这一类不稳在论文里没有解释。</p>
+<h3>4.3 阶段二，五个配方</h3>
+<p>表 5 只跑选中的组合，特征是容量加内阻，骨干是 CNN-GRU，单位是百分点。配方 A 是基线，B 用更小的学习率，C 用更大的学习率，D 加大循环部分的隐单元数，E 加大卷积部分的滤波器数。</p>
+<div class="scroll"><table><thead><tr><th>配方</th><th>RMSE</th><th>MAE</th><th>R²</th></tr></thead><tbody><tr><td>A</td><td>0.3498</td><td><strong>0.1035</strong></td><td>0.999320</td></tr><tr><td>B</td><td><strong>0.3484</strong></td><td>0.1092</td><td><strong>0.999326</strong></td></tr><tr><td>C</td><td>0.3554</td><td>0.1242</td><td>0.999298</td></tr><tr><td>D</td><td>0.3544</td><td>0.1110</td><td>0.999302</td></tr><tr><td>E</td><td>0.7699</td><td>0.4871</td><td>0.996707</td></tr></tbody></table></div>
+<p>A 到 D 挤在 0.3484 到 0.3554 这个区间里，最大最小相差 0.0070 个百分点。E 翻了一倍，到 0.7699，说明把卷积部分的滤波器数加上去会伤精度，这条结论是表里最硬的一条。</p>
+<p>A 与 B 的差别是 0.0014 个百分点。论文据这个差把 B 定为最好的一档。这个量级需要重复实验支撑，论文没有给随机种子数和重复次数，所以这个排序只在单次训练内部成立。表 4 里容量加内阻配 CNN-GRU 写的 0.35，与表 5 的配方 A 的 0.3498 是同一次结果，表 5 只是把它拆到了小数点后四位。</p>
+<h3>4.4 阶段三，量化之后</h3>
+<p>表 6 是同一批配方转成动态范围量化之后的复测，仍然是 RW12，仍然是逐样本因果推理。</p>
+<div class="scroll"><table><thead><tr><th>配方</th><th>RMSE</th><th>MAE</th><th>R²</th></tr></thead><tbody><tr><td>A</td><td><strong>0.3540</strong></td><td><strong>0.1197</strong></td><td><strong>0.999304</strong></td></tr><tr><td>B</td><td>0.3546</td><td>0.1435</td><td>0.999302</td></tr><tr><td>C</td><td>0.3605</td><td>0.1350</td><td>0.999278</td></tr><tr><td>D</td><td>0.3614</td><td>0.1309</td><td>0.999275</td></tr><tr><td>E</td><td>0.7728</td><td>0.4983</td><td>0.996682</td></tr></tbody></table></div>
+<p>图 8 把五条轨迹叠在一起看。真值那条黑线是台阶，两次参考放电之间保持不变，这就是标签的实际分辨率。五条彩色轨迹贴着台阶走，在这个纵轴尺度上肉眼分不出高下，只有配方 E 在末段明显掉下去。</p>
+<figure><img src="figs/2612.17790-fig8.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption>图 8　阶段三的动态范围量化结果。横轴是日期，纵轴是健康度。黑色真值在两次参考放电之间保持不变，呈台阶状。五个配方的轨迹都贴着真值走，末段配方 E 明显偏低。</figcaption></figure>
+<p>把两阶段并排减一次，量化到底动了多少就清楚了。表 7 的差值列是我用表 5 与表 6 的公开数字直接相减得到的。</p>
+<div class="scroll"><table><thead><tr><th>配方</th><th>全精度 RMSE</th><th>量化后 RMSE</th><th>差值</th><th>相对涨幅</th><th>全精度 MAE</th><th>量化后 MAE</th></tr></thead><tbody><tr><td>A</td><td>0.3498</td><td>0.3540</td><td>+0.0042</td><td>+1.20%</td><td>0.1035</td><td>0.1197</td></tr><tr><td>B</td><td>0.3484</td><td>0.3546</td><td>+0.0062</td><td>+1.78%</td><td>0.1092</td><td>0.1435</td></tr><tr><td>C</td><td>0.3554</td><td>0.3605</td><td>+0.0051</td><td>+1.44%</td><td>0.1242</td><td>0.1350</td></tr><tr><td>D</td><td>0.3544</td><td>0.3614</td><td>+0.0070</td><td>+1.98%</td><td>0.1110</td><td>0.1309</td></tr><tr><td>E</td><td>0.7699</td><td>0.7728</td><td>+0.0029</td><td>+0.38%</td><td>0.4871</td><td>0.4983</td></tr></tbody></table></div>
+<p>均方根误差这一列的最大涨幅是 1.98%，出现在配方 D。平均绝对误差这一列的涨幅普遍更大，B 涨了三成一，D 涨了一成八。这两个口径的分歧在 A 上最清楚，1.20% 对 15.7%。</p>
+<p><mark>量化的误差落在典型样本上，没有落在尾部样本上</mark>。均方根误差对尾部敏感，它只涨百分之一点二，说明最大的那几个残差基本没变。平均绝对误差看的是全体的平均偏离，它涨了一成半，说明大多数样本都被推远了一小截。用这两个数去反推残差的标准差，全精度时约 0.334，量化后约 0.333，几乎没动。</p>
+<p>名次也换了。全精度下最好的是 B，量化之后最好的是 A，两者在后一阶段的差是 0.0006 个百分点。部署选的是 A，理由是它的量化后精度最高。这个理由在数字上成立，但这个数字比量化本身造成的 0.0042 还小一个量级。</p>
+<p>把架构的差和量化的差放在同一把尺子上，前者大得多。表 4 里同样用容量加内阻，CNN 是 0.47，CNN-GRU 是 0.35，相差 0.12 个百分点。量化造成的损失是 0.0042。两者差着近三十倍。</p>
+<h3>4.5 部署数字</h3>
+<p>表 8 是最终落地的配置，特征是容量加内阻，骨干 CNN-GRU，配方 A，八位模型，硬件是 NUCLEO-G474RE 开发板，板上是 STM32G474RE。</p>
+<div class="scroll"><table><thead><tr><th>指标</th><th>数值</th><th>取得条件</th></tr></thead><tbody><tr><td>浮点模型体积</td><td>310.45 KB</td><td>配方 A 的 FP32 模型</td></tr><tr><td>量化模型体积</td><td>38.55 KB</td><td>动态范围量化后</td></tr><tr><td>体积压缩比</td><td>87.58%</td><td>相对 FP32</td></tr><tr><td>运行内存</td><td>2.25 KiB</td><td>推理时的张量区</td></tr><tr><td>单次推理时延</td><td><strong>1.883 ms</strong></td><td>开发板上单次前向，不含滤波器</td></tr></tbody></table></div>
+<p>一点八八三毫秒这个数在嵌入式语境里是好看的。它和 BMS 的采样周期比，秒级采样下三个数量级都不占。麻烦在于它不是回路的端到端时延，UKF 那一段没算进去。</p>
+<p><strong>这节要你记住的是，量化只让均方根误差涨百分之一点二，平均绝对误差却涨了百分之十六。</strong></p>
+<hr>
+<h2>五、局限</h2>
+<h3>5.1 论文自己承认的</h3>
+<p><strong>内阻估计没有数值对照。</strong> 论文写得很直白，数据集不提供内阻真值，估计轨迹只能做定性比较，作者用这个理由把内阻定位成辅助特征而不是主特征。</p>
+<p><strong>容量估计的 4.5% 不够低，而且依赖模型选择。</strong> 原文说这个轨迹依赖等效电路结构、开路电压的参数化和噪声协方差设定，所以容量只能当成有信息量但依赖模型的中间量，不能当成最终的健康度。</p>
+<p><strong>跨研究直接对比做不了。</strong> 论文在第五节末承认，数据集、感知假设、目标定义和评测流程差别太大，只能做定性定位。</p>
+<p><strong>开路电压曲线是借来的，化学体系的覆盖范围也有限。</strong> 论文在 III-A 写明 NASA 数据没有开路电压与荷电状态的对应关系，只能借相近化学体系与封装的数据。结论部分把扩到更多化学体系列为待做的工作。</p>
+<h3>5.2 编者补充的</h3>
+<p>下面这几条论文未将其列为局限，是我在读的时候自己起疑的地方，判断来自正文和表格的数字关系。</p>
+<p><strong>标签的时间分辨率与特征的时间分辨率不一致，对齐规则没写。</strong> 特征是秒级采样，标签是参考放电事件的容量，两者差着几百次循环。论文只说标签与相应时段对齐。<u>对齐规则决定了网络学到的是插值出来的斜坡还是阶梯保持的台阶</u>，这直接影响 0.35% 这个误差该怎么理解。图 8 里真值曲线是一条台阶，说明标签在事件之间是不变的。</p>
+<p><strong>测试只跨了一个电芯。</strong> 训练用 RW9 到 RW11，测试用 RW12，所谓跨电池泛化只跨了一次。表 4 到表 6 的所有误差都建立在这一个电芯上，没有一个留一交叉验证的数字。</p>
+<p><strong>误差的量级在重复实验噪声以下，但论文据此排了名次。</strong> 全精度下 A 与 B 差 0.0014 个百分点，量化后在 A 与 B 之间差 0.0006 个百分点，论文两次都据此下了结论。种子数、重复次数、方差这三样一个都没给，这些排序不可复现。</p>
+<p><strong>8.05 倍的压缩比超过八位量化的四倍上限，基数没有交代。</strong> 按三十二位到八位算，理论压缩上限是四倍，对应 77.61 KB。实测 38.55 KB 是 8.05 倍。差额要么来自 310.45 KB 里含了推理用不到的字节，要么来自量化不止八位一层。论文两者都没有说明。</p>
+<p><strong>一点八八三毫秒不含滤波器。</strong> 论文把最小推理时延当作卖点，但整条链路是滤波器加网络两段，第二段被计时了，第一段没有。二十一个 sigma 点加一次十阶矩阵分解在 STM32G474RE 上不是零成本，缺这个数就无法判断端到端能不能守住采样周期。</p>
+<p><strong>没有窗口基线。</strong> 论文批评窗口法带来固有推理时延，这批评是对的，但对照实验里没有把窗口法放进来。表 4 的四个骨干全部吃单时刻特征，所以读者看不到用窗口换精度能换到多少，也就看不到这 0.35% 的代价到底买到了什么。</p>
+<p><strong>这节要你记住的是，论文承认的四条集中在数据和模型，时间对齐与端到端时延没人管。</strong></p>
+<hr>
+<h2>六、我的评价</h2>
+<p>这一节是我的判断，不是论文的陈述。</p>
+<h3>6.1 做对的地方</h3>
+<p>把滤波器降级成特征层这个决定是对的，而且它被数字支撑。滤波器自己出容量是 4.5%，加上网络之后是 0.35%，差了一个数量级以上。这个差不是滤波器的调参能补的，它来自等效电路结构与开路电压标定这两处无法在线修正的偏置，用一个可训练的非线性映射去吸收，是这几年级联估计里最实用的一种做法。</p>
+<p>换个方向看，纯滤波器那条路的优势也实在。它不需要训练数据，不需要 310.45 KB 的模型，换一节新电芯直接就能跑。这边要三个电芯的标签，要 38.55 KB 的模型，换化学体系还得重训。两边各有各的划算场景，0.35% 这个数字只在一个有标签、有算力、化学体系固定的场景里成立。</p>
+<p>把量化当一等公民来评估也是对的。同一批配方跑两遍，一遍浮点一遍八位，逐配方对比。这种做法比只报一个量化后的最好成绩要诚实得多，读者能看出量化对哪一档配方伤害最大。</p>
+<p>特征消融做得比多数同类文章细。四套配置把容量与内阻拆开测，内阻单独无用这条结论被直接摆了出来。<mark>这一列负结果比 0.3540 这个正结果有信息量</mark>。</p>
+<h3>6.2 存疑的地方</h3>
+<p><strong>8.05 倍这个数比 0.3540 更值得盯。</strong> 八位量化的压缩比上限是四倍，这是位宽决定的，不是工程能突破的。实测到八倍，说明这个对比的基数不是同一件事。要么 310.45 KB 里含了转换前的冗余结构，要么所谓八位模型里有一部分根本没被量化。这条不影响端到端误差的可信度，但影响体积优势这个卖点成立与否。</p>
+<p><strong>两个相关的排序都不稳，而结论都建在排序上。</strong> B 在浮点阶段最好，A 在量化阶段最好，两次的差距都在千分之一个百分点量级。从 A 换到 B 的收益，比量化损失小一个量级。在这个噪声水平上，正确的话是五个配方等价，而不是 B 最好或者 A 最好。</p>
+<p><strong>可辨识不等于有用，论文自己撞上了这一点。</strong> 3.3 节选内阻的理由是它直接反映在端电压响应上，可辨识性最好。4.2 节的表 4 却显示内阻单独用时四个骨干全塌。这两句话都成立，它们说的是两件事，可辨识性讲的是能不能估，有用性讲的是估出来对目标有没有信息。论文没有把这两件事分开讲，读者容易把前者当成后者的证据。</p>
+<p><strong>循环层在推理时没有序列可吃。</strong> 论文的特征构造写明，单个时间下标 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 给出一个特征向量和一个标签，训练集由三个电芯的所有时刻样本聚起来。推理时每个样本就是一个点，GRU 与 LSTM 的隐状态没有展开的余地，它们在这里退化成一个带门控的全连接层。这解释了两件表里的事，一是容量加内阻这一组里 CNN-GRU 只比纯 CNN 好 0.12 个百分点，二是原始加两个那套里 GRU 单独跑到 16.90 的不稳。要真用上循环结构，得把连续若干个时刻拼成序列，那样最小推理时延这个卖点就没了。</p>
+<p><strong>量化误差的分布形态没有被讨论。</strong> 从表 5 与表 6 的差值能看出典型误差抬升、尾部不变，这个形态对定点推理是正常现象，因为它是逐元素的舍入噪声在浅层网络上的累积。作者只写了误差可忽略，没有区分这两种口径。对做部署的人来说，平均绝对误差涨一成半这件事比均方根误差涨百分之一点二更要紧，因为 BMS 报给用户的是健康度的典型偏差。</p>
+<h3>6.3 它想走去哪</h3>
+<p>结论把扩到更多化学体系列为主要方向。这个方向对，因为整条链路的地基是开路电压曲线，而磷酸铁锂那条曲线在中段几乎是平的，式 (1) 的分段拟合在那里会遇到比三元体系严重得多的问题。这一条如果做不出来，文章的适用面就被钉在三元电芯上。</p>
+<p>另一条没被作者写明但更值得做的是把滤波器计时接上。整篇文章的卖点是最小推理时延，而计时的只有一半。补上这一半，才能说清楚这套方案到底能不能进真实的采样回路。</p>
+<p><strong>这节要你记住的是，方法上的分层是对的，数字上的两个卖点都缺一半证据。</strong></p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<p><strong>把滤波器那一段计时补上。</strong> 在同一个开发板上把 UKF 单步跑起来，量出二十一个 sigma 点的传播加一次十阶分解的耗时，和一点八八三毫秒相加，得到端到端单步时延。这个实验不需要新数据，用论文给的模型结构就能做。</p>
+<p><strong>加一个窗口基线。</strong> 同一套 CNN-GRU，输入改成过去若干秒的电压电流温度序列，标签不变，看 RMSE 能压到多少。这一步的能量在于它把论文最核心的批评对象放进了对照表，读者才能判断 0.35% 这个数买到了多少时延。</p>
+<p><strong>把量化拆成两级做消融。</strong> 一级只量化权重，二级权重加激活，各跑一遍五个配方。这样能定位 A 上那 0.0162 个百分点的平均绝对误差涨幅来自哪一级，也能验证 8.05 倍这个异常压缩比的来源。</p>
+<p><strong>做留一电芯交叉验证。</strong> RW9、RW10、RW11、RW12 轮流当测试电芯，报均值和方差。四个电芯的数据量不大，成本主要在多训三轮。这一步直接回答跨电池泛化到底有多稳。</p>
+<p><strong>给标签对齐规则做敏感性分析。</strong> 同一批特征配三种标签处理，阶梯保持、线性插值、只在参考放电时刻取样本。三种结果如果差得远，说明 0.35% 这个数的解释依赖一个没被写明的选择。</p>
+<p><strong>换一条平坦的开路电压曲线试试。</strong> 拿磷酸铁锂电芯重复一遍，重点看分段拟合在中段的残差和容量估计的偏差。这一条是整篇文章适用边界的关键。</p>
+<div class="fine">上面这些是即时联想，没有实验、没有查证，只当线索。</div>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>术语</th><th>一句话解释</th></tr></thead><tbody><tr><td>健康状态（SOH）</td><td>电芯当前可用能力相对出厂状态的比例，论文里指容量型，即可用放电容量除以额定容量。</td></tr><tr><td>电池管理系统（BMS）</td><td>车上管电池的那块板子，采样电压电流温度、算荷电状态、做保护与均衡。</td></tr><tr><td>NASA 随机使用数据集</td><td>美国航天局公开的老化数据集，按随机电流工况把电芯循环到寿命末期，含 RW9 到 RW12 四节。</td></tr><tr><td>CALCE 数据集</td><td>马里兰大学先进寿命周期工程中心公开的电池数据集，论文用它拟合开路电压曲线。</td></tr><tr><td>TFLite</td><td>面向移动端与单片机的推理框架，把模型转成 flatbuffer 文件后由板上解释器逐算子执行。</td></tr><tr><td>闪存（flash）</td><td>单片机里掉电不丢的那块存储，模型权重常驻在这里。</td></tr><tr><td>极化电压</td><td>电流撤掉之后端电压缓慢回落到开路电压的那一段压差，由 RC 支路的时间常数决定。</td></tr><tr><td>电化学阻抗谱（EIS）</td><td>在设定频率上加小信号激励、测回阻抗随频率变化的曲线，低频段对应扩散过程。</td></tr><tr><td>二阶等效电路加电感（2RC+L）</td><td>用一个电压源串电阻、电感和两条 RC 并联支路来逼近电芯端电压的电路模型。</td></tr><tr><td>开路电压与荷电状态曲线（OCV-SOC）</td><td>静置足够久后电芯端电压与剩余电量之间的对应关系，论文用六项参数化形式拟合。</td></tr><tr><td>荷电状态（SOC）</td><td>当前剩余电量占当前可用容量的比例。</td></tr><tr><td>无迹卡尔曼滤波（UKF）</td><td>在均值周围取一组确定性采样点、把每个点过一遍非线性函数再重构均值与协方差的递推估计器。</td></tr><tr><td>扩展卡尔曼滤波（EKF）</td><td>在上一时刻估计点做一阶泰勒展开、用雅可比矩阵传播协方差的递推估计器。</td></tr><tr><td>sigma 点</td><td>UKF 里那组确定性采样点，数目是状态维数的两倍加一。</td></tr><tr><td>增广状态</td><td>把待估参数并进状态向量、与原状态一起递推的做法。</td></tr><tr><td>随机游走参数模型</td><td>让参数每步只加一点噪声、不设确定性演化的慢变模型。</td></tr><tr><td>可辨识性</td><td>只靠现有量测能不能把参数唯一确定下来的性质。</td></tr><tr><td>参考放电容量</td><td>数据集里定期做一次完整放电测到的可用容量，论文拿它当监督标签。</td></tr><tr><td>TinyML</td><td>把机器学习模型压到单片机这类资源受限设备上运行的整套做法。</td></tr><tr><td>训练后量化</td><td>模型训练完之后改数值表示、不重新训练的压缩方式。</td></tr><tr><td>动态范围量化</td><td>权重在转换时定成八位整数，激活在运行时按当次取值范围现算 scale 再转八位。</td></tr><tr><td>全整数量化</td><td>权重与激活的取值范围都预先用代表性数据标定死、算子全程整数的量化方式。</td></tr><tr><td>scale</td><td>定点数与真实浮点数之间的换算系数，每个张量配一个。</td></tr><tr><td>权重量化位宽</td><td>每个权重用几位整数表示，论文是三十二位压到八位。</td></tr><tr><td>卷积神经网络（CNN）</td><td>用局部卷积核在输入上滑动抽邻域模式的网络。</td></tr><tr><td>门控循环单元（GRU）</td><td>用两个门控制隐状态写入与保留的循环网络，只有一条隐状态。</td></tr><tr><td>长短期记忆网络（LSTM）</td><td>用三个门加一条细胞状态的循环网络，梯度沿细胞状态直通。</td></tr><tr><td>CNN-GRU</td><td>先卷积抽局部特征、再交给 GRU 走一遍时序的混合骨干。</td></tr><tr><td>最小最大缩放</td><td>把每个特征线性映射到零到一区间，用训练集的极值定系数。</td></tr><tr><td>均方根误差（RMSE）</td><td>残差平方的均值再开方，对尾部大误差敏感。</td></tr><tr><td>平均绝对误差（MAE）</td><td>残差绝对值的均值，反映全体样本的平均偏离。</td></tr><tr><td>决定系数（R²）</td><td>一减去残差平方和比总平方和，越接近一说明解释的方差越多。</td></tr><tr><td>NUCLEO-G474RE</td><td>板上是 STM32G474RE 的官方开发板，论文的部署目标。</td></tr><tr><td>百分点</td><td>健康度本身用百分数表示时，误差的单位是百分点而不是百分比。</td></tr></tbody></table></div>
+<div class="fine">本文为论文精读，事实与数字均取自 arXiv 编号 2612.17790 的解析全文，编者判断在第六、七节及第五节的编者补充段落中单独标出。</div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2611.16172.html">无标签信号预训练加少量标注微调，CMP 去除率末段 RMSE 从 11.23 降到 9.32</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li>Electrochemical impedance spectroscopy combined with unscented Kalman filter for state-of-health estimation<span style="color:var(--ink3);font-size:13px">　同样用 UKF 估健康状态，但输入是阻抗谱，需要专门激励与测量硬件，难以在线车载运行</span></li><li>Li-Ion Batteries Parameter Estimation With Tiny Neural Networks Embedded on Intelligent IoT Microcontrollers<span style="color:var(--ink3);font-size:13px">　也在单片机上跑微型网络估参数，但没有滤波器给出的容量与内阻当作物理退化指标</span></li><li>Co-estimation of state-of-charge, capacity and resistance for lithium-ion batteries based on a high-fidelity electrochemical model<span style="color:var(--ink3);font-size:13px">　联合估计容量与内阻，但依赖高保真电化学模型，算力开销大，单片机上在线跑不动</span></li><li>CNN-Based Prediction of Multi-Variables for Lithium-Ion Batteries Optimized with TinyML<span style="color:var(--ink3);font-size:13px">　端到端卷积网络直接回归多变量并做嵌端部署，缺物理约束，也不核验量化后的精度保持</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2612.17790" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2612.17790） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
+</div></body></html>

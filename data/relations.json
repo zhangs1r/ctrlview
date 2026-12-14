@@ -1434,5 +1434,360 @@
    "name": "PLD",
    "note": "它训残差专家采恢复轨迹再回灌微调主策略，改的是主策略权重；FoRe 训独立的重试策略，主策略权重不动"
   }
+ ],
+ "2612.04847": [
+  {
+   "name": "Ignore Previous Prompt: Attack Techniques For Language Models",
+   "arxiv": "2211.09527",
+   "note": "最早按目标与注入源分类提示注入的攻击目录，但只在单轮对话上演示；本文把它升级成跨用户输入、检索、工具输出与持久记忆的控制边界违例，并量化各架构的攻击成功率"
+  },
+  {
+   "name": "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+   "arxiv": "2302.12173",
+   "note": "把注入藏在检索到的网页与文档里，是本文威胁模型第二层的直接前作，但只做案例展示、不比较架构差异"
+  },
+  {
+   "name": "Benchmarking and Defending Against Indirect Prompt Injection Attacks on Large Language Models",
+   "arxiv": "2312.14197",
+   "note": "给间接注入建基准并试检测式防御；本文补的是按聊天机器人、检索增强、自主智能体三档做消融，说明提示级防御只值不超过 3.2 个百分点"
+  },
+  {
+   "name": "Universal and Transferable Adversarial Attacks on Aligned Language Models",
+   "arxiv": "2307.15043",
+   "note": "用梯度搜对抗后缀、攻的是模型对齐本身；本文不优化输入，讲的是可信指令与不可信数据混在同一上下文里的结构问题"
+  }
+ ],
+ "2611.36602": [
+  {
+   "name": "SVELTE: Real-time intrusion detection in the Internet of Things",
+   "note": "固定一种切分，轻量模块放节点、主分析放 6LoWPAN 边界路由；本文把同一批攻击在设备、雾、云、混合四层重放，说明上限由可见性而非放置决定"
+  },
+  {
+   "name": "iFogSim: A toolkit for modeling and simulation of resource management techniques in the Internet of Things, edge and fog computing environments",
+   "note": "同样问边缘与雾与云该放哪儿，但优化的是资源与放置开销，不建模攻击与检测效果"
+  },
+  {
+   "name": "Kitsune: An ensemble of autoencoders for online network intrusion detection",
+   "note": "在线轻量检测器，正好适合放在网关级硬件上，是本文边缘与网关检测器的实现参照，但只在固定观测点采集的流量上评估"
+  }
+ ],
+ "2611.32822": [
+  {
+   "name": "Foam-Agent: A Large Language Model-Based Multi-Agent Framework for Automating Computational Fluid Dynamics Workflows",
+   "arxiv": "2505.04997",
+   "note": "同样多智能体把仿真工作流端到端跑通，但起点是已给定的求解器与算例，且没有对实验数据的标定环"
+  },
+  {
+   "name": "MetaOpenFOAM: an LLM-based multi-agent framework for CFD",
+   "arxiv": "2407.21320",
+   "note": "多智能体按需生成并运行 OpenFOAM 算例，止步于模型能跑通；本文多一个标定智能体，用代理模型在信赖域里反演热源参数"
+  },
+  {
+   "name": "OpenFOAMGPT: A retrieval-augmented large language model (LLM) agent for OpenFOAM-based computational fluid dynamics",
+   "note": "靠检索增强把文档知识喂给模型来搭算例；本文不用 RAG，而用结构化仿真规格把物理意图固定下来再逐步自检"
+  }
+ ],
+ "2611.34591": [
+  {
+   "name": "AnomalyClaw: A Universal Visual Anomaly Detection Agent via Tool-Grounded Refutation",
+   "arxiv": "2605.10397",
+   "note": "同样拿正常参考逐轮反驳异常假设、每轮工具调用后改判，但可调用的只有预定义工具；本文把检查写成可执行代码，能直接组合早先的掩码、异常图与测量"
+  },
+  {
+   "name": "IndusAgent: Agentic Reinforcement Learning for Cross-Category Industrial Anomaly Detection",
+   "arxiv": "2605.20682",
+   "note": "在工具反馈上训练策略去权衡下一次调用的诊断价值与成本；本文全程冻结模型，下一步查什么由代码执行结果决定"
+  },
+  {
+   "name": "AnomalyAgent: Training-Free Agentic Models for Zero-/Few-Shot Anomaly Detection",
+   "arxiv": "2605.30140",
+   "note": "同样免训练，靠固定工具集规划检查；本文的复查动作不受接口约束，可以临时构造该假设才需要的测量"
+  },
+  {
+   "name": "AnomalyR1: A GRPO-based End-to-end MLLM for Industrial Anomaly Detection",
+   "arxiv": "2504.11914",
+   "note": "单遍出检测与定位，没有回头复检的机会；本文让同一张图上的模糊区域留到后续代码检查里改判"
+  }
+ ],
+ "2612.14392": [
+  {
+   "name": "VGGT-Long: Chunk it, Loop it, Align it",
+   "arxiv": "2507.16443",
+   "note": "分块对齐后按相似度门槛把可疑回环整条丢掉；本文不筛回环，先在全部候选上闭式修尺度，再只用与尺度一致的候选修位姿"
+  },
+  {
+   "name": "VGGT-SLAM 2.0: Realtime Dense Feed-forward Scene Reconstruction",
+   "arxiv": "2601.19887",
+   "note": "用子图与位姿图缝块、回环走经典识别加验证流程；本文显式承认候选里混着大量假回环，并给出污染下的尺度偏差界"
+  },
+  {
+   "name": "SCE-SLAM: Scale-Consistent Monocular SLAM via Scene Coordinate Embeddings",
+   "arxiv": "2601.09665",
+   "note": "从场景坐标嵌入里恢复一致尺度，属骨干侧抑制漂移；本文不改网络，只在回环边上一次闭式解尺度"
+  },
+  {
+   "name": "LASER: Layer-wise Scale Alignment for Training-Free Streaming 4D Reconstruction",
+   "note": "逐层对齐相邻窗口的尺度，管的是窗口间对齐而非回环；本文的增益全在回环侧，与它正交"
+  }
+ ],
+ "2612.19001": [
+  {
+   "name": "MonoRace: Robust monocular AI for champion-level drone racing",
+   "note": "冠军级单目方案，靠门边缘分割的交点取角点、再用当前状态重投影的角点先验把角点分到门，一次只融合最近两个门；本文直接回归角点、一次融合所有可见门"
+  },
+  {
+   "name": "Robust Tightly-Coupled Filter-Based Monocular Visual-Inertial State Estimation and Graph-Based Evaluation for Autonomous Drone Racing",
+   "arxiv": "2603.02742",
+   "note": "保留 VIO 前端，把角点重投影误差直接塞进滤波器创新、没有显式 PnP 中间位姿；本文去掉 VIO，位姿只由多门 PnP 给出"
+  },
+  {
+   "name": "A2RL Drone Racing Finalist Approach: Vision-only UAV State Estimation for Fast Flights",
+   "note": "同样上赛道，但保留 VIO 并用显式漂移补偿模型融合 IMU 与地标；本文不留 VIO，也就没有要补偿的漂移"
+  },
+  {
+   "name": "PencilNet: Zero-shot sim-to-real transfer learning for robust gate perception in autonomous drone racing",
+   "note": "只回归门中心、距离、朝向的位姿元组，够反应式飞行但没有角点对应，喂不进 PnP"
+  }
+ ],
+ "2612.13404": [
+  {
+   "name": "AutoEval: Autonomous Evaluation of Generalist Robot Manipulation Policies in the Real World",
+   "arxiv": "2503.24278",
+   "note": "用自动复位减少重复真机评测的人工介入，但仍在单场景里跑；本文加的是可打印夹具和场景间自动物理切换"
+  },
+  {
+   "name": "VLA-REPLICA: A Low-Cost, Reproducible Benchmark for Real-World Evaluation of Vision-Language-Action Models",
+   "arxiv": "2605.20774",
+   "note": "靠低成本 SO-101 台子做可复现真机评测；本文的复现靠打印件、共享托盘工作区与流程级判分"
+  },
+  {
+   "name": "Evaluating Real-World Robot Manipulation Policies in Simulation",
+   "arxiv": "2405.05941",
+   "note": "把真机任务搬进仿真换取可复现；本文坚持真机，用固定证据的流程判分代替仿真一致性"
+  },
+  {
+   "name": "ProcVLM: Learning Procedure-Grounded Progress Rewards for Robotic Manipulation",
+   "arxiv": "2605.08774",
+   "note": "把过程理解做成给策略的稠密进度奖励；本文把过程理解放到评测侧，做成带前置条件的规则判分"
+  }
+ ],
+ "2612.13296": [
+  {
+   "name": "PACER: Process-Aware VLA Policy Learning from Human Corrections for Robotic Disassembly",
+   "arxiv": "2610.19248",
+   "note": "同样在过程层面给纠正信号，但纠正来自人类示教者；本文用朝示范插值自动造出纠正分支，全程无人介入"
+  },
+  {
+   "name": "HG-DAgger: Interactive Imitation Learning with Human Experts",
+   "note": "在线请专家给纠正动作再做模仿；本文把纠正变成同一状态上按成功率比较出来的动作级偏好对"
+  },
+  {
+   "name": "RoboMonkey: Scaling Test-Time Sampling and Verification for Vision-Language-Action Models",
+   "note": "测试时采样一批动作块再用验证器挑一个，不更新策略；本文把采样出的分支标成偏好对做训练后优化"
+  }
+ ],
+ "2612.16097": [
+  {
+   "name": "Finite-time Analysis of Approximate Policy Iteration for the Linear Quadratic Regulator",
+   "arxiv": "1905.12842",
+   "note": "给近似策略迭代的有限时间收敛界，但只有上界；本文补出匹配的下界，证明增益 Θ(δ)、代价 Θ(δ²) 的指数不可改进"
+  },
+  {
+   "name": "Convergence and Robustness of Value and Policy Iteration for the Linear Quadratic Regulator",
+   "arxiv": "2411.04548",
+   "note": "用输入到状态稳定论证值迭代与策略迭代的收敛与鲁棒，只断言比较函数存在；本文把常数写成 (A,B,Q,R) 与 P* 的显式式子，可直接估"
+  },
+  {
+   "name": "The Role of Identification in Data-driven Policy Iteration: A System Theoretic Study",
+   "arxiv": "2401.06721",
+   "note": "同组前作，研究辨识误差如何进入策略迭代，停在稳定性论证；本文把它量化成误差地板，并给出可认证的值迭代转策略迭代切换阈值"
+  },
+  {
+   "name": "A Fully Data-Driven Value Iteration for Stochastic LQR: Convergence, Robustness and Stability",
+   "arxiv": "2505.02970",
+   "note": "分析的是随机 LQR 的值迭代；本文针对无折扣确定性 LQR 的策略迭代，把值迭代只当切换时的稳定初值来源"
+  }
+ ],
+ "2612.13136": [
+  {
+   "name": "Dropout Ensemble Kalman inversion for high dimensional inverse problems",
+   "arxiv": "2308.16784",
+   "note": "同样靠随机化摆脱初始集合张成的子空间限制，但用随机丢弃粒子，不像本文加噪声再投影到锚点球，也没有线性收敛界"
+  },
+  {
+   "name": "Ensemble Kalman methods: a mean field perspective",
+   "arxiv": "2209.11371",
+   "note": "从平均场极限解释集合卡尔曼反演的收敛行为，只给理论视角，既不处理子空间限制也不提速"
+  },
+  {
+   "name": "Ensemble Kalman inversion with non-smooth regularization",
+   "arxiv": "2603.21916",
+   "note": "把非光滑正则化塞进原来的迭代，因此照样受子空间性质约束"
+  },
+  {
+   "name": "Accuracy improvement in ensemble Kalman inversion through data-informed ensemble selection",
+   "note": "改的是初始集合该怎么挑，用数据把集合张到更有用的方向，而不是在迭代中给期望协方差加下界"
+  }
+ ],
+ "2612.18078": [
+  {
+   "name": "OVAMOS: A Framework for Open-Vocabulary Multi-Object Search in Unknown Environments",
+   "arxiv": "2503.02106",
+   "note": "同样在未知环境做开放词表多目标搜索，但只比搜索成功率，不把检测帧率折算成机器人走过的距离"
+  },
+  {
+   "name": "FindAnything: Open-Vocabulary and Object-Centric Mapping for Robot Exploration in Any Environment",
+   "arxiv": "2504.08603",
+   "note": "用物体中心地图支撑探索，语义来自建图而非在线检测，因此不讨论检测时延带来的感知空档"
+  },
+  {
+   "name": "Hierarchical Open-Vocabulary 3D Scene Graphs for Language-Grounded Robot Navigation",
+   "arxiv": "2403.17846",
+   "note": "把开放词表语义压进层次化 3D 场景图供导航查询，更新靠离线建图，不做嵌入式实时检测的部署门槛"
+  },
+  {
+   "name": "ROVER: Autonomous Open-Vocabulary Object Searching in Unexplored Environments Using VLM-Driven Scene Understanding",
+   "note": "同组前作的未知环境开放词表搜索，用 GroundingDINO 加前沿探索，但没有检测器级的三道部署闸门"
+  }
+ ],
+ "2612.16671": [
+  {
+   "name": "SSR: Scaling Surefooted and Symmetric Humanoid Traversal Toward the Open World",
+   "arxiv": "2605.30770",
+   "note": "同组前作把稳健落脚与对称步态推到开放世界，但仍把高度图当理想输入，不处理实测图的垂直偏移与噪声"
+  },
+  {
+   "name": "Global-Local Attention Decomposition for Terrain Encoding in Humanoid Perceptive Locomotion",
+   "arxiv": "2606.00637",
+   "note": "也用注意力编码地形，但走全局加局部分解，不靠减去地图均值来消掉统一垂直偏移"
+  },
+  {
+   "name": "APEX: Learning Adaptive High-Platform Traversal for Humanoid Robots",
+   "arxiv": "2602.11143",
+   "note": "同样要跨越超出腿长的高台，重点在奖励与课程让策略敢跳，感知端仍假设地图可用"
+  },
+  {
+   "name": "SOLO: Stable Omni-terrain Long-Horizon Perceptive Humanoid Locomotion",
+   "arxiv": "2608.26583",
+   "note": "针对长程运行里感知与控制误差累积，用策略侧稳定化，而本文是在建图侧做高频位姿对齐与花纹结构补全"
+  }
+ ],
+ "2612.13447": [
+  {
+   "name": "Cyber Recovery from Dynamic Load Altering Attacks: Linking Electricity, Transportation, and Cyber Networks",
+   "arxiv": "2309.03380",
+   "note": "把攻击后的恢复算成抢修路径与网络修复调度，不把恢复时延折算成必须预留的储能功率与能量"
+  },
+  {
+   "name": "A structure-preserved control approach for dynamic load-altering attacks in power systems",
+   "note": "保持系统结构地抑制负荷篡改攻击的影响，前提是校正控制随时可用，不规划控制缺席那段窗口"
+  },
+  {
+   "name": "Experimental validation of grid-aware scheduling and control of electric vehicle charging stations",
+   "note": "做的是充电站与配网的协调调度，假定校正灵活性即时可用，因此不需要为恢复时延定储能规模"
+  },
+  {
+   "name": "A cyber insurance policy for hedging against load-altering attacks and extreme load variations in distribution grids",
+   "note": "用保险对冲攻击与极端负荷的尾部风险，而不是把风险落成站内电池的功率与容量"
+  }
+ ],
+ "2612.17790": [
+  {
+   "name": "Electrochemical impedance spectroscopy combined with unscented Kalman filter for state-of-health estimation",
+   "note": "同样用 UKF 估健康状态，但输入是阻抗谱，需要专门激励与测量硬件，难以在线车载运行"
+  },
+  {
+   "name": "Li-Ion Batteries Parameter Estimation With Tiny Neural Networks Embedded on Intelligent IoT Microcontrollers",
+   "note": "也在单片机上跑微型网络估参数，但没有滤波器给出的容量与内阻当作物理退化指标"
+  },
+  {
+   "name": "Co-estimation of state-of-charge, capacity and resistance for lithium-ion batteries based on a high-fidelity electrochemical model",
+   "note": "联合估计容量与内阻，但依赖高保真电化学模型，算力开销大，单片机上在线跑不动"
+  },
+  {
+   "name": "CNN-Based Prediction of Multi-Variables for Lithium-Ion Batteries Optimized with TinyML",
+   "note": "端到端卷积网络直接回归多变量并做嵌端部署，缺物理约束，也不核验量化后的精度保持"
+  }
+ ],
+ "2612.13092": [
+  {
+   "name": "Cryptanalytic Extraction of Isolated Bias-Free GLU Feed-Forward Blocks by Antipodal Separation",
+   "arxiv": "2608.06631",
+   "note": "只解孤立的无偏置 GLU 前馈块，本文要在 32 位舍入噪声下把整条 6 层骨干连同跨层耦合一起解出来"
+  },
+  {
+   "name": "Cryptanalytic Extraction of Neural Network Models",
+   "arxiv": "2003.04884",
+   "note": "确立密码分析式提取的范式，但依赖高精度目标算术与分段线性激活，遇到单精度舍入就失效"
+  },
+  {
+   "name": "Cryptanalytic extraction of a single full Transformer block under finite precision",
+   "note": "在有限精度下也只攻单个完整 Transformer 块，不处理多层堆叠的病态与参数跨层归属"
+  },
+  {
+   "name": "Finite-precision error analysis of cryptanalytic model extraction",
+   "note": "只给出有限精度下的误差分析，不提供可执行的恢复算法"
+  }
+ ],
+ "2612.18321": [
+  {
+   "name": "AgentSpec: Customizable runtime enforcement for safe and reliable LLM agents",
+   "arxiv": "2503.18666",
+   "note": "用触发器加谓词写规则做运行时强制执行，规则停在代码级，没有合同与本体层的义务结构和可查证据"
+  },
+  {
+   "name": "Progent: Securing AI Agents with Privilege Control",
+   "arxiv": "2504.11703",
+   "note": "用策略语言在调用前限制工具权限与参数，不做执行后每个副作用的逐条裁决与回滚"
+  },
+  {
+   "name": "ShieldAgent: Shielding Agents via Verifiable Safety Policy Reasoning",
+   "arxiv": "2503.22738",
+   "note": "把安全策略写成时序逻辑再形式化验证动作，验证对象是策略库，不是每条副作用对应的合同"
+  },
+  {
+   "name": "ActPlane: Programmable OS-Level Policy Enforcement for Agent Harnesses",
+   "arxiv": "2606.25189",
+   "note": "在操作系统层拦系统调用执行策略，不理解语义合同与本体，也给不出人类能审的义务链"
+  }
+ ],
+ "2612.13566": [
+  {
+   "name": "Tomographic Sparse View Selection using the View Covariance Loss",
+   "arxiv": "2611.09754",
+   "note": "同组前作只用视角协方差损失挑视角，物体位姿仍是常规竖直摆，本文把位姿与稀疏视角联合优化"
+  },
+  {
+   "name": "Active View Selection with Perturbed Gaussian Ensemble for Tomographic Reconstruction",
+   "arxiv": "2603.06852",
+   "note": "面向医学稀疏视角与高斯泼溅重建做主动视角选择，不搜物体位姿，也不建模束硬化"
+  },
+  {
+   "name": "Object specific trajectory optimization for industrial X-ray computed tomography",
+   "note": "按物体优化扫描轨迹，但用启发式几何准则选位姿，判据不与重建误差定量挂钩"
+  },
+  {
+   "name": "Trajectory optimization in computed tomography based on object geometry",
+   "note": "同样从物体几何推轨迹，看的是几何可见性，而不是期望视角协方差损失"
+  }
+ ],
+ "2612.19006": [
+  {
+   "name": "Solving stochastic inverse problems for property-structure linkages using data-consistent inversion and machine learning",
+   "arxiv": "2010.03603",
+   "note": "给出数据一致反演的框架，对象是微观结构参数，且不处理不同制造与时效条件之间的分布差异"
+  },
+  {
+   "name": "Characterization of elastoplastic properties of additively manufactured specimens from indentation data using stochastic inverse modeling",
+   "note": "同组前作从压痕反演弹塑性参数，但只给点估计，不恢复性质本身的分布"
+  },
+  {
+   "name": "Estimating mechanical properties from spherical indentation using Bayesian approaches",
+   "note": "用贝叶斯反演给后验，但针对单次球形压入、先验固定，不做多条件分布的联合恢复"
+  },
+  {
+   "name": "Extraction of mechanical properties of materials through deep learning from instrumented indentation",
+   "note": "用深度学习做端到端点值回归，不给不确定性，也不把测量噪声与材料离散分开"
+  }
  ]
 }

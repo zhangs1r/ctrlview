@@ -1,0 +1,207 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>把一次示教拆成屋、判据和验收参考，四台机器人各自练会八个任务 · CtrlView</title>
+<meta name="description" content="把一次示教拆成屋、判据和验收参考，四台机器人各自练会八个任务">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.31894.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">具身智能与 VLA · 论文精读</div>
+<h1>把一次示教拆成屋、判据和验收参考，四台机器人各自练会八个任务</h1>
+<div class="meta"><b>Zheng Sun, Zhuo Li, Zhihao Li 等</b><br>
+arXiv:2611.31894 · 2026-12-07 · 精读约 39 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-机器人操作">机器人操作</a><a class="tag" href="topics.html#t-一次示教">一次示教</a><a class="tag" href="topics.html#t-场景重建">场景重建</a><a class="tag" href="topics.html#t-代码自改进">代码自改进</a><a class="tag" href="topics.html#t-跨具身迁移">跨具身迁移</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>桌上摆一只苹果和一只碗。人扶着源机器人的手臂，把苹果抓起来放进碗里，动作做一遍就够。第二天同一张桌子换成三台没见过的机器，七自由度双臂 Franka、带升降的 ARX LIFT2，还有五指人形 Unitree G1。谁也没看过那次示范，它们却都能把苹果抓起来放进碗里。</p>
+<p>这条<mark>自改进链路</mark>在仿真里早就跑通了。让一个会写代码的大模型代理在仿真器里反复跑、看失败、改代码，成功率能一轮一轮往上爬。前提是有人先把三样东西搭好，场景、随时可用的复位、以及一个<mark>说一不二的判分器</mark>。真机上这三样都没有，人只能拿秒表加眼睛盯着。</p>
+<p>RESET 的观察是，一次成功的真机示教里，这三样东西本来就在。首帧的 RGB-D 把桌面和物体摆在哪拍了下来，这是场景。末帧的物体状态说明任务算不算完成，这是判据。而整段轨迹是一次已知成功的物理执行，世界重建得对不对，让它重演一遍就知道。三样都跟这台机器人的运动学无关，换臂换爪照样成立。</p>
+<figure><img src="figs/2611.31894-fig1.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　(a) 一次真机示教隐含了任务流程与终止成功条件。(b) 一间被验过的世界，重建（Rebuild）把接触丰富的场景搭出来，验收（Examine）拿示教去核对，自改进（Self-improve）按执行反馈改白盒控制代码。(c) 跨具身迁移，共享的世界与判据让异构机器人不用新示教就长出各自适配的技能，然后在真机上跑。(d) 八个任务上的结果，源机器人与基线对比，四台机器人的仿真与真机分别列出。</figcaption></figure>
+<p><u>把一次示教拆成世界、判据与验收参考，三者与源机器人运动学无关。</u></p>
+<p>方法五步各取一个首字母，重建、验收、自改进、执行、迁移。重建把示教变成一间能在物理引擎里反复重置的屋，再从末帧读出只读的成功判据。验收拿示教回放与剪影比对，确认这间屋能重演示教。自改进在这间屋里跑白盒程序，按节点级的失败证据改任务图与技能代码。执行把练完的程序冻住，搬到真机上跑，运行时一次大模型都不调。迁移把验过的世界和判据原样交出去，目标机器人只补自己的硬件层。</p>
+<p>数字分两套口径，别混。仿真里在重建世界中测，每任务 50 个没见过的摆位，八个任务平均 <strong>97%</strong>。真机上四台机器人合计 <strong>280 次试次成功 223 次</strong>，80%。两套数字的口径在第四节会一条条拆开。</p>
+<p>这节要你记住的是，一次示教同时是场景、判据和验收标准，三样都能搬。</p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 自改进缺的是练习场</h3>
+<p>代码当策略这条路不新。把控制程序写成 Python，让大模型代理读执行日志改代码，Voyager 是最早的代表。它的机制是把大模型写出的技能存成可复用的代码库，在游戏环境里靠自带的成功检查反复扩充。它的成功检查与复位都由环境提供，搬不到真机上。</p>
+<p>搬到真机上，缺的既不是模型能力也不是代码表达力。缺的是<mark>一间可以随便失败、失败完还能自己回到起点的屋子</mark>。ENPIRE 试过直接在真机上探索并修订策略，机制是让代理在实物上反复试错、用人工或启发式自检判断成败。它证明了这条路可行，代价是每个任务要几小时到几十小时的真机陪跑，还要为每个任务做定制的复位夹具，验证逻辑也是每台机器人一套。</p>
+<h3>1.2 重建这条路缺一道验收</h3>
+<p>另一条路是把真场景重建成仿真，在仿真里练，再搬回真机。Rialto 是这条路的代表，机制是用几张 RGB-D 重建场景，在重建出的仿真里训练神经策略，再放回真机。它的短板在时序上，重建被当成开环的预处理，训练之前没人检查这间屋像不像真场景，保真度要等真机失败之后才知道。</p>
+<p>X-Sim 想做的是跨具身，机制是从仿真里物体的运动导出稠密奖励，让不同形态的机器人共用一套奖励。差别在奖励的来源。它从仿真里物体的运动导出，RESET 的判据从示教末帧的几何关系读出，算完就冻住，控制器读不到。</p>
+<p>还有一支把世界本身当成可更新的模型。EmbodiRSI 与 D-World 的机制是拿单张图像或在线 rollout 去更新一个数字孪生，让世界跟着真机一起变。它们的孪生是为策略训练服务的，更新目标是对齐观测。RESET 的世界在验收之后就冻住不动，因为它的用途是给自改进提供一个不会变的判分环境。</p>
+<p>把重建当数据工厂的还有一批。Re3Sim 的机制是用重建生成高保真仿真数据来训策略，RoboSplat 的机制是用高斯泼溅给单条示教合成新视角。两者的验收都停在数据侧，看渲染像不像，不回答重建出来的世界在物理上对不对。</p>
+<h3>1.3 学轨迹这一侧的天花板</h3>
+<p>第三条路最直白，把示教当轨迹来模仿。行为克隆在这里指从示教的状态动作对里学一个映射，策略在控制语境里就是一个控制器，输入图像与关节读数，输出动作。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 是这条路上很强的代表，机制是在海量机器人数据上预训练的视觉语言动作模型，微调之后直接输出动作。它的问题不在精度，在于权重里没有判据，也没有节点。它不知道自己哪一步错了，只知道整段动作该长什么样。</p>
+<p>Diffusion Policy 换了个参数化方式，机制是用扩散过程从噪声里去噪出一条动作块，学的是动作块的分布而不是单一动作。它在多峰示教上比回归稳，短板一样，输出的是一整块动作，没有哪一步失败的记录。</p>
+<p>这篇论文自己报的三个数都在同一批 50 个测试摆位上。开环回放示教 <strong>8%</strong>，因为只背轨迹背不过去。每任务微调的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> <strong>31%</strong>，从头训的 Diffusion Policy <strong>50%</strong>。论文对这一列还加了一句自我限定，100 条轨迹对 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 这么大的模型来说偏少，这可能是它分数偏低的原因。</p>
+<h3>1.4 这篇的做法</h3>
+<p>把示教从&quot;要模仿的轨迹&quot;改成&quot;要重建并验收的世界&quot;。判据从末帧读出来就冻住，控制器永远读不到它，所以练的时候没法对着分数作弊。程序写成白盒代码，每一步有状态和失败原因，代理改的是具体某一步的几何。</p>
+<p>论文列了三条贡献。一条是从一次示教到跨具身技能的框架。一条是拿示教顶替手工基准，世界、判据、验收参考三样都由它供给。一条是八个真任务、四台机器人的证据，其中包含重建误差的实验。</p>
+<p>这节要你记住的是，真机自改进卡在缺练习场，缺的是能重置的屋和不被作弊的判分器。</p>
+<hr>
+<h2>二、总体结构</h2>
+<figure><img src="figs/2611.31894-fig2.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　五步在 Apple 任务上的展开。重建把一次 RGB-D 示教加机器人 URDF 变成可交互的世界与成功判据。验收用开环回放与渲染剪影两条通道核对这间世界。自改进按节点级失败改白盒程序，只有通过留出集检验的修订才被采纳。执行在真机上跑最终程序，不调大模型。迁移把同一间世界和同一套判据交给别的机器人，让它们在里面自己练。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>原文章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>重建 Rebuild</td><td>§3.3</td><td>一次 RGB-D 示教、机器人 URDF</td><td>可交互世界、只读判分器</td></tr><tr><td>验收 Examine</td><td>§3.4</td><td>重建世界、示教</td><td>动力学与视觉两条通道的核对结果</td></tr><tr><td>自改进 Self-improve</td><td>§3.5</td><td>验过的世界、随机摆位、白盒程序</td><td>冻住的任务图与技能库</td></tr><tr><td>执行 Execute</td><td>§3.6</td><td>冻住的程序、真机相机与编码器</td><td>真机上的动作，无大模型调用</td></tr><tr><td>迁移 Transfer</td><td>§4.5</td><td>世界、判据、摆位分布、目标机 URDF</td><td>目标机器人自己的程序</td></tr></tbody></table></div>
+<p>五步里只有中间三步会用到算力。重建和验收各跑一次，自改进是唯一反复迭代的一段，执行与迁移在运行时都不再调用大模型。</p>
+<p>摆位分成三套互不重叠的随机种子。诊断集 DEV 0 到 19 用来练，留出集 DEV 20 到 39 用来决定改还是不改，封存测试集 TEST 0 到 49 只在开发结束后评一次。每个摆位把物体沿桌面两轴各挪动最多 3 到 6 厘米，绕竖直轴转 10 到 180 度，碰到碰撞或超出可达范围的摆位直接丢掉。</p>
+<p>这节要你记住的是，重建与验收各做一次，反复迭代的只有自改进这一段。</p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 数据构成，一次示教被拆成三份</h3>
+<p>这是本文的第一变量，值得先讲清。</p>
+<p>示教记成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>m</mi><mi>a</mi><mi>t</mi><mi>h</mi><mi>c</mi><mi>a</mi><mi>l</mi><mrow><mi>D</mi></mrow><mo>&#x0003D;</mo><mspace linebreak="newline" /><msubsup><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>I</mi><mi>t</mi></msub><mo>&#x0002C;</mo><msub><mi>D</mi><mi>t</mi></msub><mo>&#x0002C;</mo><msub><mi>q</mi><mi>t</mi></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false">&#x00029;</mo><mspace linebreak="newline" /></mrow><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>0</mn></mrow><mrow><mi>T</mi></mrow></msubsup></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>I</mi><mi>t</mi></msub></mrow></math> 是彩色图，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>t</mi></msub></mrow></math> 是深度图，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>q</mi><mi>t</mi></msub></mrow></math> 是关节角，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>g</mi><mi>t</mi></msub></mrow></math> 是夹爪指令，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math> 是这一段示教的长度。</p>
+<p>论文把场景里的量分成两组。可观测的几何记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>t</mi><mi>h</mi><mi>e</mi><mi>t</mi><msub><mi>a</mi><mrow><mspace linebreak="newline" /><mi>m</mi><mi>a</mi><mi>t</mi><mi>h</mi><mi>r</mi><mi>m</mi><mrow><mi>o</mi><mi>b</mi><mi>s</mi></mrow></mrow></msub></mrow></math>，包括物体尺度、桌面高度、相机位姿，这些由示教约束得住。潜藏的物理量记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>t</mi><mi>h</mi><mi>e</mi><mi>t</mi><msub><mi>a</mi><mrow><mspace linebreak="newline" /><mi>m</mi><mi>a</mi><mi>t</mi><mi>h</mi><mi>r</mi><mi>m</mi><mrow><mi>l</mi><mi>a</mi><mi>t</mi></mrow></mrow></msub></mrow></math>，包括质量与摩擦，论文直接说一次成功的执行定不出它们。</p>
+<figure><img src="figs/2611.31894-svg-split.svg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）左栏是一次示教里实际录到的东西，首帧、中间帧、末帧。中栏是三份被拆出来的信息，几何、判据、验收参考。右栏是目标机器人拿到的东西与它要自己补的东西。三份信息都不引用源机器人的关节目标值，因此换一台运动学完全不同的机器人，这三份仍然成立。</figcaption></figure>
+<p>三份信息各走各的路。首帧的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>I</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>D</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math> 和机器人正运动学一起定相机位姿，深度点云给出物体在哪、多大。末帧给出物体之间的几何关系，这就是判据。整段 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mrow><msub><mi>q</mi><mi>t</mi></msub><mo>&#x0002C;</mo><msub><mi>g</mi><mi>t</mi></msub><mspace linebreak="newline" /></mrow></mrow></math> 留作回放输入，只在验收那一步用，程序运行时一次都不碰。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　下面这笔未知数与观测的账我按论文给出的几个观测源自己数，论文没有写成算式。几何那组是相机外参 6 个、桌面高度 1 个、每个物体一个各向同性尺度加一个六自由度位姿计 9 个，任务里物体数记为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math>，合计 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002B;</mo><mn>9</mn><mi>K</mi></mrow></math> 个未知数。观测源一，机器人正运动学与图像对齐，每帧最多给 6 个独立方程，一段示教有 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi></mrow></math> 帧，方程数 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>6</mn><mi>T</mi></mrow></math>，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>T</mi><mspace linebreak="newline" /><mi>g</mi><mi>e</mi><mn>2</mn></mrow></math> 就够定外参。观测源二，首帧深度点云对每个物体只增加 1 个独立约束，就是尺度，可见表面上的点再多也只是把同一个比例拟合得更准。观测源三，末帧的判据每条几何关系给 1 个等式约束，条数等于判据里写了几条。潜参数那组是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>K</mi></mrow></math> 个未知数，示教给的独立方程是 0，写成不等式是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x0003C;</mo><mn>2</mn><mi>K</mi></mrow></math>，所以它只能标称化，靠练习时的随机化去覆盖。</p></blockquote>
+<p>这条账解释了为什么三份信息能拆开。判据只用到末帧的物体与物体、物体与桌面之间的关系，没有一句提到机械臂的位姿，也没有一句提到夹爪的开合量。换一台手指数不同的机器人，物体之间该保持什么关系不变，用手怎么实现要重写。</p>
+<h3>3.2 重建，把场景搭成能反复重置的屋</h3>
+<p>相机位姿靠图像与机器人运动学互相对齐来恢复。每帧的关节角是已知的，正运动学因此能算出手臂在空间里的位置。这个位置与图像里看到的手臂轮廓相互印证，外参就定下来了。</p>
+<p>物体在第一帧 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>I</mi><mn>0</mn></msub><mo>&#x0002C;</mo><msub><mi>D</mi><mn>0</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math> 里用预训练的可提示分割模型切出来，SAM3 就是这类模型，机制是按文本或点的提示给出物体掩码，它只给分割，不给任何物理量。整条重建流水线里，物体资产与网格由 GPT-6 Astra 在 Blender 里做，自改进用 Claude Code 配 Opus 5.5。这两个通用编码代理管的是写代码和造资产，世界、判据与验收标准都得由示教和后面两道检查提供。每个物体再由一个多模态编码代理反复建模成网格，堆叠、插入、拉抽屉要用到的空腔与铰接部件必须保留。网格配准并缩放到首帧的深度点云上，桌面平面拟合出来，整个场景连同机器人 URDF 一起导出到 MuJoCo。MuJoCo 是一个按刚体动力学算接触的物理引擎，它的世界完全由几何与参数决定，所以搭进去什么就能算什么。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>t</mi><mi>h</mi><mi>e</mi><mi>t</mi><msub><mi>a</mi><mrow><mspace linebreak="newline" /><mi>m</mi><mi>a</mi><mi>t</mi><mi>h</mi><mi>r</mi><mi>m</mi><mrow><mi>l</mi><mi>a</mi><mi>t</mi></mrow></mrow></msub></mrow></math> 在这一步拿到标称值，也就是厂商手册上的量级。论文没有声称这一步能定出质量与摩擦，后面靠随机化兜。</p>
+<h3>3.3 判据，从末帧读一次就冻住</h3>
+<p>判据写成一组几何关系的合取，包含、支撑、插入、悬挂、竖直朝向，再加一条松手之后的静止条件。</p>
+<p>这套判据只在一个时刻被人确认过一次，就在世界重建完成、并且通过验收之后。确认完它就变成只读，控制器永远读不到。这一条的用处是切断奖励作弊，让代理没法改判分器来抬高分数。</p>
+<p>论文给了一个对照来说明判据的锐度。用一句宽松的文字判据&quot;把纸盒放到盒子上&quot;，一个把纸盒打翻的零样本程序能拿 <strong>100%</strong>。换成从示教末帧读出的竖直判据，同一个程序是 <strong>0%</strong>。<mark>判据严不严，直接决定练习时看到的分数有没有意义</mark>。</p>
+<h3>3.4 验收，两条通道核一间屋</h3>
+<p>传感器噪声、相机误差、尺度误差都会让重建偏离真场景。示教的价值在这里显出来，它是一次已知成功的执行，所以一间能用的屋至少应该能重演它。</p>
+<p>动力学通道把物体摆回首帧位姿，回放录下来的关节与夹爪指令，全程开环。关键约定是物体从不粘在夹爪上，抓住这件事必须由接触自己生出来。通道量两样东西，示教里那几次抓取复现了几次，物体相对被跟踪的运动偏离了多远。这两样主要约束桌面高度与接触支撑。</p>
+<p>视觉通道在接触发生之前的关节角上把世界渲染一遍，量每个任务物体的剪影与示教掩码的 IoU。IoU 是交并比，两块区域重合得越多越接近 1。这一路主要约束相机位姿与物体尺度。</p>
+<p>两条通道给的是同一场景多个重建之间的相对比较，没有绝对阈值。论文的做法是把明显不如最好的那几版丢掉，判据的裕度在开发任务上定好，再到留出集上评。论文也把这条检查的边界写明了，它检查的是这间屋能不能用，不是保真度的保证书。质量与摩擦对两条通道几乎没有影响，它们交给练习时的随机化。</p>
+<figure><img src="figs/2611.31894-figs2c.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 S2(c)</b>　同一个时刻，示教里苹果已经被夹住。在这个桌面压低两厘米的重建世界里开环回放同一串关节与夹爪指令，夹爪是空的，苹果留在碗里。物体从来没粘在夹爪上，所以抓取没有靠接触生出来，这一版世界就被判为不通过。</figcaption></figure>
+<h3>3.5 自改进，两级代码演化</h3>
+<p>验过的世界、随机且无碰撞的摆位、只读判分器三样凑在一起，就是一个任务专属的基准，它随时能重置。</p>
+<p>控制器写成 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>G</mi><mo>&#x0002C;</mo><mspace linebreak="newline" /><mi>P</mi><mi>i</mi><mo>&#x0002C;</mo><mspace linebreak="newline" /><mi>L</mi><mi>a</mi><mi>m</mi><mi>b</mi><mi>d</mi><mi>a</mi><mo stretchy="false">&#x00029;</mo></mrow></math>。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi></mrow></math> 是以物体为中心的任务图，节点调用技能，带进入与退出检查以及重试预算。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>P</mi><mi>i</mi></mrow></math> 是技能库，含位姿估计、逆运动学，以及抓、放、扫、交接这些原语。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>L</mi><mi>a</mi><mi>m</mi><mi>b</mi><mi>d</mi><mi>a</mi></mrow></math> 是节点与技能之间的绑定。</p>
+<p>观测空间与动作空间在这里都不抽象。程序能读的是相机流、标定、关节编码器，以及示教里观察到的夹爪与物体的接触偏移。程序输出的是关节层面的指令流，末端位姿先由逆运动学换算成关节目标，再下发给伺服。</p>
+<p>有一条约束决定了程序能不能搬。<u>程序只许读真机也有的观测，不许读仿真器状态与判分器</u>。所以同一份代码在仿真里和在真机上跑的是同一个程序。</p>
+<p>每一轮，编码代理在诊断摆位上跑 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math>，读每个节点的状态与失败原因，配上关键帧，找到最早出错的那个节点，然后在两级上改。任务级的修订动图，比如空抓之后重试，或者在两臂之间加一次交接。技能级的修订动几何，比如抓取点该落在哪。</p>
+<p>修订不是改了就采纳。改完的版本要在一套独立的留出摆位上成功率更高才替换当前版本。练到收敛或者轮次预算用完，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi></mrow></math> 就冻住，在封存摆位上只评一次。<mark>门控管过拟合，预算管跑偏</mark>。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　用三件套的眼光看这一步。被迭代的量是程序，初值来自零样本那版代码，驱动它变化的是节点级失败证据，兜底的是留出集门控与轮次预算。三件缺一，这场搜索就会滑向两种常见结局，一种是对着诊断摆位过拟合，另一种是改得越来越长却没人叫停。留出集管前者，预算管后者。</p></blockquote>
+<h3>3.6 执行与迁移</h3>
+<p>最终程序在真机上就是普通代码，不调大模型，不需要人干预。每个节点执行之前先分割加深度估一次物体位姿，再跑技能。所有推理都在离线阶段发生，程序冻住之后，真机上跑的和仿真里评的是同一份代码，失败能追到某个节点。</p>
+<p>迁移的边界划得很清楚。目标机器人只拿与机器人无关的那部分，验过的世界、判据与摆位分布，外加源机器人任务图上记下的物理坑。它自己要出三样，URDF、相机标定、自己末端的接触偏移。然后它在同一间世界里跑自改进，得到自己的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>P</mi><mi>k</mi></msub></mrow></math>。</p>
+<p>源机器人的轨迹和技能代码都不是必需品。一个目标机器人遇到适合自己的臂与手，就复用源函数，不适合就自己写。示教只被用一次，用来建世界和验世界，从头到尾没有被当成要模仿的运动。</p>
+<p>这节要你记住的是，判据只读、程序白盒、世界要验，三件事各自堵住一个漏洞。</p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 先把口径说清楚</h3>
+<p>第一，Q1 到 Q4 都在仿真里测，测的是重建出来的那间世界，不是真机。表 1 与表 5 的仿真列都是这个口径，每个任务 50 个没见过的摆位，用封存测试集 TEST 0 到 49，程序冻住之后只评一次。真机列是另一套，见 4.6。</p>
+<p>第二，基线的训练数据是同一批 100 条 RESET 轨迹，取自不相交的摆位。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 每任务微调 6000 步，Diffusion Policy 每任务从头训，两者都用默认设置。</p>
+<p>第三，零样本代码是三次独立采样的均值，表 1 同时给了三次里最好的那次。</p>
+<p>第四，缺陷注入实验里，判据是否跟着世界一起缩放要看具体设置。表 3 里叠杯在放大 1.1 与 1.2 两档时判据跟着缩了，这一点论文在表注里专门标出。</p>
+<p>八个任务分成四类。抓取类有苹果（抓起来放进碗）、积木（拣起放进容器）。堆叠类有叠杯（一摞杯子叠成塔）、搭塔（积木搭高）。铰接类有开抽屉（拉开抽屉再放东西）。剩下的三个是套餐盒（双臂交接）、扫掠（用工具扫）、提盒（把纸盒立起来）。每个任务只在源机器人上演示一次。</p>
+<h3>4.2 主结果，以及一个反直觉的判据实验</h3>
+<figure><img src="figs/2611.31894-fig3a.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3(a)</b>　上排是八个任务在源机器人 xTrainer 上的那一次真机示教，箭头画出被演示的物体运动。下排是从同一次示教重建出来的可交互世界，都从示教的相机视角渲染。这八张重建图是后面所有仿真数字的物理基础。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>方法</th><th>苹果</th><th>积木</th><th>叠杯</th><th>搭塔</th><th>套餐盒</th><th>开抽屉</th><th>扫掠</th><th>提盒</th><th>平均</th></tr></thead><tbody><tr><td>开环回放示教</td><td>4</td><td>0</td><td>12</td><td>0</td><td>38</td><td>0</td><td>0</td><td>10</td><td>8</td></tr><tr><td>零样本代码，三次均值</td><td>85</td><td>35</td><td>55</td><td>39</td><td>0</td><td>0</td><td>0</td><td>0</td><td>27</td></tr><tr><td>零样本代码，三次最好</td><td>100</td><td>70</td><td>96</td><td>76</td><td>0</td><td>0</td><td>0</td><td>0</td><td>43</td></tr><tr><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 每任务微调</td><td>4</td><td>0</td><td>76</td><td>6</td><td>72</td><td>4</td><td>32</td><td>52</td><td>31</td></tr><tr><td>Diffusion Policy 每任务</td><td>20</td><td>0</td><td>94</td><td>6</td><td>94</td><td>26</td><td>70</td><td>88</td><td>50</td></tr><tr><td><strong>RESET</strong></td><td><strong>100</strong></td><td><strong>98</strong></td><td><strong>96</strong></td><td><strong>100</strong></td><td><strong>100</strong></td><td><strong>100</strong></td><td><strong>88</strong></td><td><strong>94</strong></td><td><strong>97</strong></td></tr></tbody></table></div>
+<p>数字单位是百分比，仿真，50 个未见摆位，源机器人。</p>
+<p>表 1 里最该看的是两列的反差。零样本代码在苹果、积木、叠杯、搭塔上分别有 85、35、55、39，看着像能用，但同一份代码在套餐盒、开抽屉、扫掠、提盒上三次采样全是 0。四个难任务上它一次都没成。RESET 在这四个任务上是 100、100、88、94。</p>
+<p>方差那两行也得读。零样本代码在积木上是 70、0、36，在叠杯上是 96、18、50。同一份接口、同一套接触先验，三次独立采样之间能差出 70 个百分点。论文因此同时报三次均值与三次最好值，不拿单次采样做结论。</p>
+<p>Diffusion Policy 的平均 50% 底下分布很不均匀。它在叠杯、套餐盒、提盒上到了 94、94、88，接近 RESET。在苹果、积木、搭塔、开抽屉上不到 26%。后面这四个任务对抓取位置与放置位置的要求更精确，前三个不要求精确落点。</p>
+<p>把两边的优势摆在一起才公平。RESET 赢在需要精确抓放的任务，苹果 100 对 20、积木 98 对 0、搭塔 100 对 6、开抽屉 100 对 26。差距最小的是扫掠，88 对 70，两个方法在同一个量级上。</p>
+<p>预算这一侧是反的。RESET 每任务要跑 100 到 320 个仿真 episode，再加约 3000 万 token 的代理开销，Diffusion Policy 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C0;</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 各只用 100 条轨迹。真机那一侧的弱项也摆在这里，五指人形 G1 只有 33%。</p>
+<p>那个判据实验单独说。宽松的文字判据下，一个把纸盒打翻的零样本程序拿 100%。换成示教末帧读出的竖直判据，同一个程序是 0%。同一段代码，分数从满分掉到零分，<mark>差别只在判据</mark>。</p>
+<h3>4.3 失败分析，往重建世界里注入缺陷</h3>
+<p>这一节是整篇里最该慢慢读的，也是多数论文会省掉的一节。</p>
+<p>实验设计是一次只注入一个缺陷。几何类有物体尺度乘 0.8 到 1.2、桌面压低 2 厘米、相机偏移。潜参数类有摩擦乘 0.3、质量乘 3。它要回答三个问题。在坏世界里练出来的技能，回正确世界还灵不灵。在坏世界里量到的成功率可不可信。验收能不能把这间坏屋挑出来。</p>
+<figure><img src="figs/2611.31894-svg-twoways.svg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 B</b>　（编者绘制）横轴是考试用的世界，纵轴是练习用的世界。左下格是论文重点做的方向，在缺陷世界里练，回正确世界里考。右上格是反方向，在正确世界里练，拿到缺陷世界里考，这一格不容忍。右下格两组都没做，而它决定练习时看到的分数能不能当坐标用。数字取自表 2 与表 3。</figcaption></figure>
+<p><strong>方向一，在坏世界里练，回正确世界考。</strong> 结论是多数能扛。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>零样本起点</th><th>正确世界练</th><th>放大 1.1</th><th>放大 1.2</th><th>桌面压低 2 厘米</th></tr></thead><tbody><tr><td>苹果</td><td>78</td><td>100</td><td>78</td><td>78</td><td>94</td></tr><tr><td>搭塔</td><td>42</td><td>100</td><td>100</td><td>98</td><td>100</td></tr><tr><td>套餐盒</td><td>0</td><td>100</td><td>100</td><td>100</td><td>100</td></tr><tr><td>叠杯</td><td>18</td><td>96</td><td>18 / 98 / 98</td><td>8 / 82 / 100</td><td>18 / 20 / 18</td></tr></tbody></table></div>
+<p>数字是百分比，练完在正确世界里测。斜杠分隔的是独立跑的多次。</p>
+<p>套餐盒在三种坏世界里练出来都是 100。搭塔是 98 到 100。苹果在桌面压低两厘米的世界里练出来是 94，比在正确世界里练的 100 低一点。这些格子的机理在论文里写了一句，代理改出来的代码会把技能重新锚定在它看见的东西上，比如抓取高度改成相对看到的杯口，而不是示教里的绝对高度。这样的修订带得回来。</p>
+<p>两类会栽，机理不一样，值得分开讲。</p>
+<p>一类是练都练不动。苹果在放大 1.1 与 1.2 的世界里一直停在 78，与零样本起点一样。任务在那一版世界里根本解不出来，代理怎么改都拿不到成功样本，程序就停在原地。</p>
+<p>另一类是练得很顺，学错了地方。桌面压低两厘米时，零样本的叠杯程序碰巧在正确的高度松手，练习里 98% 都成功，于是练习找不到任何要修的东西。三次独立跑下来，这版程序回正确世界只有 18 到 20，而在正确世界练出来的那版是 96。</p>
+<p>两类的区别在练习时看到的信号上。第一类的分数一直停在 78，卡住是看得见的。第二类的练习分数是 98，回正确世界掉到 18 到 20，中间那 78 个百分点在练习里完全不可见。</p>
+<p>把两个方向合起来看，<u>练出来的技能多半带得回来，量出来的成功率带不回来</u>。</p>
+<p><strong>方向二，在正确世界里练，拿到坏世界里考。</strong> 这一格不容忍。</p>
+<div class="scroll"><table><thead><tr><th>注入缺陷</th><th>技能损坏</th><th>验收标记</th><th>损坏且被标记</th></tr></thead><tbody><tr><td>无，正确世界</td><td>0/6</td><td>0/6</td><td>无</td></tr><tr><td>尺度乘 0.8、0.9</td><td>1/12</td><td>11/12</td><td>1/1</td></tr><tr><td>尺度乘 1.1、1.2</td><td>12/18</td><td>11/18</td><td>9/12</td></tr><tr><td>桌面压低 2 厘米</td><td>3/6</td><td>6/6</td><td>3/3</td></tr><tr><td>相机偏移</td><td>0/6</td><td>6/6</td><td>无</td></tr><tr><td>摩擦乘 0.3</td><td>0/6</td><td>0/6</td><td>无</td></tr><tr><td>质量乘 3</td><td>2/6</td><td>0/6</td><td>0/2</td></tr></tbody></table></div>
+<p>六个任务上的任务与缺陷组合计数。技能损坏指成功率不超过 50%。</p>
+<p>放大一成到两成的 18 个世界里，12 个把在正确世界里满分的技能打坏。桌面压低两厘米的 6 个世界里坏了 3 个。相机偏移与摩擦变化被在线定位吸收掉了，一个都没打坏。这条方向的含义是，一个在坏世界里量到的成功率，不能直接当成真机成功率的估计。</p>
+<p><strong>验收能拦住多少。</strong> 论文的账是，验收在 16 个会打坏技能的几何缺陷里标出了 13 个，没有一个正确世界被误标。漏掉的三个都在放大那一档。另一侧也要记，相机偏移 6 个全被标出，可相机偏移在技能层面一个都没打坏，这一类标记在技能层是多余的。论文没有把误标率列成指标，只报了命中与遗漏。</p>
+<p><strong>物理那一路只能靠随机化。</strong> 质量与摩擦对两条通道几乎不可见，所以论文的做法是在 4 个随机化质量与摩擦的世界里一起练。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>练习</th><th>正确世界</th><th>质量乘 3</th><th>摩擦乘 0.3</th><th>摩擦乘 3</th></tr></thead><tbody><tr><td>套餐盒</td><td>只标称</td><td>100</td><td>10</td><td>100</td><td>100</td></tr><tr><td>套餐盒</td><td>随机化</td><td>100</td><td>100</td><td>100</td><td>100</td></tr><tr><td>开抽屉</td><td>只标称</td><td>98</td><td>0</td><td>100</td><td>95 到 100</td></tr><tr><td>开抽屉</td><td>随机化</td><td>98</td><td>0</td><td>100</td><td>100</td></tr></tbody></table></div>
+<p>只列了两个会被物理缺陷打坏的任务。套餐盒在没见过的质量乘 3 下从 10 抬到 100。开抽屉的质量乘 3 随机化也救不回来，仍然是 0，这一条对应论文写的局限，三倍重的抽屉需要完全不同的接触拓扑，参数随机化覆盖不到。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这一节的方法论价值比它的数字大。它把&quot;重建够不够准&quot;这个含糊问题拆成三个可测的量，练习方向容错、测量方向不容错、检查器能拦多少。第三个量最容易被漏掉，一个检查器如果只报错不报漏，你永远不知道它的边界在哪。论文报了漏掉的三个，也报了误报的六个相机偏移，这份账是自洽的。</p></blockquote>
+<h3>4.4 自改进的两个零件各管什么</h3>
+<p>从零样本得 0 分的程序出发，Mug-Box 与开抽屉各做一次消融。</p>
+<div class="scroll"><table><thead><tr><th>变体</th><th>套餐盒 成功率</th><th>套餐盒 轮次</th><th>开抽屉 成功率</th><th>开抽屉 轮次</th></tr></thead><tbody><tr><td>完整 RESET</td><td>100</td><td>3</td><td>98</td><td>5</td></tr><tr><td>去掉留出集门控</td><td>100</td><td>3</td><td>0</td><td>8</td></tr><tr><td>只给结果反馈</td><td>12</td><td>8</td><td>0</td><td>8</td></tr></tbody></table></div>
+<p>轮次预算是 8。只给结果反馈指拿掉节点级失败日志与关键帧，代理只知道这一轮成没成。</p>
+<p>节点级证据这一条几乎是决定性的。拿掉它，套餐盒 8 轮之后 12%，开抽屉 0%。有它，套餐盒 3 轮就 100%。拿掉节点级证据之后，轮数拉到上限 8 轮也没换来成功率。<mark>自改进要的是每轮知道错在哪</mark>。</p>
+<p>留出集门控的作用依任务而定。套餐盒拿掉门控也能到 100，开抽屉拿掉门控 8 轮还是 0。论文没有解释这处差异。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　下面这段是我自己的读法。套餐盒的失败模式少，改对了就是改对了，多一轮少一轮差别不大。开抽屉的修订容易贴到诊断摆位上的某一种抽屉姿态，没有门控把它挡回去，代理会一直往那个方向加补丁。若这个读法成立，它给出的推论是门控的价值随任务的动作空间维度上升，而不是随任务难度上升。要验的话，把每个任务的修订轮次与门控前后差画在一起，看差是不是只在多自由度任务上出现。</p></blockquote>
+<h3>4.5 跨具身，抄的是世界不是代码</h3>
+<p>这一段是整篇里设计后果最清楚的一处，单独讲。</p>
+<figure><img src="figs/2611.31894-fig4a.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(a)</b>　最终技能库里每个函数的来源，分为从别的机器人原样抄来、改过、完全新写三类。横轴是百分比。xTrainer 那一行带星号，含义是它的函数有多大比例也原样出现在别的机器人的代码里。Franka 与 xTrainer 的臂形接近，抄来的占 95%。G1 的手是五指，87% 的函数是它自己写的。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>机器人</th><th>仿真平均</th><th>真机</th><th>函数抄来不改</th><th>说明</th></tr></thead><tbody><tr><td>xTrainer，源</td><td>97%</td><td>73/80</td><td>86% 被别机复用</td><td>八个任务全做</td></tr><tr><td>双臂 Franka</td><td>96%</td><td>76/80</td><td>95%</td><td>未给示教，臂形接近源机</td></tr><tr><td>ARX LIFT2</td><td>80%</td><td>61/80</td><td>78%</td><td>未给示教，可达范围小</td></tr><tr><td>Unitree G1</td><td>77%</td><td>13/40</td><td>13% 复用，87% 新写</td><td>未给示教，五指手，只做四个任务</td></tr></tbody></table></div>
+<p>仿真列是 50 个未见摆位上测的，真机列是冻结程序在真机上跑，每任务 10 次，失败零次改写、零次人工干预。</p>
+<p>先把一个混淆排除掉。有人会问，Franka 的 96% 是不是直接抄源机器人的代码抄出来的。论文做了这个对照，把源机器人的最终程序原封不动拿到目标机器人上跑，不给练习。</p>
+<p>Franka 有五个程序直接用就成，成功率 94 到 100。另外三个是 10、24、0，在共享世界里练过之后变成 100、78、100。LIFT2 上源程序一个任务都不成。G1 上只有苹果 18%。</p>
+<p>这个对照把两件事分开了。<mark>共享世界加共享判据确实能让人练会</mark>，但光拷贝代码不行，臂形差一点就差很多。</p>
+<p>再看复用率。Franka 最终技能库里有 94.5% 的函数与别的机器人逐字相同，LIFT2 是 78.2%，G1 有 86.7% 的函数是自己写的，可它的仿真平均仍然有 77%。</p>
+<figure><img src="figs/2611.31894-fig4b.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4(b)</b>　每个任务上，目标机器人原样沿用另一个机器人技能函数的比例。白框标出的是 Franka 直接跑通 xTrainer 控制器的五个任务，正好是 100% 那一批。G1 那一行几乎全在 0 到 4 之间，只有扫掠 23%。</figcaption></figure>
+<blockquote><p>📌 <strong>控制视角</strong>　复用率在这里是臂形相似度的一个代理量，不是学习效果的度量。能被原样抄走的函数，内容多半是几何常数，比如夹爪相对杯口的偏移、抬升的高度、放置前的那一小段直线。这些常数在有同样夹爪的机器人身上仍然成立，在五指手上前提就没了，抓这个函数只能重写。所以&quot;多少代码被抄&quot;这个数，量的是硬件相似度，不是智能。</p></blockquote>
+<p>论文还给了一个更干净的对照。只给共享世界与判据，不给源机器人的任务图，让 LIFT2 从零开始练，它在套餐盒与开抽屉上拿到 94 与 84。给任务图时是 84 与 70。G1 从零开始是 74 与 92，给任务图时是 80 与 100。两个方向互有胜负，量级接近。承载迁移的是世界与判据，源机器人的代码结构可有可无。</p>
+<h3>4.6 真机，以及一致性检验</h3>
+<figure><img src="figs/2611.31894-fig3b.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3(b)</b>　最终程序在四台机器人上跑，没有人工干预。每台机器人展示四个任务，动作中与结束时各一帧。Franka、LIFT2 与 G1 都没有拿到示教。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>机器人</th><th>仿真</th><th>真机</th><th>成功率</th></tr></thead><tbody><tr><td>xTrainer</td><td>97%</td><td>73/80</td><td>91%</td></tr><tr><td>双臂 Franka</td><td>96%</td><td>76/80</td><td>95%</td></tr><tr><td>ARX LIFT2</td><td>80%</td><td>61/80</td><td>76%</td></tr><tr><td>Unitree G1</td><td>77%</td><td>13/40</td><td>33%</td></tr><tr><td>合计</td><td>不适用</td><td>223/280</td><td>80%</td></tr></tbody></table></div>
+<p>真机列是冻结程序在实物上跑，每任务 10 次，物体由人手摆在不同位置。G1 只跑了四个任务，所以总数是 40 次。</p>
+<p>三台固定底座的机器人合计 210/240，88%。源机器人 91%，Franka 95%，都与它们的仿真率接近。LIFT2 的 76% 对 80%，论文给的原因是它的可达工作空间小，有些摆位把物体放到了它够得着的边缘。</p>
+<p>G1 是那个例外。仿真 84%（同四个任务），真机 33%。论文的解释是它的全身控制器在手臂一动就会挪底座，而开环程序没有补偿这个位移。这一条在第五节被列为局限。</p>
+<p>一致性检验是这套方法最硬的证据。每一次真机试次，都用首帧相机配准恢复出实际的物体摆位，在验过的世界里复现同一个摆位，跑同一份冻结程序。仿真与真机给出相同结果的比例，xTrainer 上是 80 次里的 95%，LIFT2 上是 90%。LIFT2 那台机器从头到尾没参与建世界和验世界，这个 90% 是外部检验。</p>
+<p>成本也报了出来。自改进收敛要 2 到 8 轮，用 100 到 320 个仿真 episode，每任务每机器人约 3000 万 token。<mark>部署阶段不花 token</mark>，运行时也没有任何模型推理。</p>
+<p>这节要你记住的是，仿真 97 与真机 80 是两套口径，跨具身靠的是世界不是代码。</p>
+<hr>
+<h2>五、局限</h2>
+<p>论文自己承认三条。</p>
+<p>第一条，任务类型受限。目前覆盖刚性物体、铰接物体、以及准静态的扫掠，<mark>布料与动态抛掷都还不在范围内</mark>。</p>
+<p>第二条，潜参数的极端跳变超出随机化。三倍重的抽屉要完全不同的接触拓扑才做得成，参数随机化够不着这一层，成功仍然是 0。</p>
+<p>第三条，练习没有建模人形机器人的全身控制器。G1 的手臂一动，底座就被控制器挪走，开环程序不补偿这个位移，<mark>真机成功率因此远低于固定底座的双臂</mark>。把 RESET 适配到真人形被列为未来工作。</p>
+<p>以下几条论文没有列为局限，是我读的时候自己记下的。</p>
+<p>判据仍然要人确认一次。八个任务里只有提盒的判据因此被改过。这一次点击没有出现在消融里，它对最终成功率的影响未知。论文未将其列为局限。</p>
+<p>真机证据的规模有限。280 次试次分摊到四台机器人八个任务，每格 10 次。物体由人手摆放，都在同一个实验室，光照与桌面没有跨场景变化。论文未将其列为局限。</p>
+<p>成本没有被当成一个维度讨论。每任务每机器人约 3000 万 token 的自改进开销，八个任务四台机器人加起来是个不小的数，论文只报了数，没有和基线的训练成本并排比。论文未将其列为局限。</p>
+<p>一致性检验有共用误差源。恢复真实摆位靠首帧相机配准，用的是同一套相机与同一套重建流程。配准偏了，仿真那侧的复现也跟着偏，<mark>两边一致不等于两边都对</mark>。论文未将其列为局限。</p>
+<p>这节要你记住的是，它承认的是任务类型、参数跳变与全身控制三处软肋。</p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做对的地方，第一件是把基准的三件套从示教里解耦出来。这一步看着像数据处理，分量落在方法本身。场景、判据、验收参考三样各有各的来源，各有各的用法，而且都不碰源机器人的运动学。跨具身迁移能成立，根子在这一步，不在后面的代理。</p>
+<p>第二件是拿&quot;已知成功的执行&quot;当验收标准。人调重建参数通常是看渲染图顺不顺眼，这里换成两条可测的通道，抓取复现和剪影 IoU。好处是标准来自数据，坏处是标准仍然依赖同一个示教，示教本身偏了查不出来。</p>
+<p>第三件是那份 AST 复用分析。跨具身论文常见的写法是给个成功率就说迁移成功，这里把&quot;是世界还是代码&quot;单独做了一次对照，还统计了函数级的复用比例。这是少见的正面回答。</p>
+<p>存疑的地方也有几条。</p>
+<p>算力不对称。RESET 每任务用 100 到 320 个仿真 episode 加约 3000 万 token 的代理开销，两个基线各用 100 条轨迹。这个对比不能算不公平，因为论文要证明的是&quot;少示教多练习&quot;这条路可行，练习本身就是它的卖点。但把它读成&quot;代码比策略强&quot;就越界了，两者的数据预算差了一个量级。论文自己给 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mspace linebreak="newline" /><mi>p</mi><msub><mi>i</mi><mrow><mn>0.5</mn></mrow></msub></mrow></math> 加的那句限定是诚实的。</p>
+<p>97% 与 27% 这一组里，27% 是三次采样的均值，最好那次 43%，而且四个最难任务上零样本是 0。0 到 100 的提升空间里，有多少来自世界提供的信息，有多少来自搜索本身，4.4 的消融只回答了一半，它证明了节点级证据不可少，没证明信息不可替代。</p>
+<p>检查器的误报率没有被当成指标。相机偏移 6 个全被标出，一个技能也没打坏，这类误报的代价是重做一次重建。在八个任务上这个代价可忽略，换成几十个任务，误报率会变成一个工程问题。</p>
+<p>一致性检验的样本是 80 次与 40 次级别。95% 与 90% 这两个数看着漂亮，置信区间其实不窄。判断这套世界能不能替代真机试验，还需要跨场景的证据。</p>
+<p>它想走去哪，我的读法是，把&quot;搭基准&quot;这件事的成本压到做一次示教。这个方向如果成立，机器人技能的门槛会从实验室工程降到使用现场。论文的八个任务还都在桌面上，离那个目标有距离，但路径是清楚的。</p>
+<p>这节要你记住的是，最值钱的设计是让三件套各有来源，不是让代理更会写代码。</p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<h3>1. 把缺陷注入从筛选改成修复</h3>
+<p>现在验收是拒绝式的，重建不好就丢掉重做。4.3 里那两类失败其实给出了修复的方向。苹果在放大世界里练不动，说明尺度错了，尺度是可以从剪影 IoU 反解出来的一个标量。叠杯在压低桌面的世界里学错了地方，说明判据里缺一条与高度有关的约束。</p>
+<p>可以做的事是把缺陷注入的统计结果当成诊断信号。哪一档缺陷会让练习卡住，就优先去估那个参数。哪一档会让练习虚假成功，就在判据里补一条对应的几何关系。</p>
+<h3>2. 让判据自己长出来</h3>
+<p>判据现在要人确认一次，八个任务里被改过一次。这一步能不能省掉，取决于能不能从多个示教里自动归纳出稳定的几何关系。同一任务做三次示教，末帧的物体关系如果一致，那几条关系就可以自动冻结。不一致的部分挑出来问人。</p>
+<p>这件事的价值不在省一次点击，在于它让判据的置信度可计算。一条在三次示教里都出现的关系，与一条只出现一次的关系，权重应该不同。</p>
+<h3>3. 把全身控制器放进练习回路</h3>
+<p>G1 的 33% 对 84% 是这篇最大的单点落差，原因写得很清楚，手臂一动底座就挪。现在程序是开环的，底座挪了它不知道。</p>
+<p>两条路可以试。一条是把底座位移建模成世界的一部分，让练习里的机器人也会被推着走。另一条是给程序加一个底座位姿的反馈环，每个节点执行前重估一次基座。前者改世界，后者改程序，前者更彻底，后者更快能验证。</p>
+<h3>4. 用一致性当在线验收指标</h3>
+<p>4.6 的一致性检验是在论文里离线做的。它可以变成一个在线指标。真机每跑一次，把首帧配准回世界，跑一遍仿真，比对结果。一致率掉下来，就是这间世界跟现实脱钩的信号，该重建了。</p>
+<p>这相当于给&quot;世界可信&quot;这件事装了一个监测器。它的成本是一次配准加一次仿真，比重新做一次示教便宜得多。</p>
+<div class="fine">上面四条都是读完文章之后的即时联想，我没有做实验，也没有查证过是否已有人在做，更没有验证过可行性。只当选题线索看，不要当结论用。</div>
+<p>这节要你记住的是，最省事的一步是修世界，最值钱的一步是让判据自己长出来。</p>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>词</th><th>一句话解释</th></tr></thead><tbody><tr><td><strong>策略</strong></td><td>控制语境里的控制器，输入观测输出动作</td></tr><tr><td><strong>行为克隆</strong></td><td>从示教的状态动作对里学一个映射</td></tr><tr><td><strong>VLA</strong></td><td>视觉语言动作模型，把图像与指令直接映射成动作</td></tr><tr><td><strong>动作块</strong></td><td>一次预测给出的一串连续动作，不是一个动作</td></tr><tr><td><strong>一次示教</strong></td><td>每个任务只在源机器人上做一遍的成功执行</td></tr><tr><td><strong>重建世界</strong></td><td>从示教首帧恢复出来的可交互仿真场景</td></tr><tr><td><strong>判据</strong></td><td>说明任务算不算完成的几何关系合取，含松手后静止</td></tr><tr><td><strong>只读判分器</strong></td><td>判据算分的那段代码，控制器读不到</td></tr><tr><td><strong>RGB-D</strong></td><td>彩色图加深度图，深度给出每个像素的距离</td></tr><tr><td><strong>关节角</strong></td><td>每个关节转了多少，正运动学靠它算手臂位置</td></tr><tr><td><strong>夹爪指令</strong></td><td>控制夹爪开合的量，示教里逐帧记录</td></tr><tr><td><strong>正运动学</strong></td><td>由关节角算出手臂各连杆在空间中的位姿</td></tr><tr><td><strong>URDF</strong></td><td>描述机器人连杆与关节几何的模型文件</td></tr><tr><td><strong>MuJoCo</strong></td><td>按刚体动力学算接触的物理引擎</td></tr><tr><td><strong>SAM3</strong></td><td>可提示分割模型，按文本或点的提示给出物体掩码</td></tr><tr><td><strong>剪影 IoU</strong></td><td>两块区域交并比，衡量渲染轮廓与示教掩码的重合</td></tr><tr><td><strong>开环回放</strong></td><td>把录下的指令重放一遍，中途不看结果不修正</td></tr><tr><td><strong>任务图</strong></td><td>以物体为中心的节点图，节点调用技能并带检查与重试</td></tr><tr><td><strong>技能库</strong></td><td>位姿估计、逆运动学、抓放扫掠等原语的集合</td></tr><tr><td><strong>留出集门控</strong></td><td>修订只在独立摆位集上更好才被采纳的规则</td></tr><tr><td><strong>潜参数</strong></td><td>质量与摩擦这类一次成功执行定不出来的物理量</td></tr><tr><td><strong>随机化</strong></td><td>练习时把质量与摩擦在若干档之间随机，逼程序抗扰</td></tr><tr><td><strong>跨具身迁移</strong></td><td>让结构不同的机器人共用同一任务与判据</td></tr><tr><td><strong>准静态</strong></td><td>过程足够慢，惯性力可以忽略的接触过程</td></tr><tr><td><strong>AST 复用率</strong></td><td>两个技能库里语法树逐字相同的函数所占比例</td></tr><tr><td><strong>扩散策略</strong></td><td>用扩散过程从噪声里去噪出动作块的一类策略</td></tr><tr><td><strong>零样本代码</strong></td><td>只给接口与提示、没有练习过就写出来的程序</td></tr><tr><td><strong>奖励作弊</strong></td><td>程序找到判分器的漏洞，用非本意的行为拿高分</td></tr><tr><td><strong>复位</strong></td><td>把场景恢复成可再练一次的初始状态</td></tr><tr><td><strong>数字孪生</strong></td><td>与真机同步更新的虚拟场景副本</td></tr><tr><td><strong>真机到仿真再到真机</strong></td><td>先重建场景、在仿真里练、再搬回真机的路线</td></tr><tr><td><strong>一致性检验</strong></td><td>把真机摆位复现回世界，比对仿真与真机是否同一结果</td></tr></tbody></table></div>
+
+<a class="paperlink" href="https://arxiv.org/abs/2611.31894" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.31894） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
+</div></body></html>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" width="920" height="320" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .blk{font-size:14px;font-weight:650;fill:#1b1b1f}
+    .m{fill:#6b6b78;font-size:11px}
+    .f{fill:#3a3a44;font-size:11px}
+    .h{fill:#1b1b1f;font-size:12px;font-weight:700}
+    .bad{fill:#c0392b;font-size:10.5px;font-weight:700}
+    .b1{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.6}
+    .b2{fill:#fdf5ec;stroke:#d9c3a0;stroke-width:1.6}
+    .b3{fill:#f1f6f1;stroke:#a8c9b0;stroke-width:1.6}
+    .ln{stroke:#3a3a44;stroke-width:1.8;fill:none}
+    .dot{fill:#c0392b}
+  </style>
+
+  <text class="tb" x="30" y="26">三层观测边界：证据在哪一步消失</text>
+
+  <rect class="b1" x="40" y="56" width="170" height="60" rx="6"/>
+  <rect class="b2" x="375" y="56" width="170" height="60" rx="6"/>
+  <rect class="b3" x="710" y="56" width="170" height="60" rx="6"/>
+
+  <text class="blk" x="125" y="80" text-anchor="middle">设备 / 边缘监视器</text>
+  <text class="m" x="125" y="100" text-anchor="middle">只看自己发出的流</text>
+
+  <text class="blk" x="460" y="80" text-anchor="middle">区域网关 / 雾</text>
+  <text class="m" x="460" y="100" text-anchor="middle">看到达的包与队列</text>
+
+  <text class="blk" x="795" y="80" text-anchor="middle">云</text>
+  <text class="m" x="795" y="100" text-anchor="middle">看活过回传的那部分</text>
+
+  <path class="ln" d="M210,86 L368,86" marker-end="url(#ar)"/>
+  <path class="ln" d="M545,86 L703,86" marker-end="url(#ar)"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#3a3a44"/>
+    </marker>
+  </defs>
+
+  <text class="m" x="289" y="66" text-anchor="middle">丢包 1% 到 8%</text>
+  <text class="m" x="289" y="78" text-anchor="middle">延迟 20 到 120 ms</text>
+  <text class="m" x="624" y="66" text-anchor="middle">回传丢包 0.5% 到 8%</text>
+  <text class="m" x="624" y="78" text-anchor="middle">断链每小时 0 到 4 次</text>
+
+  <circle class="dot" cx="252" cy="86" r="4.2"/>
+  <circle class="dot" cx="460" cy="118" r="4.2"/>
+  <circle class="dot" cx="660" cy="86" r="4.2"/>
+
+  <text class="bad" x="252" y="112" text-anchor="middle">干扰顶替</text>
+  <text class="bad" x="460" y="134" text-anchor="middle">队列满则丢</text>
+  <text class="bad" x="660" y="112" text-anchor="middle">回传丢包</text>
+
+  <text class="h" x="40" y="162">各层能算到的特征</text>
+
+  <text class="f" x="40" y="186">发送速率</text>
+  <text class="f" x="40" y="206">自身 2 分钟水平</text>
+  <text class="f" x="40" y="226">跳变与波动比</text>
+  <text class="f" x="40" y="246">没有邻居也没有全城</text>
+
+  <text class="f" x="375" y="186">计数与期望之比</text>
+  <text class="f" x="375" y="206">重号 乱序 序列缺口</text>
+  <text class="f" x="375" y="226">入口链路数与不匹配</text>
+  <text class="f" x="375" y="246">队列长度与丢弃</text>
+  <text class="f" x="375" y="266">同路口邻居残差</text>
+
+  <text class="f" x="710" y="186">重算的网络与物理特征</text>
+  <text class="f" x="710" y="206">10 分钟自历史</text>
+  <text class="f" x="710" y="226">60 秒邻居汇总</text>
+  <text class="f" x="710" y="246">缺数据标志</text>
+  <text class="f" x="710" y="266">全城同类型中位数</text>
+
+  <line x1="40" y1="288" x2="880" y2="288" stroke="#d5d5dc" stroke-width="1"/>
+
+  <text class="m" x="40" y="306">看不到邻居也看不到全城</text>
+  <text class="m" x="375" y="306">看不到全城横向对比</text>
+  <text class="m" x="710" y="306">看不到队列与丢弃</text>
+</svg>

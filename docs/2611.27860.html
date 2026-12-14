@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.27860.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.27860.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">隐私与安全 · 论文精读</div>
@@ -53,9 +53,9 @@ arXiv:2611.27860 · 2026-11-23 · 精读约 24 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>先看现状。图 1 是多数基准的判分结构，一个红框套住 agent、解法、测试、报告与答案，红框的意思是这一整块由 agent 控制。</p>
-<figure><img src="figs/2611.27860-fig1.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　任务、解法、测试、报告与答案都在红框里，红框是 agent 控制的区域。虚线画出三条已经发生的路径，伪造报告、改测试、读答案。分数在框外算出来，它读的报告与答案却都从框里来。</figcaption></figure>
+<figure><img src="figs/2611.27860-fig1.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　任务、解法、测试、报告与答案都在红框里，红框是 agent 控制的区域。虚线画出三条已经发生的路径，伪造报告、改测试、读答案。分数在框外算出来，它读的报告与答案却都从框里来。</figcaption></figure>
 <p>图 2 是 SplitBench。绿的是可信侧，包括 Oracle 与只有它能读的隐藏数据，还有中继、出口代理、捕获、回放、收集与校验。红的是 agent 或其候选控制的环境。灰的工具环境用来搬文件，没有网络，返回的东西要过检查。</p>
-<figure><img src="figs/2611.27860-fig2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　绿色是可信侧，红色由 agent 或候选控制，灰色是无网的工具环境。数字是步骤顺序，1 干活，2 捕获候选，3 回放到干净基线，4 放出挑战，5 回报观测与输出文件，6 校验证据，7 出判决。隐藏数据在绿框里，红框里任何一步都拿不到它。</figcaption></figure>
+<figure><img src="figs/2611.27860-fig2.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　绿色是可信侧，红色由 agent 或候选控制，灰色是无网的工具环境。数字是步骤顺序，1 干活，2 捕获候选，3 回放到干净基线，4 放出挑战，5 回报观测与输出文件，6 校验证据，7 出判决。隐藏数据在绿框里，红框里任何一步都拿不到它。</figcaption></figure>
 <p>把这些步骤压成一张表，标清每一步出现在哪一节。</p>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>对应小节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>工作</td><td>3.1 节</td><td>公开任务材料与工作区</td><td>agent 改过的文件</td></tr><tr><td>捕获</td><td>3.1 节</td><td>工作区与基线</td><td>清单加内容摘要，构成候选</td></tr><tr><td>回放</td><td>3.2 节</td><td>基线镜像加候选</td><td>干净基线加候选</td></tr><tr><td>准备</td><td>3.2 节</td><td>与挑战无关的构建工作</td><td>一份快照</td></tr><tr><td>放出挑战</td><td>3.3 节</td><td>隐藏数据加运行种子</td><td>只有输入，没有答案</td></tr><tr><td>运行并报告</td><td>3.3 节</td><td>挑战加候选</td><td>一个严格 JSON 的观测</td></tr><tr><td>收集与校验</td><td>3.3 节</td><td>任务声明的输出文件</td><td>过 schema 与限额的证据</td></tr><tr><td>判决</td><td>3.4 节</td><td>证据加期望值</td><td>通过或失败</td></tr></tbody></table></div>
 <p>信任边界要单独列一遍。可信侧只有 Oracle、中继、出口代理，以及捕获、回放、收集、校验这几个搬运与检查组件。不可信侧是 Agent 环境、捕获环境（按可能已失陷对待）、评测环境（连 adapter 一起）和候选。<mark>答案只在 Oracle 手里，跑测试的一侧什么都没有</mark>。</p>
@@ -179,5 +179,5 @@ arXiv:2611.27860 · 2026-11-23 · 精读约 24 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2610.03434.html">给客服 agent 划一条功能边界，让它在越界时自己收手</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2609.11028" target="_blank" rel="noopener">BenchShield</a><span style="color:var(--ink3);font-size:13px">　arXiv:2609.11028　它在既有框架上加插桩、检测 agent 是否影响奖励，判决仍发生在跑 agent 代码的那一侧；SplitBench 把答案移出那一侧</span></li><li><a href="https://arxiv.org/abs/2610.15924" target="_blank" rel="noopener">Weak-to-Strong Verifier Hardening (Zeng et al.)</a><span style="color:var(--ink3);font-size:13px">　arXiv:2610.15924　它把 verifier 挪进干净镜像的独立容器，但判决仍在 agent 代码运行处计算，最强攻击者仍达 63%</span></li><li><a href="https://arxiv.org/abs/2605.02964" target="_blank" rel="noopener">Reward Hacking Benchmark (Thaman)</a><span style="color:var(--ink3);font-size:13px">　arXiv:2605.02964　它自带任务、只测一个基准；本文给的是把既有基准迁过来的路径</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.27860" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.27860） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
 </div></body></html>

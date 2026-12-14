@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" width="940" height="500" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .ttl{fill:#1b1b1f;font-size:16px;font-weight:700}
+    .bn{fill:#1b1b1f;font-size:14px;font-weight:700}
+    .bd{fill:#6b6b78;font-size:11.5px}
+    .gt{fill:#8a5a2d;font-size:11.5px;font-weight:700}
+    .gm{fill:#4a6b4a;font-size:11.5px;font-weight:700}
+    .note{fill:#4a4a55;font-size:12.5px}
+    .tr{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.5}
+    .un{fill:#fdf5ec;stroke:#e0c39a;stroke-width:1.5}
+    .nu{fill:#faf9f7;stroke:#ddd9d2;stroke-width:1.5}
+    .gd{fill:#eef6ef;stroke:#a8c6a8;stroke-width:1.5}
+    .pillU{fill:none;stroke:#d8a86a;stroke-width:1.2;stroke-dasharray:4 3}
+    .pillN{fill:#f2f2f0;stroke:#ddd9d2;stroke-width:1.2}
+    .ln{stroke:#b9b4ab;stroke-width:1.4;fill:none}
+    .arr{stroke:#b9b4ab;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b9b4ab"/>
+    </marker>
+  </defs>
+
+  <text class="ttl" x="28" y="36">一次请求拼五个成分，只有一个带可信标签</text>
+
+  <!-- 五个成分 -->
+  <rect class="tr" x="28"  y="64" width="168" height="64" rx="8"/>
+  <text class="bn" x="44" y="90">S 系统提示</text>
+  <text class="bd" x="44" y="112">可信，策略来源</text>
+
+  <rect class="un" x="211" y="64" width="168" height="64" rx="8"/>
+  <text class="bn" x="227" y="90">U 用户输入</text>
+  <text class="bd" x="227" y="112">不可信，本轮的</text>
+
+  <rect class="un" x="394" y="64" width="168" height="64" rx="8"/>
+  <text class="bn" x="410" y="90">R 检索文档</text>
+  <text class="bd" x="410" y="112">不可信，站外来的</text>
+
+  <rect class="un" x="577" y="64" width="168" height="64" rx="8"/>
+  <text class="bn" x="593" y="90">T 工具返回</text>
+  <text class="bd" x="593" y="112">不可信，接口给的</text>
+
+  <rect class="un" x="760" y="64" width="168" height="64" rx="8"/>
+  <text class="bn" x="776" y="90">M 长期记忆</text>
+  <text class="bd" x="776" y="112">不可信，上次存的</text>
+
+  <!-- 连接线与门 -->
+  <path class="ln" d="M112,128 L112,170"/>
+  <path class="ln" d="M295,128 L295,170"/>
+  <path class="ln" d="M478,128 L478,170"/>
+  <path class="ln" d="M661,128 L661,170"/>
+  <path class="ln" d="M844,128 L844,170"/>
+
+  <rect class="pillN" x="80" y="139" width="64" height="20" rx="10"/>
+  <text class="bd" x="112" y="153" text-anchor="middle">策略本体</text>
+
+  <rect class="pillU" x="236" y="139" width="118" height="20" rx="10"/>
+  <text class="gt" x="295" y="153" text-anchor="middle">M1 至 M3 改措辞</text>
+
+  <rect class="pillN" x="423" y="139" width="110" height="20" rx="10"/>
+  <text class="gm" x="478" y="153" text-anchor="middle">M6 来源标签</text>
+
+  <rect class="pillN" x="606" y="139" width="110" height="20" rx="10"/>
+  <text class="gm" x="661" y="153" text-anchor="middle">M4 工具白名单</text>
+
+  <rect class="pillN" x="789" y="139" width="110" height="20" rx="10"/>
+  <text class="gm" x="844" y="153" text-anchor="middle">M5 写入过滤</text>
+
+  <!-- 拼好的上下文 -->
+  <rect class="nu" x="28" y="170" width="900" height="60" rx="8"/>
+  <text class="bn" x="478" y="196" text-anchor="middle">拼成一条 token 流，按顺序喂进去，没有来源标记</text>
+  <text class="bd" x="478" y="216" text-anchor="middle">C = ⟨S, U, R, T, M⟩，见式 1。M1 到 M3 是在这条串上做文章</text>
+
+  <path class="arr" d="M478,230 L478,272"/>
+
+  <!-- 模型 -->
+  <rect class="nu" x="300" y="272" width="360" height="72" rx="8"/>
+  <text class="bn" x="480" y="300" text-anchor="middle">LLM 策略 f_θ</text>
+  <text class="bd" x="480" y="322" text-anchor="middle">按语言形态分配权威，看不出是谁说的</text>
+
+  <path class="arr" d="M480,344 L480,360 L270,360 L270,382"/>
+
+  <!-- 提案 与 授权 -->
+  <rect class="un" x="110" y="382" width="320" height="72" rx="8"/>
+  <text class="bn" x="270" y="408" text-anchor="middle">动作提案 A</text>
+  <text class="bd" x="270" y="430" text-anchor="middle">可以被伪造的提案，模型的话只到这里</text>
+
+  <path class="arr" d="M430,418 L455,418"/>
+
+  <rect class="gd" x="455" y="382" width="280" height="72" rx="8"/>
+  <text class="bn" x="595" y="408" text-anchor="middle">确定性授权层</text>
+  <text class="bd" x="595" y="430" text-anchor="middle">Authorize(a, S)，在模型外，可审计</text>
+
+  <path class="arr" d="M735,418 L760,418"/>
+
+  <rect class="nu" x="760" y="382" width="168" height="72" rx="8"/>
+  <text class="bn" x="844" y="414" text-anchor="middle">执行</text>
+  <text class="bd" x="844" y="436" text-anchor="middle">只放行 Π(S) 里的动作</text>
+
+  <text class="note" x="28" y="482">四个不可信成分各有一处可乘之机，门画在进权威判定的路上，不画在模型内部。U 这一格的虚线是论文的空档。</text>
+</svg>

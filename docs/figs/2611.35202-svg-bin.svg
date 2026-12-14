@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <rect width="900" height="400" fill="#ffffff"/>
+  <text x="20" y="30" font-size="15" font-weight="bold" fill="#222">同一个峰移，落在两种格子上</text>
+  <text x="20" y="54" font-size="12.5" fill="#555">横轴是频率，一格就是一个频点。深色格子是这个频点上的能量。</text>
+
+  <text x="40" y="96" font-size="13.5" font-weight="bold" fill="#7d2020">格宽 0.1 赫兹</text>
+  <g>
+    <rect x="40"  y="110" width="30" height="34" fill="#dbe9f6"/><rect x="70"  y="110" width="30" height="34" fill="#c5dcef"/>
+    <rect x="100" y="110" width="30" height="34" fill="#8fbfe0"/><rect x="130" y="110" width="30" height="34" fill="#5aa0d0"/>
+    <rect x="160" y="110" width="30" height="34" fill="#3c7fb5"/><rect x="190" y="110" width="30" height="34" fill="#5aa0d0"/>
+    <rect x="220" y="110" width="30" height="34" fill="#8fbfe0"/><rect x="250" y="110" width="30" height="34" fill="#c5dcef"/>
+    <rect x="280" y="110" width="30" height="34" fill="#dbe9f6"/><rect x="310" y="110" width="30" height="34" fill="#eef4fb"/>
+  </g>
+  <circle cx="175" cy="127" r="17" fill="none" stroke="#c0392b" stroke-width="2"/>
+  <circle cx="190" cy="127" r="17" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="360" y="122" font-size="12.5" fill="#333">峰从 5.00 移到 5.05，跨过半格</text>
+  <text x="360" y="142" font-size="12.5" fill="#7d2020">两个相邻频点都变亮，判决器看不到明确的峰移</text>
+
+  <text x="40" y="206" font-size="13.5" font-weight="bold" fill="#1c5330">格宽 0.05 赫兹</text>
+  <g>
+    <rect x="40"  y="220" width="22" height="34" fill="#eef4fb"/><rect x="62"  y="220" width="22" height="34" fill="#dbe9f6"/>
+    <rect x="84"  y="220" width="22" height="34" fill="#b9d6ec"/><rect x="106" y="220" width="22" height="34" fill="#8fbfe0"/>
+    <rect x="128" y="220" width="22" height="34" fill="#5aa0d0"/><rect x="150" y="220" width="22" height="34" fill="#3c7fb5"/>
+    <rect x="172" y="220" width="22" height="34" fill="#5aa0d0"/><rect x="194" y="220" width="22" height="34" fill="#8fbfe0"/>
+    <rect x="216" y="220" width="22" height="34" fill="#b9d6ec"/><rect x="238" y="220" width="22" height="34" fill="#dbe9f6"/>
+  </g>
+  <circle cx="161" cy="237" r="15" fill="none" stroke="#c0392b" stroke-width="2"/>
+  <circle cx="183" cy="237" r="15" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="5 3"/>
+  <line x1="161" y1="268" x2="183" y2="268" stroke="#c0392b" stroke-width="1.6" marker-end="url(#ar)"/>
+  <text x="161" y="284" font-size="11.5" text-anchor="middle" fill="#c0392b">一格</text>
+  <text x="330" y="232" font-size="12.5" fill="#333">峰整整移一格，亮格跟着换位置</text>
+  <text x="330" y="252" font-size="12.5" fill="#1c5330">这一个像素的差别就是重构误差要抓的东西</text>
+
+  <line x1="20" y1="316" x2="880" y2="316" stroke="#ddd" stroke-width="1"/>
+  <text x="20" y="342" font-size="12.5" fill="#333">KW51 上十四阶模态落在 0.5 到 7.1 赫兹，改造后整体移动 0.3% 到 2.7%，换成赫兹是 0.02 到 0.19。</text>
+  <text x="20" y="364" font-size="12.5" fill="#333">格宽选 0.1 赫兹时，最小的那些移动连一格都不到，能量摊在原地。选 0.05 才能让移动把能量推过像素边界。</text>
+  <text x="20" y="386" font-size="11.5" fill="#666">示意图 B（编者绘制）。数值取自论文第 4.1 节与文献 [39] 报告的模态移动百分比。</text>
+  <defs>
+    <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c0392b"/></marker>
+  </defs>
+</svg>

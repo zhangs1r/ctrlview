@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .hd{fill:#1b1b1f;font-size:13px;font-weight:650}
+    .sm{fill:#6b6b78;font-size:11.5px}
+    .cap{fill:#3c3c46;font-size:12.5px}
+    .real{fill:#eef4f9;stroke:#7fa3c2;stroke-width:1.6}
+    .mod{fill:#e9f2ea;stroke:#79a883;stroke-width:1.7}
+    .map{fill:#f7f0e4;stroke:#c8a878;stroke-width:1.5}
+    .arr{stroke:#6b6b78;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+    .feed{stroke:#a83c3c;stroke-width:1.6;fill:none;marker-end:url(#ah3)}
+    .box{fill:none;stroke:#c9ccd4;stroke-width:1.2;stroke-dasharray:6 5}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b6b78"/>
+    </marker>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#a83c3c"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="30" y="30">三种原语，三次包含传递</text>
+  <text class="sm" x="30" y="51">蓝色是真实子系统，绿色是它的包含模型。灰框是一个组合算子，算子内部的互联映射可以未知，只要求有一个更宽的集合版本。</text>
+
+  <rect class="box" x="28" y="70" width="282" height="330"/>
+  <text class="hd" x="46" y="94">串行复合</text>
+  <rect class="real" x="60" y="112" width="106" height="34" rx="5"/>
+  <text class="sm" x="113" y="134" text-anchor="middle">真实子系统 1</text>
+  <rect class="real" x="60" y="206" width="106" height="34" rx="5"/>
+  <text class="sm" x="113" y="228" text-anchor="middle">真实子系统 2</text>
+  <path class="arr" d="M 113 100 L 113 110"/>
+  <path class="arr" d="M 113 146 L 113 204"/>
+  <text class="sm" x="128" y="180">输入来自上一级输出</text>
+  <path class="arr" d="M 113 240 L 113 262"/>
+  <text class="sm" x="113" y="280" text-anchor="middle">唯一一条链</text>
+  <rect class="mod" x="196" y="112" width="96" height="34" rx="5"/>
+  <text class="sm" x="244" y="134" text-anchor="middle">模型 1</text>
+  <rect class="mod" x="196" y="206" width="96" height="34" rx="5"/>
+  <text class="sm" x="244" y="228" text-anchor="middle">模型 2</text>
+  <path class="arr" d="M 166 129 L 194 129"/>
+  <path class="arr" d="M 166 223 L 194 223"/>
+  <text class="sm" x="46" y="316">上游的输出集变宽，下游的输入集跟着变宽，</text>
+  <text class="sm" x="46" y="334">归纳一步只用一次单调性，逐级往后推。</text>
+
+  <rect class="box" x="330" y="70" width="282" height="330"/>
+  <text class="hd" x="348" y="94">并行复合</text>
+  <path class="arr" d="M 470 100 L 470 116"/>
+  <path class="arr" d="M 470 116 L 400 116 L 400 140"/>
+  <path class="arr" d="M 470 116 L 540 116 L 540 140"/>
+  <rect class="real" x="352" y="140" width="96" height="34" rx="5"/>
+  <text class="sm" x="400" y="162" text-anchor="middle">真实子系统 1</text>
+  <rect class="real" x="492" y="140" width="96" height="34" rx="5"/>
+  <text class="sm" x="540" y="162" text-anchor="middle">真实子系统 2</text>
+  <path class="arr" d="M 400 174 L 400 208"/>
+  <path class="arr" d="M 540 174 L 540 208"/>
+  <rect class="map" x="388" y="208" width="164" height="34" rx="5"/>
+  <text class="sm" x="470" y="230" text-anchor="middle">输出合成映射</text>
+  <path class="arr" d="M 470 242 L 470 268"/>
+  <rect class="mod" x="352" y="268" width="96" height="34" rx="5"/>
+  <text class="sm" x="400" y="290" text-anchor="middle">模型 1</text>
+  <rect class="mod" x="492" y="268" width="96" height="34" rx="5"/>
+  <text class="sm" x="540" y="290" text-anchor="middle">模型 2</text>
+  <text class="sm" x="348" y="326">共用同一路输入，各自出输出再合成。</text>
+  <text class="sm" x="348" y="344">合成时对所有组合取并，忽略了共用输入带来的关联，</text>
+  <text class="sm" x="348" y="362">结果是合法但偏宽的包络。</text>
+
+  <rect class="box" x="632" y="70" width="280" height="330"/>
+  <text class="hd" x="650" y="94">反馈互联</text>
+  <text class="sm" x="650" y="118">外部输入</text>
+  <path class="arr" d="M 700 106 L 760 106 L 760 128"/>
+  <rect class="real" x="700" y="130" width="120" height="42" rx="5"/>
+  <text class="sm" x="760" y="156" text-anchor="middle">真实被控对象</text>
+  <path class="arr" d="M 760 172 L 760 200"/>
+  <rect class="map" x="700" y="200" width="120" height="38" rx="5"/>
+  <text class="sm" x="760" y="224" text-anchor="middle">反馈映射</text>
+  <path class="feed" d="M 700 219 L 668 219 L 668 151 L 698 151"/>
+  <text class="sm" x="650" y="262">反馈只用 k−1 拍及更早的输出，</text>
+  <text class="sm" x="650" y="280">所以能按时间步归纳。</text>
+  <rect class="mod" x="700" y="300" width="120" height="36" rx="5"/>
+  <text class="sm" x="760" y="323" text-anchor="middle">对应的包含模型</text>
+  <path class="arr" d="M 760 238 L 760 262 L 820 262 L 820 298"/>
+  <text class="sm" x="650" y="358">若反馈里掺了同一拍的输出，</text>
+  <text class="sm" x="650" y="376">归纳假设就断在那一拍上。</text>
+
+  <text class="cap" x="30" y="432">三条路各走一遍，结论是同一条。只要每个子系统模型各自包含自己的对象，按这三种方式接起来之后整体仍然包含。</text>
+  <text class="cap" x="30" y="454">因为算子可以套算子，这个结论对任意由这三种原语搭出来的架构都成立，这是论文的推论 4.2。</text>
+  <text class="cap" x="30" y="476">覆盖概率跟着走，参数个数相加而测试工况数不变，式 (7) 的分母因此不动，这是定理 4.3。</text>
+  <text class="sm" x="30" y="502">（编者绘制）按论文第 4 节与附录 B 的证明结构画。真实系统一律用蓝色，模型一律用绿色，红色只给反馈信号。</text>
+</svg>

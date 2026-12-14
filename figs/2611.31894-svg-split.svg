@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" width="940" height="430" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .h{font-size:14.5px;font-weight:700}
+    .s{font-size:12.5px;fill:#6b6b78}
+    .m{font-size:12px;fill:#6b6b78}
+    .cp{font-size:12.5px;fill:#1b1b1f;font-weight:600}
+    .blue{fill:#2d5f8a}
+    .warm{fill:#b85028}
+    .green{fill:#3f7d55}
+  </style>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#9a9aa6"/>
+    </marker>
+    <marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2d5f8a"/>
+    </marker>
+  </defs>
+
+  <!-- 左栏 示教 -->
+  <rect x="18" y="46" width="196" height="330" rx="10" fill="#f7f9fc" stroke="#dfe3ea" stroke-width="1.5"/>
+  <text class="h blue" x="40" y="76">一次真机示教</text>
+  <text class="s" x="40" y="97">源机器人 xTrainer</text>
+  <text class="s" x="40" y="115">双臂，二指夹爪</text>
+
+  <rect x="40" y="134" width="152" height="46" rx="7" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.2"/>
+  <text class="cp" x="52" y="154">第 1 帧</text>
+  <text class="m" x="52" y="171">RGB 加深度，物体未动</text>
+
+  <rect x="40" y="190" width="152" height="46" rx="7" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.2"/>
+  <text class="cp" x="52" y="210">中间帧</text>
+  <text class="m" x="52" y="227">关节角与夹爪指令</text>
+
+  <rect x="40" y="246" width="152" height="46" rx="7" fill="#ffffff" stroke="#c9d3e0" stroke-width="1.2"/>
+  <text class="cp" x="52" y="266">末帧</text>
+  <text class="m" x="52" y="283">物体停在终止状态</text>
+
+  <text class="m" x="40" y="322">三样东西装在同一条轨迹里</text>
+  <text class="m" x="40" y="341">但谁也用不到谁的运动学</text>
+  <text class="m" x="40" y="360">换臂换爪，这三样照样成立</text>
+
+  <!-- 箭头 -->
+  <path d="M214,157 L292,157" stroke="#9a9aa6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+  <path d="M214,213 L292,213" stroke="#9a9aa6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+  <path d="M214,269 L292,269" stroke="#9a9aa6" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+
+  <!-- 中栏 三份拆解 -->
+  <rect x="296" y="46" width="352" height="100" rx="10" fill="#f4f8fb" stroke="#c6d6e4" stroke-width="1.5"/>
+  <text class="cp blue" x="314" y="74">① 首帧给场景几何</text>
+  <text class="m" x="314" y="97">相机位姿、每个物体的尺度、桌面高度</text>
+  <text class="m" x="314" y="117">做成一间能在 MuJoCo 里反复重置的屋</text>
+  <text class="m" x="314" y="137">质量与摩擦没有装进去，留待随机化</text>
+
+  <rect x="296" y="160" width="352" height="100" rx="10" fill="#fbf6f4" stroke="#e6d3c9" stroke-width="1.5"/>
+  <text class="cp warm" x="314" y="188">② 末帧给成功判据</text>
+  <text class="m" x="314" y="211">包含、支撑、插入、悬挂、竖直，加静止</text>
+  <text class="m" x="314" y="231">人确认一次，之后只读，控制器看不到</text>
+  <text class="m" x="314" y="251">所以练的时候没法对着分数作弊</text>
+
+  <rect x="296" y="274" width="352" height="102" rx="10" fill="#f5faf6" stroke="#cde0d2" stroke-width="1.5"/>
+  <text class="cp green" x="314" y="302">③ 整段轨迹给验收参考</text>
+  <text class="m" x="314" y="325">回放记录的关节与夹爪指令，看抓取复现没</text>
+  <text class="m" x="314" y="345">按记录的关节角渲染，比物体剪影与掩码</text>
+  <text class="m" x="314" y="365">这是一次已知成功的执行，世界得能重演它</text>
+
+  <path d="M648,96 L700,96" stroke="#2d5f8a" stroke-width="1.8" fill="none" marker-end="url(#arb)"/>
+  <path d="M648,213 L700,213" stroke="#2d5f8a" stroke-width="1.8" fill="none" marker-end="url(#arb)"/>
+  <path d="M648,325 L700,325" stroke="#2d5f8a" stroke-width="1.8" fill="none" marker-end="url(#arb)"/>
+
+  <!-- 右栏 共享 -->
+  <rect x="704" y="46" width="220" height="330" rx="10" fill="#ffffff" stroke="#dfe3ea" stroke-width="1.5"/>
+  <text class="cp" x="722" y="74">目标机器人只补三样</text>
+  <text class="m" x="722" y="98">自己的 URDF</text>
+  <text class="m" x="722" y="118">自己的相机标定</text>
+  <text class="m" x="722" y="138">自己末端的接触偏移</text>
+
+  <line x1="722" y1="156" x2="906" y2="156" stroke="#e6e9ef" stroke-width="1.4"/>
+
+  <text class="cp" x="722" y="182">搬过去的是任务</text>
+  <text class="m" x="722" y="205">世界、判据、摆位分布</text>
+  <text class="m" x="722" y="225">加源机器人的踩坑笔记</text>
+
+  <text class="cp" x="722" y="256">留下来自己写的是动作</text>
+  <text class="m" x="722" y="279">抓哪里、抬多高、怎么放</text>
+  <text class="m" x="722" y="299">换臂换爪就重写这一段</text>
+
+  <line x1="722" y1="318" x2="906" y2="318" stroke="#e6e9ef" stroke-width="1.4"/>
+  <text class="m" x="722" y="342">相似臂抄得多，异形臂写得少</text>
+  <text class="m" x="722" y="362">抄的是几何里的常数，不是轨迹</text>
+</svg>

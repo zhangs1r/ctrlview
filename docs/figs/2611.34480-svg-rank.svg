@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .t{fill:#1b1b1f;font-size:13px}
+    .m{fill:#6b6b78;font-size:12px}
+    .g{fill:#3f7a5c;font-size:13px;font-weight:700}
+    .r{fill:#a8514a;font-size:13px;font-weight:700}
+    .ray{stroke:#d8d4cc;stroke-width:1.4}
+    .qray{stroke:#3f7a5c;stroke-width:1.8}
+    .ell{fill:none;stroke:#3f7a5c;stroke-width:1.6}
+    .ellp{fill:#3f7a5c;fill-opacity:.10;stroke:#3f7a5c;stroke-width:1.6}
+  </style>
+
+  <text class="tb" x="30" y="32">一个锚点只交出一个方程：秩一的雅可比</text>
+
+  <!-- camera -->
+  <g>
+    <rect x="34" y="196" width="26" height="34" rx="4" fill="#3a3a42"/>
+    <path d="M60,200 L78,188 L78,238 L60,226 z" fill="#6b6b78"/>
+    <text class="m" x="30" y="252">光心 c</text>
+  </g>
+
+  <!-- rays -->
+  <g>
+    <line class="ray" x1="72" y1="196" x2="700" y2="96"/>
+    <line class="ray" x1="72" y1="210" x2="700" y2="196"/>
+    <line class="ray" x1="72" y1="226" x2="700" y2="300"/>
+    <line class="ray" x1="72" y1="220" x2="560" y2="390"/>
+  </g>
+
+  <!-- anchor 1 near, 2 mid, 3 far -->
+  <g>
+    <ellipse class="ellp" cx="196" cy="182" rx="34" ry="12" transform="rotate(-9 196 182)"/>
+    <ellipse class="ell"  cx="196" cy="182" rx="34" ry="12" transform="rotate(-9 196 182)"/>
+    <circle cx="196" cy="182" r="4.5" fill="#3f7a5c"/>
+    <text class="t" x="196" y="156" text-anchor="middle">锚点 1</text>
+    <text class="m" x="196" y="212" text-anchor="middle">沿视线长</text>
+  </g>
+  <g>
+    <ellipse class="ellp" cx="386" cy="198" rx="52" ry="16" transform="rotate(-2 386 198)"/>
+    <ellipse class="ell"  cx="386" cy="198" rx="52" ry="16" transform="rotate(-2 386 198)"/>
+    <circle cx="386" cy="198" r="4.5" fill="#3f7a5c"/>
+    <text class="t" x="386" y="172" text-anchor="middle">锚点 2</text>
+  </g>
+  <g>
+    <ellipse class="ellp" cx="596" cy="278" rx="74" ry="22" transform="rotate(8 596 278)"/>
+    <ellipse class="ell"  cx="596" cy="278" rx="74" ry="22" transform="rotate(8 596 278)"/>
+    <circle cx="596" cy="278" r="4.5" fill="#3f7a5c"/>
+    <text class="t" x="596" y="250" text-anchor="middle">锚点 3</text>
+    <text class="m" x="596" y="320" text-anchor="middle">越远椭球越长</text>
+  </g>
+
+  <!-- q arrow along one ray -->
+  <g>
+    <line x1="596" y1="278" x2="668" y2="292" stroke="#a8514a" stroke-width="2.4"/>
+    <polygon points="668,292 658,285 656,296" fill="#a8514a"/>
+    <text class="r" x="690" y="288">q 只沿这条线推</text>
+  </g>
+
+  <!-- rank box -->
+  <g>
+    <rect x="560" y="368" width="330" height="76" rx="8" fill="#faf9f7" stroke="#ddd9d2" stroke-width="1.5"/>
+    <text class="t" x="578" y="394">雅可比 ∂F/∂q 秩为一</text>
+    <text class="m" x="578" y="416">非零方向就是射线方向 b_j</text>
+    <text class="g" x="578" y="434">一个锚点 ⇢ 一个独立方程</text>
+  </g>
+
+  <!-- counting -->
+  <text class="m" x="30" y="300">三个未知数 q₁ q₂ q₃</text>
+  <text class="m" x="30" y="322">至少三个不共线像素方向</text>
+  <text class="g" x="30" y="344">1 × N ≥ 3</text>
+  <text class="m" x="30" y="368">共面时还需一对离面约束</text>
+  <text class="m" x="30" y="390">即 3 + 1 个观测源</text>
+
+  <text class="m" x="30" y="452">椭球沿射线最长，因为三角化的深度靠视差，视差小时沿视线最糊。</text>
+</svg>

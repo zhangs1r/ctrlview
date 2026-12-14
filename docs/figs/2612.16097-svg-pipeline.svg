@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 340" width="940" height="340" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .hl{fill:#1b1b1f;font-size:14px;font-weight:700}
+    .sm{fill:#44444f;font-size:12.5px}
+    .xs{fill:#6b6b78;font-size:11.5px}
+    .b1{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.5}
+    .b2{fill:#fdf5ec;stroke:#d9c3a0;stroke-width:1.5}
+    .b3{fill:#f1f6f1;stroke:#a8c9b0;stroke-width:1.5}
+    .cert{fill:#f7f7fa;stroke:#b9b9c6;stroke-width:1.4;stroke-dasharray:6 4}
+    .arr{stroke:#8a8a96;stroke-width:1.7;fill:none;marker-end:url(#ah)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8a96"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="20" y="28">两条递推，证书只在中间那一段成立</text>
+  <text class="sm" x="20" y="50">左边全局但慢，右边快却要先有个镇定的起点，中间那道测试负责把两边接上。</text>
+
+  <rect class="b1" x="20" y="72" width="252" height="138" rx="8"/>
+  <text class="hl" x="34" y="96">值迭代 VI</text>
+  <text class="sm" x="34" y="120">从 P₀ = 0 起，不要初值</text>
+  <text class="sm" x="34" y="140">Pℓ 单调爬到 P⋆</text>
+  <text class="sm" x="34" y="160">尾部速率是 ρ(A⋆)²</text>
+  <text class="xs" x="34" y="184">微电网上要 3657 轮</text>
+
+  <path class="arr" d="M274,142 L322,142"/>
+  <text class="xs" x="250" y="126">每轮测一次</text>
+  <text class="xs" x="238" y="176">(4) 式</text>
+
+  <rect class="b2" x="326" y="72" width="286" height="138" rx="8"/>
+  <text class="hl" x="340" y="96">切换点 ℓ⋆</text>
+  <text class="sm" x="340" y="120">取 K₀ = K(Pℓ⋆)，可证镇定</text>
+  <text class="sm" x="340" y="140">但只保证稳，不保证近</text>
+  <text class="sm" x="340" y="160">离 K⋆ 有 1.4×10⁶ 个半径</text>
+  <text class="xs" x="340" y="184">证书从这里才开始管</text>
+
+  <path class="arr" d="M614,142 L660,142"/>
+  <text class="xs" x="596" y="126">入球之后</text>
+  <text class="xs" x="592" y="176">e₀ ≤ r̄</text>
+
+  <rect class="b3" x="664" y="72" width="256" height="138" rx="8"/>
+  <text class="hl" x="678" y="96">不精确策略迭代</text>
+  <text class="sm" x="678" y="120">每步给 P̂ℓ，误差 δ</text>
+  <text class="sm" x="678" y="140">eℓ₊₁ ≤ c₁c₂eℓ² + c₁δ</text>
+  <text class="sm" x="678" y="160">每步收缩一半，落到地板</text>
+  <text class="xs" x="678" y="184">地板 2c₁δ 与 4c₁²c₂δ²</text>
+
+  <rect class="cert" x="326" y="240" width="594" height="82" rx="8"/>
+  <text class="sm" x="342" y="264">定理 1 的两个前提，同时成立才有上面那张证书</text>
+  <text class="hl" x="342" y="288">e₀ ≤ r̄　　且　　δ ≤ δ̄ = r̄ / 2c₁</text>
+  <text class="xs" x="342" y="310">r̄ 取三条预算的最小值，稳定用 √(λQ/2μ)，收缩用 1/(2c₁c₂)</text>
+</svg>

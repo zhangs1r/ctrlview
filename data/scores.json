@@ -10145,6 +10145,4025 @@
      "note": "量子化学基组约简，仅因 estimator 命中入列；无退化分析、无经典滤波谱系、无初始化与定量评价，与本栏无关。"
     }
    ]
+  },
+  "2026-12-07": {
+   "date": "2026-12-07",
+   "pick_per_column": 2,
+   "complete": true,
+   "records": [
+    {
+     "id": "2611.32822",
+     "column": "automation",
+     "title": "DED-Agent: An agentic AI method for autonomous thermal simulation model development and calibration in laser directed energy deposition",
+     "total": 55.0,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 2,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34591",
+     "column": "automation",
+     "title": "ADClaw: A Programmable Visual Agent for Industrial Anomaly Detection and Understanding",
+     "total": 45.0,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.37006",
+     "column": "automation",
+     "title": "Simultaneous Multi-Anomaly Detection Using Quantum Kernel-Based Machine Learning",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34563",
+     "column": "automation",
+     "title": "On Utilization of Edge-AI for condition monitoring towards predictive maintenance: A use case in dairy processing using explainable AI",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41691",
+     "column": "automation",
+     "title": "Orchestration reliability and failure modes of tool-using LLM agents for manufacturing decision support",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.40230",
+     "column": "automation",
+     "title": "Closed-loop weld lobe development in resistance spot welding using large language models",
+     "total": 32.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01852",
+     "column": "automation",
+     "title": "MQTO: A Connector Ontology for Cross-Domain Manufacturing Quality Troubleshooting",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36821",
+     "column": "automation",
+     "title": "Hotspot-Aware Evolutionary Cold Plate for Pouch-Cell Thermal Management: Design and Experimental Validation",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01441",
+     "column": "automation",
+     "title": "Guided wave spectral monitoring for defect detection in moving wires",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35141",
+     "column": "automation",
+     "title": "Bayesian assurance for sample size determination in accelerated reliability demonstration testing with location effects",
+     "total": 20.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03752",
+     "column": "automation",
+     "title": "No Lease, No Function: ECC-Embedded Hardware Runtime Authorization for Shared IPs",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05633",
+     "column": "automation",
+     "title": "An Evaluation Framework for Agentic AI in Manufacturing Standard Operation and Maintenance Procedures",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.00826",
+     "column": "automation",
+     "title": "A lead-glass MURA coded aperture: fabrication quality evaluation and imaging performance analysis",
+     "total": 12.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.07382",
+     "column": "automation",
+     "title": "A density-bridged level-set framework for smooth-boundary topology optimization",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35905",
+     "column": "automation",
+     "title": "Intrinsic Impedance Mismatch in MiLAC-Aided Communications: Rate Analysis and Robust Design",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.38273",
+     "column": "automation",
+     "title": "Language Models Can Manufacture and Scale Looped Transformers via Weight Rewriting",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.38395",
+     "column": "automation",
+     "title": "Verification Beats Voting, If the Verifier Is Stronger: Gold-Free Answer Selection Without Re-Solving",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39738",
+     "column": "automation",
+     "title": "Operator-Based Aberration Compensation for Holographic Imaging",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06976",
+     "column": "automation",
+     "title": "Modeling Macrosegregation in Dissimilar-Metal Welding and Additive Manufacturing with CALPHAD Thermodynamics",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.33961",
+     "column": "automation",
+     "title": "AI Buckingham: Agentic Discovery of Dimensionless Scaling Laws Across Physical Regimes",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06278",
+     "column": "control",
+     "title": "Hypodifferential Descent for Strongly Convex Max-Functions: Constant Stepsize, Two-Phase Rates, and Metric Scaling",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34419",
+     "column": "control",
+     "title": "Decision-Focused Learning for Multistage Stochastic Programs, with Application to Power Network Repair Scheduling",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03242",
+     "column": "control",
+     "title": "T2S-MPC: Real-Time Online Adaptive Model Predictive Control for Continuously Changing Dynamics",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 1,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.37139",
+     "column": "control",
+     "title": "Physics-Informed Optimal Control by Control-Only Supervision with Error Guarantees on Value and Policy",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32263",
+     "column": "control",
+     "title": "Linear convergence of evolution strategies to local minima by coupling with quadratic models",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36800",
+     "column": "control",
+     "title": "A Non-ergodic Convergence Rate of ADMM for Cosparse Signal Reconstruction",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.38863",
+     "column": "control",
+     "title": "Structured Residual Dynamics Augmented Predictive Control for Indirect Drone-Ball Manipulation",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 1,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.02940",
+     "column": "control",
+     "title": "A family of spectral restart conjugate gradient methods with iterative complexity, and their applications to image restoration",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32502",
+     "column": "control",
+     "title": "MRCT: An Object-Centric Two-Layer Control Architecture for Heavy-Payload Multi-Robot Transportation",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 1,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39599",
+     "column": "control",
+     "title": "BFGS on Convex Nonsmooth Functions: Convergence and Failure",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.40112",
+     "column": "control",
+     "title": "Learning to Probe LLM-Generated Controllers Online with Conformally Regularized Data Sampling",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01916",
+     "column": "control",
+     "title": "Full-Space Last-Iterate Convergence and Residual Taming for Decentralized Stochastic Subgradient Methods",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01385",
+     "column": "control",
+     "title": "Invariant Coordinate Subspaces and Reachability Obstructions in Multiobjective Swarm Optimization",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39746",
+     "column": "control",
+     "title": "Behavior Generation for the Real World: A Tutorial on AICON",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32520",
+     "column": "control",
+     "title": "Reliability-aware AI Agent Execution in Collaborative Edge Computing: A World Model Approach",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32762",
+     "column": "control",
+     "title": "SGD with Large Learning Rates: General Analysis &amp; Improved Rates",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34540",
+     "column": "control",
+     "title": "Reference-Model-Guided Distributed MPC for UAV Swarm Formation Flying Under Switching Directed Graphs",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.00658",
+     "column": "control",
+     "title": "Hamilton-Jacobi Theory in Commutative and Noncommutative Spaces",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05493",
+     "column": "control",
+     "title": "Contributions to solving optimization and optimal control problems subject to stochastic disturbances using neural networks",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.00681",
+     "column": "control",
+     "title": "amon: A wind farm simulator for blackbox optimization benchmarking",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35202",
+     "column": "cps",
+     "title": "An Edge-Computing Reference Architecture for Real-Time Structural Health Monitoring: Design and Validation on Three In-Service Bridges",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32913",
+     "column": "cps",
+     "title": "Compositional Reachset-Conformant Modeling for Managing Uncertainty in the Development of Cyber-Physical Systems",
+     "total": 77.5,
+     "picked": true,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03870",
+     "column": "cps",
+     "title": "Dynamic model-based verification of hardware architecture selection for a distributed industrial process control system in a chemical plant",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36546",
+     "column": "cps",
+     "title": "Fundamental Tradeoffs in Sampling, Transmission and Information Freshness: Delayed Feedback",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.33661",
+     "column": "cps",
+     "title": "DynaSeek: Large Language Model-Driven Hybrid Dynamic Model Discovery for Grid-Tied Inverters from Limited Measurements",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34445",
+     "column": "cps",
+     "title": "Travelling-Wave-Based Protection of DC Hubs in Bipolar HVDC Grids",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36947",
+     "column": "cps",
+     "title": "Digital Twin-Enabled Sim-to-Real Reinforcement Learning for Linear and Multi-Level Analog Memristor Programming",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32046",
+     "column": "cps",
+     "title": "From Rule-based to Agentic: LLM Agent based Real-time Control of Urban Drainage Systems for Flooding and Sewer Overflow Mitigation",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32111",
+     "column": "cps",
+     "title": "Damping Ratio and Convergence Rate Analysis for Inverter-Based Power Systems via Root Locus",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39214",
+     "column": "cps",
+     "title": "Unified Formulation of Voltage Control Constraints for Conventional and Continuation Power Flow via Semismooth Newton and On-Demand Schur Reduction",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 2,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.38067",
+     "column": "cps",
+     "title": "GATE-DT: Trust-Gated Operational Digital Twins for Secure Distributed Retail and E-Commerce",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06565",
+     "column": "cps",
+     "title": "Economic Intent Assurance for Multi-Tenant AI-RAN: A Bounded LLM Interface with Assurance-Gap Orchestration",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39461",
+     "column": "cps",
+     "title": "Interpretable Artificial Intelligence for Industrial Automation",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 2,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.02082",
+     "column": "cps",
+     "title": "Towards an Operator-Algebraic Theory of Hybrid Systems",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32024",
+     "column": "cps",
+     "title": "APQKE-DR: Entropy-Failure Analysis of a Post-Quantum-Initialized Ratcheted Channel",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34236",
+     "column": "cps",
+     "title": "Passivity Shaping over Frequency Bands: A Differentiable Optimization Approach",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03496",
+     "column": "cps",
+     "title": "EPGS-World: Contactable Physical Gaussian Worlds for Real-Time Simulation of Robot Interaction with Elastoplastic Environments",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41569",
+     "column": "cps",
+     "title": "An Accurate Optimal Power Flow for AC-DC Distribution Net- work with Distributed Energy Resources",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01067",
+     "column": "cps",
+     "title": "Space Dart, a Delta-Wing Stratospheric Glider, for Entertainment, Education and Scientific Research",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35180",
+     "column": "cps",
+     "title": "Controllable AI: Generative Models as Dynamical Systems That We Can Control",
+     "total": 15.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31894",
+     "column": "embodied",
+     "title": "RESET: One Demonstration, One Verified World, Self-Improved Skills Across Embodiments",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 2,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41455",
+     "column": "embodied",
+     "title": "Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Real Data Collection",
+     "total": 92.5,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34124",
+     "column": "embodied",
+     "title": "WAtcher: Watching Ahead for Safe Robotic Manipulation with Efficient World-Action Models",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41658",
+     "column": "embodied",
+     "title": "RAPID: Architecture-Agnostic Post-Training for Real-World Humanoid Manipulation",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36563",
+     "column": "embodied",
+     "title": "The Right Kind of Wrong: Counterfactual Data for Reward Learning in Manipulation",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32533",
+     "column": "embodied",
+     "title": "Next-Manip: On-Demand Agent-Policy Collaboration for Robotic Manipulation",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06252",
+     "column": "embodied",
+     "title": "Agentic Data Curation: Coding Agents Can Train Policies to Privileged-Code Success Rates",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 2,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.33010",
+     "column": "embodied",
+     "title": "Embodied AI Fails the Mirror Test: How a Simple Mirror Breaks Robot Policies",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.40769",
+     "column": "embodied",
+     "title": "RoboVerify: A Self-Verification Framework for Agentic Robotics",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32245",
+     "column": "embodied",
+     "title": "VLAs Execute, Code Recovers: 3D Skill Envelopes Bridge the Compositional Gap in Agentic Manipulation",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01180",
+     "column": "embodied",
+     "title": "LumiBench: Benchmarking Illumination Robustness in Robotic Manipulation Policies",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01298",
+     "column": "embodied",
+     "title": "Consecutive Action Chunks Generation for Vision-Language-Action Models",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.07033",
+     "column": "embodied",
+     "title": "Sight-RLT: Control-Oriented RL Tokens from Vision-Language-Action Models",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01027",
+     "column": "embodied",
+     "title": "AlignVLA: Action and Progress Alignment for Robust Vision-Language-Action Models",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31903",
+     "column": "embodied",
+     "title": "Beyond Expert Replay: Cross-Instruction Anchoring for Continual Vision-Language-Action Learning",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06021",
+     "column": "embodied",
+     "title": "Fast-RUA: Post-Training a Real-Time Robot-Use Agent",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32233",
+     "column": "embodied",
+     "title": "Roboclock: A Unified Benchmark for Time-Aware Robotic Intelligence",
+     "total": 32.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 2,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05836",
+     "column": "embodied",
+     "title": "Beyond Motion Execution: Benchmarking Embodied Agents on Wet-Lab Operations and Procedures",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 2,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.00389",
+     "column": "embodied",
+     "title": "iCub-LeRobot: A VR Teleoperation Framework for Scalable VLA Dataset Generation",
+     "total": 17.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31954",
+     "column": "embodied",
+     "title": "Perception Is Enough, at the Right Scale: Scale-Adaptive Token Pruning for Vision-Language-Action Models",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.37054",
+     "column": "robotics",
+     "title": "TEOD-Planner: Tracking-Error-Aware Whole-Body Planning for USVs in Narrow Waterways",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.39105",
+     "column": "robotics",
+     "title": "ViSiR-Parkour: Visual Sim-to-Real Locomotion for Scalable and Generalizable Legged Robot In-the-Wild Parkour",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41908",
+     "column": "robotics",
+     "title": "RoboPSer: Reliable and Diverse Robotic Pen Spinning via Guided Model-to-Policy Refinement",
+     "total": 100.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03747",
+     "column": "robotics",
+     "title": "What Matters for Sim-to-Real Locomotion on Your Newly Built Humanoid",
+     "total": 100.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.40946",
+     "column": "robotics",
+     "title": "RA-RT: Robot Agents in Real Time via Learned Asynchronous Skill Scheduling",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01281",
+     "column": "robotics",
+     "title": "HarnessNav-0: A Generalizable Agentic Framework for Interactive Vision-Language Navigation",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.33794",
+     "column": "robotics",
+     "title": "Keep or Roll Back? Out-of-Loop Judges for Self-Improving VLA and End-to-End Embodied Policies",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35798",
+     "column": "robotics",
+     "title": "RoboFACTS: A Declarative Experiment Design Framework for Multi-Robot Trials in Simulation and on Hardware",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41794",
+     "column": "robotics",
+     "title": "ASAP: Arbitrary-Step Safe Planning with MeanFlow and Control Barrier Functions",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03427",
+     "column": "robotics",
+     "title": "Safe Recovery from Uncertainty for Learned Robot Policies using Jacobian Descent",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.00384",
+     "column": "robotics",
+     "title": "Physical Coding for Brownfield Laboratory Automation with Multi-Modal Agentic Mobile AI Robot",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03681",
+     "column": "robotics",
+     "title": "A Principled Methodology for Motion Planning of Novel Robots: A Case Study on the Multi-Stable Robot",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05265",
+     "column": "robotics",
+     "title": "UniKey: Keypoints as a Unified Interface for Scalable Data Generation and Policy Learning",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.37358",
+     "column": "robotics",
+     "title": "On the Design, Control, and Experimental Evaluation of a Soft, VLM-Driven Reconfigurable Shock-Absorbing Exoskeleton for UAVs",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.04167",
+     "column": "robotics",
+     "title": "Safe Multi-Robot Planning under Motion Uncertainty with a Team-wide Risk Budget",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06147",
+     "column": "robotics",
+     "title": "LoopEngine: Recursive Self-Improvement of Generalist Robot Policies from Deployment Rollouts",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01678",
+     "column": "robotics",
+     "title": "LocoMan: A Large-Scale Dataset and Benchmark for Whole-Body Humanoid Loco-Manipulation",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34148",
+     "column": "robotics",
+     "title": "Ground Your Steps: Optimizing Sampling Schedules in Flow Matching Robot Policies",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 0,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35334",
+     "column": "robotics",
+     "title": "A Simulated LiDAR-Inertial Odometry Benchmark with Exact Trajectory and Map Ground Truth",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05736",
+     "column": "robotics",
+     "title": "A Scoping Review of State-of-the-Art Industrial Use Cases, Hardware Platforms, and Reproducibility of Quadruped Robots",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 0,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.04847",
+     "column": "security",
+     "title": "Prompt Injection as a Systemic Vulnerability in LLM-Based Tools: Threat Models, Empirical Analysis, and Mitigation Strategies",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36602",
+     "column": "security",
+     "title": "Observability, Not Placement: A PyCPS-IDS Simulation Study of Edge, Fog, Cloud, and Hybrid Intrusion Detection in Smart-City IoT",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36380",
+     "column": "security",
+     "title": "Stress Testing Social Media Authentication Ceremonies of End-to-End Encrypted Messaging with Ephemeral Fake Accounts",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41714",
+     "column": "security",
+     "title": "Controlled Autonomy for Agentic AI: A Layer-by-Layer Evaluation of Policy Enforcement, Cryptographic Identity and Isolation",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03557",
+     "column": "security",
+     "title": "Living-off-the-Agent: Enforcing MCP-to-Kernel Capability Boundaries",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31774",
+     "column": "security",
+     "title": "BODYBENCH: Evaluating Adversarial Image Defenses Against AI Nudification Inpainting",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.02318",
+     "column": "security",
+     "title": "AETHON: Deterministic Pre-Inference Defense for LLM Prompt Injection",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32503",
+     "column": "security",
+     "title": "Analyzing Single-Bit Flips on LLMs and Their Backbone-Matched VLMs",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03659",
+     "column": "security",
+     "title": "SABER: Semantics-Anchored Prompt Obfuscation Optimizer Toward Practical LLM Privacy and IP Protection",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35272",
+     "column": "security",
+     "title": "Where Call Graphs Fall Short: How Reliably Do Static Analysis Tools Capture Security-Sensitive Behavior in Android Applications?",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34340",
+     "column": "security",
+     "title": "Poisoning Attacks to Local Differential Privacy Protocols for Dynamic Graphs",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36364",
+     "column": "security",
+     "title": "Auditing Adversarial Robustness with Training-time Canaries",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36820",
+     "column": "security",
+     "title": "Defending FCG-Based Malware Detectors Against Metamorphic Android Variants via LLM-Powered Code Refactoring",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31806",
+     "column": "security",
+     "title": "Where Did My Tokens Go? Verifiable Token Billing for LLM Services",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32652",
+     "column": "security",
+     "title": "Power Side-Channel Evaluation using Multi-FPGA Systems",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.33453",
+     "column": "security",
+     "title": "SecID: An LLM-Guided Framework for Threat-Aware Secondary Asset Identification with Quantitative RTL Analysis",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 0,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.31781",
+     "column": "security",
+     "title": "HDMark: Holographic Multi-Bit Model Watermarking for Intellectual Property Protection in Hyperdimensional Computing",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35772",
+     "column": "security",
+     "title": "SURE-VM: Secure Over-the-Air Continuous Deployment of Tiny Wasm Virtual Machines Embedded in Rust on Microcontrollers",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 0,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06948",
+     "column": "security",
+     "title": "SoK: Security Benchmarking for Autonomous AI Agents",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 0,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.37105",
+     "column": "security",
+     "title": "LineageForge: Large Language Model for Constructing Verifiable Smart Contract Vulnerability Datasets at Scale",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.32523",
+     "column": "slam",
+     "title": "AirLeg: A Robust and Accurate Self-Supervised Visual-Inertial-Leg SLAM System",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 2,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.04854",
+     "column": "slam",
+     "title": "CoKIO: Command-Conditioned Kinematic-Inertial Odometry with Visual Fusion for Quadruped Robots",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 2,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34480",
+     "column": "slam",
+     "title": "ProManO: Beyond Sim(3) for Metric Upgrade of Feed-Forward Geometry with Visual-Inertial Anchors",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.41776",
+     "column": "slam",
+     "title": "Proprioceptive State Estimation for Lower-Limb Exoskeleton via Factor Graphs",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01307",
+     "column": "slam",
+     "title": "Anchorless Robot SLAM with UWB Radar: Per-Reflection AoA and Metric Loop Closure",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.34046",
+     "column": "slam",
+     "title": "End-to-End Image-Goal Navigation for Agile Quadrotors via Recurrent State Distillation",
+     "total": 90.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 2,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.02807",
+     "column": "slam",
+     "title": "RACE: Real-Time Adaptive Camera Calibration via Control Theory",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06921",
+     "column": "slam",
+     "title": "EventGS-SLAM: Event-Guided RGB-D Gaussian Splatting SLAM under Motion Blur and Low Illumination",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.06469",
+     "column": "slam",
+     "title": "DejaVenu: Metric-Free Dynamic Spatial Memory for Mobile Robots in Changing Environments",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 0,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01340",
+     "column": "slam",
+     "title": "A Physics-Informed EKF with Cross-Covariance Awareness for Underwater Navigation",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.02197",
+     "column": "slam",
+     "title": "Spatiotemporally Robust Motion Planning for STL Tasks using Mixed-Integer Linear Programming",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36658",
+     "column": "slam",
+     "title": "$λ$-learning: Temporal Difference Learning of the Value Function Gradient for State Estimation and Smoothing",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.35124",
+     "column": "slam",
+     "title": "Argus: Toward Low-Drift Human Motion Tracking with Visual-Inertial Odometry Modules",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.01643",
+     "column": "slam",
+     "title": "A Digital-Twin Framework for Resilient LEO Beam Pointing Under Control-Link Degradation",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.36397",
+     "column": "slam",
+     "title": "Finite-Time Analysis of Supervisory Switching Control via Graph-Structured Model Evaluation",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03626",
+     "column": "slam",
+     "title": "KPG: Kalman Policy Gradient",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.38817",
+     "column": "slam",
+     "title": "Subterra: An Open-Source Validated Benchmark for GNSS-Denied Tunnel Navigation",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2611.40986",
+     "column": "slam",
+     "title": "Cross-Layer Reliability Assessment of Learning-Enabled UAV Navigation through Adversarial Edge-Case Discovery",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.03290",
+     "column": "slam",
+     "title": "MetricBridge: Metric State Readout from a Frozen Embodied Model for Multi-Embodiment Manipulation",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 0,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.05666",
+     "column": "slam",
+     "title": "Thor2: Force-Aware Humanoid Whole-Body Control from Aligned Motion-Force Priors",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 0,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    }
+   ]
+  },
+  "2026-W51": {
+   "date": "2026-12-14",
+   "pick_per_column": 2,
+   "complete": true,
+   "records": [
+    {
+     "id": "2612.13566",
+     "column": "automation",
+     "title": "Object-Adaptive Scan Design for Sparse View CT Imaging",
+     "total": 37.5,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16578",
+     "column": "automation",
+     "title": "Open Industrial IoT Datasets for Smart Manufacturing Systems",
+     "total": 35.0,
+     "picked": true,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 2,
+      "fail_safe": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.19006",
+     "column": "automation",
+     "title": "Accelerating elastoplastic property characterization under manufacturing-induced variability through stochastic inverse modeling of indentation data",
+     "total": 32.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 1,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17746",
+     "column": "automation",
+     "title": "Continuous Manufacturing, Dynamic Control, and Array Synchronization of Long Supercoiled Artificial Muscle",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17888",
+     "column": "automation",
+     "title": "Opening a New Frontier for the Periodic Table: A Modern-Day Alchemy Overlooked for Half a Century - Double Glow Plasma Surface Metallurgy Technology",
+     "total": 27.5,
+     "picked": false,
+     "scores": {
+      "real_line": 1,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17221",
+     "column": "automation",
+     "title": "Tilted-Vat Photopolymerization for High-Density Heterogeneous Lattice Architectures with Functional Integration",
+     "total": 12.5,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 1,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17847",
+     "column": "automation",
+     "title": "Prototyping Results of the Relay-Optics-Free Shack-Hartmann Wavefront Sensor for the GMT Laser Tomographic Adaptive Optics",
+     "total": 10.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 1,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13327",
+     "column": "automation",
+     "title": "Mathematical and AI-Driven Methods for Bead Geometry Prediction in Additive Manufacturing and Cladding",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13938",
+     "column": "automation",
+     "title": "Synthesis of sub-micron spot arrays via the non-paraxial Montgomery effect",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17012",
+     "column": "automation",
+     "title": "Plasticity in heat affected zones of additively manufactured metallic glasses",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13600",
+     "column": "automation",
+     "title": "An Efficient FFT--Woodbury Shifted Interface Method for Robin Interfaces on Unfitted Cartesian Grids",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15143",
+     "column": "automation",
+     "title": "A Vertically Stacked Semiconductor Spin Qubit Array",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18075",
+     "column": "automation",
+     "title": "A Species-Space Parallel Algorithm for Multi-Species Plasma Fluid Simulations",
+     "total": 0.0,
+     "picked": false,
+     "scores": {
+      "real_line": 0,
+      "cycle_yield": 0,
+      "integration": 0,
+      "data_cost": 0,
+      "fail_safe": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16097",
+     "column": "control",
+     "title": "Inexact Policy Iteration for the Undiscounted LQR: Explicit Constants, Error Floors, and a Certified Value-to-Policy Switching Rule",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13136",
+     "column": "control",
+     "title": "Ensemble Kalman Optimisation: Breaking the Subspace Property by Randomisation",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12266",
+     "column": "control",
+     "title": "Adaptive Control of a Unicycle Tractor-Trailer with Unknown Hitch Length in Polar Coordinates",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12396",
+     "column": "control",
+     "title": "Adaptive Sampling Gradient Tracking Algorithms for Decentralized Stochastic Optimization",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16109",
+     "column": "control",
+     "title": "Affine invariant convergence of Fisher--Rao gradient flows and their discretizations for Gaussian variational inference",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16645",
+     "column": "control",
+     "title": "Stabilization and Acceleration of Single-Observation Gradient-Free Optimization via State-Dependent Exploration and Zig-Zag Probing",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18494",
+     "column": "control",
+     "title": "Last-Iterate Central Limit Theorems for Stochastic Extragradient with Variable Stepsize Scaling in Bilinear Saddle-Point Optimization",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14570",
+     "column": "control",
+     "title": "High-Probability Global Convergence of Stochastic PPO-Clip with Regularized Policy Objectives",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 2,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14838",
+     "column": "control",
+     "title": "Adaptive Hyper-parameter Transfer for Adaptive Step Sizes",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16431",
+     "column": "control",
+     "title": "Policy Gradient Methods for Continuous-Time Linear Quadratic Games",
+     "total": 80.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12654",
+     "column": "control",
+     "title": "An adaptive inertial proximal ADMM for nonconvex composite optimization",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18827",
+     "column": "control",
+     "title": "Accelerating Convergence of ADMM for Quadratic Programming through Per-Constraint Penalty Adaptation",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 2,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14461",
+     "column": "control",
+     "title": "Decision-Sufficient History Attention for Model Predictive Control",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18280",
+     "column": "control",
+     "title": "Dynamic Edge Weight Refinement for Decentralized Optimization over Directed Graphs",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 2,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12254",
+     "column": "control",
+     "title": "On the Relation between two Robustness Formulations: Robustness in Stability to Perturbations (RSP) and Distributionally Robust Optimization (DRO)",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15790",
+     "column": "control",
+     "title": "Distributed Proximal Parameterized Optimization with Applications to Safe Distributed Control",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12702",
+     "column": "control",
+     "title": "Variance Reduction Note 10: Importance Sampling for SVRG",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15340",
+     "column": "control",
+     "title": "When does BDRS converge? Counterexamples and convergence theorems for matrix scaling and optimal transport",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 2,
+      "classic_spectrum": 1,
+      "relaxation_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17985",
+     "column": "control",
+     "title": "Deadlock-Free Navigation of Unicycles in Multi-Obstacle Environments via Vision-Based Hybrid Control",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15942",
+     "column": "control",
+     "title": "Assured Residual Autonomy for Drone Delivery: Coordinated Evidence on Energy Risk, Runtime Safety, and Solver Regimes",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "problem_form": 1,
+      "why_hard": 1,
+      "theory": 0,
+      "classic_spectrum": 1,
+      "relaxation_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13447",
+     "column": "cps",
+     "title": "Cyber-Physical Resilience Planning of EV Fast Charging Feeders with Distributed BESS Adequacy under Control Latency and Readiness Requirements",
+     "total": 85.0,
+     "picked": true,
+     "scores": {
+      "coupling": 2,
+      "physical_process": 2,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17790",
+     "column": "cps",
+     "title": "UKF-Enhanced TinyML-based Online SOH Estimation for Li-ion Battery Management",
+     "total": 60.0,
+     "picked": true,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 2,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17600",
+     "column": "cps",
+     "title": "A Comparative Study of Optimization Approaches for Model Predictive Supervisory Control in UTM",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14397",
+     "column": "cps",
+     "title": "An ISS-Based Stability Analysis Framework for Neural Lyapunov Control for Nonlinear Systems",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 2,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15882",
+     "column": "cps",
+     "title": "Surrogate-Assisted Nested Hardware-Control Co-Design towards High-Acceleration High-Bandwidth Precision Motion Systems",
+     "total": 45.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 2,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14958",
+     "column": "cps",
+     "title": "Sparrow: Resource-Efficient On-Device Learning from Limited Outcome Information",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14756",
+     "column": "cps",
+     "title": "Data-Driven Diagnosis Model Learning through Discretization and Dependency Extraction",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14362",
+     "column": "cps",
+     "title": "Output Feedback RISE Controllers With Exponential Tracking",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18902",
+     "column": "cps",
+     "title": "Mobility-Aware Dependent Task Offloading in Edge Computing: A Digital Twin-Assisted Reinforcement Learning Approach",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17082",
+     "column": "cps",
+     "title": "All-Optical Physical Reservoir Computing Across Nine Decades of Time Enabled by Hybrid Perovskite Opto-Ionics",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 2,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13520",
+     "column": "cps",
+     "title": "Toward Self-Evolving AI Agents: Wireless Digital Twins as Training Grounds",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "coupling": 1,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18288",
+     "column": "cps",
+     "title": "Nonsmooth Decentralized Voltage Controller for Constrained Regulation of DC Microgrids with Constant Power Loads",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14047",
+     "column": "cps",
+     "title": "WiMLoGeR: Spatially Resolved Multi-Person Gesture Recognition with Distributed Radar",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15044",
+     "column": "cps",
+     "title": "An Optical Coupling-Based Method for Catheter Shape Sensing Using Multicore Optical Fiber",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 2,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15343",
+     "column": "cps",
+     "title": "The impact of technology nonlinearities on capacity expansion models and a tractable linear formulation",
+     "total": 22.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18831",
+     "column": "cps",
+     "title": "A Size-precision Admissibility Criterion for Quantum Advantage in Quantum Linear Solvers",
+     "total": 20.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 1,
+      "quant_analysis": 1,
+      "real_system": 0,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16502",
+     "column": "cps",
+     "title": "DTBrain: A Seven-Faculty Cognitive Substrate, Multi-Faculty Derivation, and Self-Model Architecture for Sovereign Digital Twins",
+     "total": 7.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16509",
+     "column": "cps",
+     "title": "Observation-Rooted Digital Twins: A Formal Theory of Privacy and Decoupling",
+     "total": 7.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15179",
+     "column": "cps",
+     "title": "AgentReconArena: Benchmarking VLM Agents on 3D Reconstruction",
+     "total": 7.5,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 1,
+      "loop_position": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18882",
+     "column": "cps",
+     "title": "Beyond Better Algorithms: A European Perspective on AI Deployment for Distributed Energy Systems",
+     "total": 5.0,
+     "picked": false,
+     "scores": {
+      "coupling": 0,
+      "physical_process": 0,
+      "quant_analysis": 0,
+      "real_system": 0,
+      "loop_position": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13404",
+     "column": "embodied",
+     "title": "PrototypeBench: Real-World Robot Evaluation with Reproducible Scenes, Automated Scene Switching, and Process Understanding",
+     "total": 85.0,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 2,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13296",
+     "column": "embodied",
+     "title": "Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training",
+     "total": 82.5,
+     "picked": true,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13474",
+     "column": "embodied",
+     "title": "CoEvoDAgger: A Self-Improving Agentic DAgger Framework for Robot Manipulation",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13848",
+     "column": "embodied",
+     "title": "Agentic Progress Estimation for Robotic Tasks",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 2,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12818",
+     "column": "embodied",
+     "title": "RoboAct-WorldVLA: Reinforcing Action Generation with a Latent Action-Understanding World Model",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12760",
+     "column": "embodied",
+     "title": "ViTacDex: Visuo-Tactile Policy Learning for Dexterous In-hand Object Reorientation",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12606",
+     "column": "embodied",
+     "title": "Bridging the Near-Field Blind Spot: Phase-Selective Geometric Guidance for Dexterous VLAs",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14599",
+     "column": "embodied",
+     "title": "GeoAct: Explicit Geometric Action Decoding for Vision-Language-Action Models",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13815",
+     "column": "embodied",
+     "title": "Ranking Is Not Deciding: Anytime Regret Guarantees for Robot Policy Deployment",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12717",
+     "column": "embodied",
+     "title": "A Portable Data Collection System with Human Gaze toward Coarse-to-Fine Imitation Learning",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 0,
+      "data_pipeline": 2,
+      "task_def": 2,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14443",
+     "column": "embodied",
+     "title": "Dynamics-Supervised Continuous Action Learning",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14078",
+     "column": "embodied",
+     "title": "GPS-VLA: Grounded Perceptual and Symbolic Memory for Vision-Language-Action Models",
+     "total": 47.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17896",
+     "column": "embodied",
+     "title": "MCL-VLA: Multiple Choice Driving with Vision-Language-Action Models",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17766",
+     "column": "embodied",
+     "title": "Rethinking Exploration in Online RL with Diffusion-Based Robot Policies",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 2,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14139",
+     "column": "embodied",
+     "title": "Gaia-VLA: A Geometric Spatial-Adaptive Vision-Language-Action Model",
+     "total": 35.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14455",
+     "column": "embodied",
+     "title": "EXSM: A Compiled Physical Self-Model Framework for Embodied Foundation Models",
+     "total": 32.5,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12589",
+     "column": "embodied",
+     "title": "RoboRAS: A Unified Calibration and Domain Randomization System for Zero-Shot Sim-to-Real",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 1,
+      "failure_modes": 0,
+      "data_pipeline": 1,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14847",
+     "column": "embodied",
+     "title": "FairACT: Evaluating Demographic Fairness in Vision-Language-Action Models",
+     "total": 30.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 1,
+      "data_pipeline": 1,
+      "task_def": 1,
+      "closed_loop": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13613",
+     "column": "embodied",
+     "title": "VLA-HIL: Hardware-Aware Closed-Loop Evaluation of VLA Policies on Embedded Platforms",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 1,
+      "data_pipeline": 0,
+      "task_def": 1,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13120",
+     "column": "embodied",
+     "title": "vla-hip: Real-Time Vision-Language-Action Inference on an AMD APU with HIP Kernels and Reference-Gated Numerics",
+     "total": 5.0,
+     "picked": false,
+     "scores": {
+      "real_robot": 0,
+      "failure_modes": 0,
+      "data_pipeline": 0,
+      "task_def": 0,
+      "closed_loop": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18078",
+     "column": "robotics",
+     "title": "SCOUT: A Robot-Aware Deployment Framework for Open-Vocabulary Detection on Resource-Constrained Mobile Robots",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16671",
+     "column": "robotics",
+     "title": "BriLL: Bridging the Perception Gap in LiDAR Height Maps for Humanoid Locomotion",
+     "total": 95.0,
+     "picked": true,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14294",
+     "column": "robotics",
+     "title": "The Missing Data for Human-Interactive Physical Intelligence: Wearable-Free Human Real2Sim2Real",
+     "total": 92.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17806",
+     "column": "robotics",
+     "title": "Sim-to-Real Policy Repair using Weight-Space Programming",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12289",
+     "column": "robotics",
+     "title": "AgentMimic: Cross-Embodiment Transfer for Humanoid Whole-Body Control with Agentic Weight Editing",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12981",
+     "column": "robotics",
+     "title": "AeroWAM: Progress-Aware World Action Model for Long-Horizon Aerial Vision-Language Navigation",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14616",
+     "column": "robotics",
+     "title": "Unified Grasp Planning: Feasibility-Aware Refinement for Dexterous Grasping",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 2,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18627",
+     "column": "robotics",
+     "title": "Lento 1.0: Unlocking Real-time Generalist Robot-Use Agents via Minimal-Complete Interfaces",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14322",
+     "column": "robotics",
+     "title": "When and What to Query in Robot Task Planning under Partial Observability",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12448",
+     "column": "robotics",
+     "title": "Kinex: One Self-Improving Agent for Every Robot",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12609",
+     "column": "robotics",
+     "title": "HU2NUT: Human-Aware Humanoid Navigation Over Uneven Terrain via Hierarchical Deep Reinforcement Learning",
+     "total": 62.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 2,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17670",
+     "column": "robotics",
+     "title": "UruBots RoboCup@Home 2027 Team Description Paper",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 1,
+      "sensing_compute": 2,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16642",
+     "column": "robotics",
+     "title": "LoopROS: A Deployable Embodied Recursive Self-Improvement Framework Based on Logical and Physical Constraints",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14127",
+     "column": "robotics",
+     "title": "SoLO: Single-lookahead Latent Humanoid cOntroller for Robust Trajectory Tracking",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 2,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16279",
+     "column": "robotics",
+     "title": "Informing the Base Policy with Manipulator State for Coordinated Quadrupedal Loco-Manipulation",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13002",
+     "column": "robotics",
+     "title": "PIVOT: Policy Improvement via Trust-Region Optimization from Deployment Experience",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 2,
+      "bounds": 0,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12774",
+     "column": "robotics",
+     "title": "Forget-Me-Not: Long-horizon Visual Memory for Humanoid Control with Large-Scale Reinforcement Learning",
+     "total": 50.0,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 1,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12968",
+     "column": "robotics",
+     "title": "Motion Atlas: Zero-Shot Humanoid Control via Execution-Aware Graph Search",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 1,
+      "bounds": 1,
+      "system_tradeoff": 1,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14417",
+     "column": "robotics",
+     "title": "Large Language Models Can Edit Robot Policies in Weight Space",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14496",
+     "column": "robotics",
+     "title": "PRUDENT-Nav: A Deliberative Harness for Reliable Lifelong Embodied Navigation",
+     "total": 37.5,
+     "picked": false,
+     "scores": {
+      "real_platform": 0,
+      "bounds": 1,
+      "system_tradeoff": 2,
+      "sensing_compute": 0,
+      "scale": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13092",
+     "column": "security",
+     "title": "Parameter Recovery of Parallel-Residual Transformers under Finite Precision: Attack on Pythia-14M",
+     "total": 90.0,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18321",
+     "column": "security",
+     "title": "How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents",
+     "total": 87.5,
+     "picked": true,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12274",
+     "column": "security",
+     "title": "Layered Role Authorization for LLM-Enabled Smart-Home Assistants: Execution-Time Enforcement Against Prompt Injection",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13248",
+     "column": "security",
+     "title": "UPPIT: Unlinkable Single Sign-On with Pairwise Pseudonyms and Threshold Support",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16134",
+     "column": "security",
+     "title": "SnapClaw: Enforcing Stepwise Least Privilege via Permission-Flow Control for Tool-Using LLM Agents",
+     "total": 87.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18307",
+     "column": "security",
+     "title": "Harvesting Private Keys at Internet Scale: A Ten Billion Signature Study of Weak Nonces in Digital Signatures",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18849",
+     "column": "security",
+     "title": "Argox: A Framework for Securing Large Language Models from Model Inversion Attacks",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16552",
+     "column": "security",
+     "title": "When Detection Windows Matter: Adversarial Robustness Against Network Intrusions",
+     "total": 82.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15812",
+     "column": "security",
+     "title": "Forget Me, Forget Them: Hijacking Unlearning in Multimodal LLMs with Adversarial Images",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18601",
+     "column": "security",
+     "title": "Privacy and Release Size in Synthetic Data: Optimal Disclosure Power",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14634",
+     "column": "security",
+     "title": "Orchestrated Chaos: Transforming Stochastic Race Conditions into Deterministic Exploits",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15995",
+     "column": "security",
+     "title": "On the Robustness of Small Language Models for Smishing Detection Against Adversarial Text Perturbations",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14289",
+     "column": "security",
+     "title": "Agentic AI Systems as Digital Insiders: The MA-STITM Framework for Multi-Agent Insider Threat Detection and Control",
+     "total": 75.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12453",
+     "column": "security",
+     "title": "TailSafe: Avoiding Conditional-Tail Loss in User-Level Differentially Private HPC Job Traces",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 2,
+      "defense_cost": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15990",
+     "column": "security",
+     "title": "Record Grouping and Reconstruction from Repeated Private Aggregates",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15603",
+     "column": "security",
+     "title": "$f$-Differential Privacy Auditing without Distributional Assumptions",
+     "total": 67.5,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 2,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15167",
+     "column": "security",
+     "title": "Static Benchmarks Are Not Enough: The Need for Dynamic, Adversarial Evaluation of PHI-Handling Medical Agents",
+     "total": 60.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 2,
+      "assumption_bounds": 1,
+      "mechanism": 1,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16775",
+     "column": "security",
+     "title": "An Industry Experience on Exploring Attack Scenario Generation for Automotive Ethernet: Focus on DoIP",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 1,
+      "mechanism": 2,
+      "metrics": 1,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13458",
+     "column": "security",
+     "title": "Shadows Bypassing the Perimeter: An Empirical Study of an Unauthorized LLM Agent Deployment and Privilege Abuse in AI4Science HPC",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 1,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 0,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18102",
+     "column": "security",
+     "title": "CyberPlayground: A Controllable Benchmark for Repository-Level Agentic Vulnerability Discovery",
+     "total": 25.0,
+     "picked": false,
+     "scores": {
+      "threat_model": 0,
+      "assumption_bounds": 0,
+      "mechanism": 1,
+      "metrics": 2,
+      "defense_cost": 0
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14392",
+     "column": "slam",
+     "title": "SCALE: Correcting Scale Drift with Contamination-Agnostic Loop Closure in Geometric Foundation-Model SLAM",
+     "total": 100.0,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 2,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.19001",
+     "column": "slam",
+     "title": "Monocular-Inertial Multi-Gate State Estimation for Real-Time Autonomous Drone Racing",
+     "total": 85.0,
+     "picked": true,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.13812",
+     "column": "slam",
+     "title": "C-WARP: Confidence-Aware World-Action-Reward Prediction for Long-Range Visual Servoing on Nonholonomic Robots",
+     "total": 85.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.15287",
+     "column": "slam",
+     "title": "Leveraging Overlapping State Estimates to Isolate Sensor Faults Given Coalitions of Sensors From a Heterogeneous Group",
+     "total": 77.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12970",
+     "column": "slam",
+     "title": "PokeVIO: 1-bit Deep Patch-based Fully Differentiable Visual-Inertial Odometry",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16897",
+     "column": "slam",
+     "title": "WarpVox: Observation-Guided Deformable Voxel Maps for Efficient TSDF Correction after Loop Closure",
+     "total": 72.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17922",
+     "column": "slam",
+     "title": "Training-Free Open-Vocabulary Dense Mapping with Exchanged Semantic-Geometric Proposal-Verification",
+     "total": 70.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 1,
+      "init_scale": 1,
+      "eval_rigor": 2
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18951",
+     "column": "slam",
+     "title": "PINE: Learning Humanoid State Estimation from Collocation Points under Physical Constraints",
+     "total": 65.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 1,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.17761",
+     "column": "slam",
+     "title": "Mapless Asynchronous Coordination of Heterogeneous Robot Teams via Multi-Agent Reinforcement Learning",
+     "total": 57.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 2,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14530",
+     "column": "slam",
+     "title": "Optimal MSE Decay Exponent for Distributed State Estimation Over Gaussian Networks at High SNR",
+     "total": 55.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 2,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.18269",
+     "column": "slam",
+     "title": "Automatic adjoints from a differentiable general circulation model enable global 4D-Var assimilation",
+     "total": 52.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 2,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.14425",
+     "column": "slam",
+     "title": "SEAL: A Single-Event Architecture for In-Sensor Visual Localization",
+     "total": 42.5,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 1,
+      "init_scale": 0,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.16950",
+     "column": "slam",
+     "title": "Scenic: Real-Time Open-Set 3D Scene Graphs from Overhead UAVs",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 2,
+      "degradation": 0,
+      "classic_link": 0,
+      "init_scale": 1,
+      "eval_rigor": 1
+     },
+     "note": ""
+    },
+    {
+     "id": "2612.12352",
+     "column": "slam",
+     "title": "CookLab: Benchmarking Multimodal Perception of Evolving Physical and Chemical Processes",
+     "total": 40.0,
+     "picked": false,
+     "scores": {
+      "design_rationale": 1,
+      "degradation": 1,
+      "classic_link": 0,
+      "init_scale": 0,
+      "eval_rigor": 2
+     },
+     "note": ""
+    }
+   ]
   }
  }
 }

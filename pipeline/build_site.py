@@ -123,11 +123,14 @@ TEX_FAILS = []
 
 
 def tex(latex, display=False):
+    # 调用方为了防 XSS 会先 H.escape 整段正文，于是 LaTeX 里的 < > & 变成
+    # &lt; &gt; &amp; 再进转换器，被当成字母拆成 <mi>&</mi><mi>g</mi><mi>t</mi><mi>;</mi>。
+    # 这里统一还原成字面字符再交给 latex2mathml。
+    latex = H.unescape(latex)
     try:
         import latex2mathml.converter as C
         mml = C.convert(latex, display="block" if display else "inline")
-        d = "block" if display else "inline"
-        return f'<math xmlns="http://www.w3.org/1998/Math/MathML" display="{d}">{mml.split(">",1)[1] if ">" in mml else mml}</math>'
+        return mml
     except Exception as e:
         TEX_FAILS.append((latex.strip()[:60], type(e).__name__))
         return f'<code class="tex-err">{H.escape(latex)}</code>'
@@ -197,10 +200,21 @@ def md2html(md, figdir=""):
             if s.count("$$") >= 2 and len(s.strip()) > 4:
                 body, i = s[2:].split("$$", 1)[0], i + 1
             else:
+                # $$ 与本行内容同处一行时（典型写法 `$$\begin{array}{ll}`），
+                # 本行 `$$` 之后的内容必须留在 body 里，否则 \begin{array} 被丢掉，
+                # 里面的 & 就成了裸字符，转换后变成游离的 <mi>&</mi>。
                 blk, i = [], i + 1
+                head = s[2:].strip()
+                if head:
+                    blk.append(head)
                 while i < len(lines) and "$$" not in lines[i]:
                     blk.append(lines[i].strip()); i += 1
-                body = "\n".join(blk); i += 1
+                if i < len(lines):
+                    tail = lines[i].split("$$", 1)[0].strip()
+                    if tail:
+                        blk.append(tail)
+                    i += 1
+                body = "\n".join(blk)
             num = _eqnum(body)
             latex = re.sub(r"\\tag\{[^}]*\}", "", body).strip()
             out.append(f'<div class="eq"><span class="eqn">{num}</span>{tex(latex, True)}</div>')

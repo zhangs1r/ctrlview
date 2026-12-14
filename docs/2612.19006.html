@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一条压痕曲线，反演出一整条属性分布 · CtrlView</title>
+<meta name="description" content="一条压痕曲线，反演出一整条属性分布">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2612.19006.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">自动化 · 论文精读</div>
+<h1>一条压痕曲线，反演出一整条属性分布</h1>
+<div class="meta"><b>Ridwan Olabiyi, Jordan Weaver, Patxi Fernandez-Zelaia, Ashif Iquebal</b><br>
+arXiv:2612.19006 · 2026-12-14 · 精读约 27 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-仪器化压痕">仪器化压痕</a><a class="tag" href="topics.html#t-随机反演">随机反演</a><a class="tag" href="topics.html#t-不确定度量化">不确定度量化</a><a class="tag" href="topics.html#t-材料许用值">材料许用值</a><a class="tag" href="topics.html#t-增材制造">增材制造</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>一批金属件要进结构，工程师得先知道这种材料最弱能弱到什么程度。许用值就是那个数，从一批试样上量出来的下界，结构裕度按它定。麻烦在于制造本身带来波动，同一批粉、同一台机上，强度就不完全一样。许用值要的正是这个波动的统计描述，只报几个试样的平均值没有用。</p>
+<p>传统手段是破坏性单轴拉伸。切试样、装机、拉到断，按 ASTM E8 读应力应变。一个工艺条件要几周，几个工艺条件要几个月，试样断了就没了。成品抽检和原型件验证这类场景，这条路直接堵死。</p>
+<p>仪器化压痕给的是另一种观测。球形压头压进去，记录载荷与压入深度，得到一条加载卸载曲线，压完零件还在。曲线里的加载曲率、初始卸载斜率、塑性功比这三个量，分别被弹性模量 E、屈服强度 σy、硬化指数 n 控制，所以能从曲线回推属性。回推是反问题，没有闭式解，得先用有限元仿真把属性到曲线的映射建起来。</p>
+<p>难的地方在两种波动叠在同一条曲线上。一种是材料点与点之间的真实差异，这是要的结果。另一种是仪器噪声，这是要滤掉的。两者在数据上都表现为曲线参数的散开，长得一样。</p>
+<p>这篇把属性当成随机变量，反演的目标是它的分布。做法是在数据一致反演的框架里塞进显式噪声模型，要求属性分布推前之后同时匹配观测分布与噪声。合成数据上三种属性的 KL 散度在 10% 噪声下是 0.000、0.051、0.612。实测是 Al-6061 的五个时效条件，与拉伸结果的均值偏差 <strong>3.1%</strong>、<strong>2.3%</strong>、<strong>1.7%</strong>，过时效带来的点间离散下降也一并恢复出来。</p>
+<p>两套验证的证据强度不同，读的时候要分开。合成那组的参考分布是已知的，能逐分布对表。实测那组的参考是另一批试样的拉伸结果，本身只有五根试样，误差棒很宽。<mark>本篇所有&quot;精确恢复&quot;的说法都来自合成数据</mark>，实测只支持&quot;均值对得上、离散没塌&quot;。</p>
+<p><strong>这节要你记住的是，压痕要解决的是把曲线里的两类散度拆开，拆不开就估不准。</strong></p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 难在三个地方</h3>
+<p>第一处是反问题本身病态。一条压痕曲线只给三个观测量，要解三个未知量，账面上刚好够，没有余量。更难看的是<mark>三个通道不等价，账面自由度是虚的</mark>。初始卸载斜率这个通道几乎不带信息。随机森林代理对它做回归，留出集 R² 只有 0.14，图 3(b) 的图注写的是 0.0666，两种报法都指向预测力接近零。它与三个属性的相关系数绝对值都小于 0.25。</p>
+<p>第二处是两个散度源混在一起。按全方差公式，每个观测参数的方差等于材料贡献加噪声贡献，也就是式 (4)。</p>
+<p>要的是右边第一项，噪声项得从别处知道，或者跟属性一起估。这个加法也是可辨识性的根，两项同量级时相减就病态，第五节会看到它怎么把材料方差推向零。</p>
+<p>第三处是计算。反演要做 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>4</mn></msup></mrow></math> 到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>5</mn></msup></mrow></math> 次前向评估，一次有限元压痕仿真做不到这个量级，必须先训一个便宜的代理顶上。</p>
+<h3>1.2 前人三条路</h3>
+<p>确定性逆映射这一类，包括 Dao 的无量纲关联式、多层感知机、残差网络、多项式回归和随机森林直接回归。机制是从仿真库里拟合一个曲线参数到属性的映射，一条曲线进、一个属性向量出。差异在于它们每个点只给一个数，重复测一百个点得到一百个点估计，这堆估计的分布由噪声结构决定，不由材料决定。合成基准里这一类的 KL 散度落在 6 到 14，Dao 那套是 23.70。</p>
+<p>贝叶斯标定这一条，代表是 Fernandez-Zelaia 等人对同一批 Al-6061 数据做的 MCMC 采样。机制是把三个属性当固定未知量，用似然把观测一条条乘进去，输出后验。差异在于独立观测对似然是乘性的，后验方差大致按样本数倒数收缩，材料真实的点间差异会被当成可以消除的认识不确定性压掉。合成基准里这条路对 E 和 σy 的 KL 是 11.96 和 13.26。</p>
+<p>一致贝叶斯（CB）这一条，来自 Tran 与 Wildey，Butler 等人做成可用形式。机制是求一个属性分布，让它的推前分布匹配观测分布，这叫分布到分布的反演。差异在于 CB 没有噪声项，观测里所有散度都算成材料差异，于是高估材料变异、给出过于保守的许用值。</p>
+<p><mark>贝叶斯低估、一致贝叶斯高估，中间缺的正是噪声模型这一项</mark>。</p>
+<h3>1.3 这篇补的那一项</h3>
+<p>把式 (3) 的噪声项写进 CB 的密度比里，就得到随机数据一致反演，简称 SDCI。</p>
+<p><strong>核心机制一句话。把先验分布推过代理模型，用观测分布与推前分布的密度比给每个候选属性加权。</strong></p>
+<p>可检验推论落在可观测的量上。把每条件的压痕条数从十几条加到一百多条，SDCI 的后验方差应该基本不动，只变得更平滑。贝叶斯的后验方差应该按样本数倒数继续收。判据就是这件事，论文在 §4.5 用五个通道的情形验了一次。</p>
+<p>失效情形有三类。先验支撑比真分布窄，材料变异降到与噪声同量级，压痕的多轴应力状态与拉伸的单轴状态差得太远。三类在实测里都出现过，第五节逐条对应。</p>
+<p><strong>这节要你记住的是，别人缺的是反演框架里的那个噪声项。</strong></p>
+<hr>
+<h2>二、总体结构</h2>
+<p>架构看论文图 1。左边是单轴应力应变曲线，三个属性就是曲线上的三个位置。右边是压痕的载荷位移曲线，三个观测量就是曲线上的三个几何量。中间那对箭头说明这就是一对正反问题。</p>
+<figure><img src="figs/2612.19006-fig1.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　左幅是一条弹塑性应力应变曲线，标出杨氏模量 E（弹性段斜率）、屈服强度 σᵧ（转折点的应力）与硬化指数 n（塑性段的弯曲程度）。右幅是同一种材料的压痕载荷位移曲线，标出加载曲率 C（P = C h² 的系数）、最大深度处的初始卸载斜率 dP/dh、以及塑性功比 Wₚ/Wₜ。上方箭头是正向问题，属性到曲线；下方箭头是反问题，曲线到属性。图上的符号 R 指硬化系数，正文式 (1) 用连续性条件把它锁死了。</figcaption></figure>
+<p>把论文的流程和章节对应起来。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>前向建模</td><td>§3.1</td><td>三个属性、球头半径 6.35 mm、泊松比 0.33</td><td>载荷位移曲线、三个观测量</td></tr><tr><td>有限元与代理</td><td>§3.1.1, §3.3.1</td><td>200 个拉丁超立方设计点</td><td>随机森林代理，一次 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math> 秒</td></tr><tr><td>先验与噪声模型</td><td>§3.2, §3.3.2</td><td>手册范围、仪器噪声</td><td>先验支撑、噪声协方差 Σε</td></tr><tr><td>密度估计</td><td>§3.3.3</td><td>k 条观测、N 个先验样本</td><td>三个一维密度比</td></tr><tr><td>拒绝采样</td><td>§3.3.4</td><td>密度比</td><td>后验样本</td></tr><tr><td>换算验收值</td><td>§5.2</td><td>后验均值与标准差</td><td>5% 下界</td></tr></tbody></table></div>
+<p>这张表的第三行是整篇的代价所在。其余各行都是现成件，代理模型和噪声模型是仅有的两处新建。</p>
+<p><strong>产线环节。</strong> 这个任务在制造流程里属于材料表征工位，上游是热处理或打印批次，下游是许用值表与结构裕度计算。它不做在线判定，输出的是一张分布表。离线工位的好处是出错不停机，代价是错判要等到结构分析阶段才暴露。和现有质量鉴定流程的接法只有一处，把原来的拉伸试样清单换成压痕点清单，其余环节照旧。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　改造量可以按&quot;换什么要重来&quot;来记账。换热处理条件或换批次，只重采十五条曲线，反演脚本不动。换材料体系、换压痕仪型号、换球头半径，就得重跑 200 次有限元并重训代理。这个分界线决定了它是一台质检工位的工具，还是一套要进材料数据库的资产。</p></blockquote>
+<p><strong>这节要你记住的是，流程六段里只有代理和噪声模型是新建，接产线只碰试样清单。</strong></p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 前向，属性到曲线</h3>
+<p>本构写成两段，弹性段走胡克定律，屈服后走幂律硬化。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003C3;</mi><mo>&#x0003D;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mtable><mtr><mtd columnalign="left"><mi>E</mi><mi>&#x003B5;</mi></mtd><mtd columnalign="left"><mtext>for</mtext><mtext>&#x000A0;</mtext><mi>&#x003C3;</mi><mo>&#x02264;</mo><msub><mi>&#x003C3;</mi><mi>y</mi></msub><mo>&#x0002C;</mo></mtd></mtr><mtr><mtd columnalign="left"><msub><mi>&#x003C3;</mi><mi>y</mi></msub><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mfrac><mrow><mi>E</mi></mrow><mrow><msub><mi>&#x003C3;</mi><mi>y</mi></msub></mrow></mfrac><msub><mi>&#x003B5;</mi><mi>p</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mi>n</mi></mrow></msup></mtd><mtd columnalign="left"><mtext>for</mtext><mtext>&#x000A0;</mtext><mi>&#x003C3;</mi><mo>&#x0003E;</mo><msub><mi>&#x003C3;</mi><mi>y</mi></msub><mo>&#x0002E;</mo></mtd></mtr></mtable><mo stretchy="true" fence="true" form="postfix" /></mrow></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math> 是杨氏模量，管弹性刚度。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>y</mi></msub></mrow></math> 是屈服强度，管塑性流动从哪开始。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B5;</mi><mi>p</mi></msub></mrow></math> 是真实塑性应变，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 是硬化指数，管流动应力随塑性应变涨多快。屈服点的连续性要求 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>y</mi></msub><mo>&#x0003D;</mo><mi>E</mi><msub><mi>&#x003B5;</mi><mi>y</mi></msub></mrow></math>，这条把硬化系数锁死，所以未知量只有三个。</p>
+<p>泊松比取常数 0.33，理由是压痕响应对它弱敏感，把它当未知量只会多一个自由度而不改善恢复。压头与试样的弹性合成一个折减模量</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>E</mi><mrow><mo>&#x0002A;</mo></mrow></msup><mo>&#x0003D;</mo><msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mfrac><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>&#x003BD;</mi><mrow><mn>2</mn></mrow></msup></mrow><mrow><mi>E</mi></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mn>1</mn><mo>&#x02212;</mo><msubsup><mi>&#x003BD;</mi><mi>i</mi><mrow><mn>2</mn></mrow></msubsup></mrow><mrow><msub><mi>E</mi><mi>i</mi></msub></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msup><mo>&#x0002C;</mo></mrow></math></div>
+<p>碳化钨压头的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>i</mi></msub></mrow></math> 足够大，于是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>E</mi><mrow><mo>&#x0002A;</mo></mrow></msup><mo>&#x02248;</mo><mi>E</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>&#x003BD;</mi><mrow><mn>2</mn></mrow></msup><mo stretchy="false">&#x00029;</mo></mrow></math>，压头柔度可以忽略。这个式子是后面 E 能被单独拎出来的依据。</p>
+<p>三个观测量各管一段曲线。加载曲率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math> 用 Kick 律 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo>&#x0003D;</mo><mi>C</mi><msup><mi>h</mi><mrow><mn>2</mn></mrow></msup></mrow></math> 拟合初始加载段。初始卸载斜率 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>P</mi><mo>&#x0002F;</mo><mi>d</mi><mi>h</mi></mrow></math> 在最大深度处取，对 50% 到 95% 最大载荷区间的卸载数据做线性回归。塑性功比按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>p</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>t</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>W</mi><mi>t</mi></msub><mo>&#x02212;</mo><msub><mi>W</mi><mi>e</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>W</mi><mi>t</mi></msub></mrow></math> 算，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>t</mi></msub></mrow></math> 是加载总功，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>e</mi></msub></mrow></math> 是卸载恢复的弹性功。</p>
+<p>仿真与实测的曲线用同一段提取代码处理。这一步是刻意的，两个数据集的提取偏差相同，比较时不会凭空多出系统差异。</p>
+<h3>3.2 有限元与代理，训练数据的真实成本</h3>
+<p>压痕没有闭式解，属性到曲线靠二维轴对称有限元，在 ABAQUS 上建。ABAQUS 是通用有限元求解器，它算的是给定本构下的位移场，不给属性，本文把它当成一次性离线数据库的来源，跑完就不用。压头是半径 6.35 mm 的解析刚体球，试样是 10 mm × 20 mm 的 r-z 矩形域，边界取到最大接触半径的十倍以外。网格约 70,900 个四节点双线性轴对称单元，接触区单元约 5 μm，往外过渡到毫米级。接触无摩擦，位移控制，并在最大深度的 25%、50%、75% 处做部分卸载，网格收敛到载荷位移变化小于 0.5%。</p>
+<p>设计用 200 个拉丁超立方点，maximin 准则铺开，范围是 E ∈ [10, 210] GPa、σy ∈ [30, 350] MPa、n ∈ [0, 0.5]。这个范围比 Al-6061 的实际范围宽，是有意留的余量，目的是让代理不止服务这一种材料。</p>
+<p>候选代理有五类，随机森林、多层感知机、支持向量回归、高斯过程和决策树。随机森林胜出，三个输出各训一片森林，每片 600 棵树，五折交叉验证调参。加载曲率与塑性功比的 R² 是 0.9884 与 0.9981，初始卸载斜率是 0.0666。</p>
+<p>代理的训练也按三件套走。初值是 200 个拉丁超立方设计点，驱动量是三个输出的回归损失，兜底是五折交叉验证选超参，再用 20% 留出集验收。</p>
+<p>成本要说清。一次代理评估约 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mrow><mo>&#x02212;</mo><mn>4</mn></mrow></msup></mrow></math> 秒，反演要 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>4</mn></msup></mrow></math> 到 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>5</mn></msup></mrow></math> 次，两者相乘是 1 到 10 秒。<mark>代理模型是这条路线真正的门槛</mark>，它把不可行的反演变成可跑的批处理。</p>
+<h3>3.3 数据生成式，两种散度怎么相加</h3>
+<p>把压痕点的三个属性看成一个随机向量 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>E</mi><mo>&#x0002C;</mo><msub><mi>&#x003C3;</mi><mi>y</mi></msub><mo>&#x0002C;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math>，它服从一个未知的概率测度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003BC;</mi><mi>&#x0039B;</mi><mrow><mo>&#x0002A;</mo></mrow></msubsup></mrow></math>。观测参数写成</p>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x1D432;</mi><mo>&#x0003D;</mo><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>&#x003B5;</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003BB;</mi><mi>&#x0007E;</mi><msubsup><mi>&#x003BC;</mi><mi>&#x0039B;</mi><mrow><mo>&#x0002A;</mo></mrow></msubsup><mo>&#x0002C;</mo><mspace width="2em" /><mi>&#x003B5;</mi><mi>&#x0007E;</mi><mi>&#x1D4A9;</mi><mo stretchy="false">&#x00028;</mo><mrow><mn mathvariant="bold">0</mn></mrow><mo>&#x0002C;</mo><msub><mi>&#x003A3;</mi><mi>&#x003B5;</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover></mrow></math> 是代理，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003B5;</mi></mrow></math> 是仪器噪声，零均值高斯，对角协方差，与属性独立。一个条件的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 条曲线就是这套生成式的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 次独立实现。因为噪声与属性独立，每个观测参数的方差可以按全方差公式拆成两项。</p>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mo>Var</mo><mo stretchy="false">[</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="false">]</mo><mo>&#x0003D;</mo><msub><mo>Var</mo><mrow><mi>&#x003BB;</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">[</mo><msub><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mi>j</mi></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">]</mo></mrow><mo>&#x0002B;</mo><msubsup><mi>&#x003C3;</mi><mrow><mi>&#x003B5;</mi><mo>&#x0002C;</mo><mi>j</mi></mrow><mn>2</mn></msubsup></mrow></math></div>
+<p>第一项是材料贡献，取决于属性群体的散开程度和观测参数对属性的灵敏度。第二项是测量贡献。<mark>材料项要留下，噪声项要扣掉，拆不开就估歪</mark>。</p>
+<h3>3.4 反演，分布到分布</h3>
+<p>目标测度是让推前分布与观测分布的 KL 散度最小。</p>
+<div class="eq"><span class="eqn">(5)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msubsup><mi>&#x003BC;</mi><mrow><mi>&#x0039B;</mi></mrow><mrow><mo>&#x0002A;</mo></mrow></msubsup><mo>&#x0003D;</mo><mi>\arg</mi><msub><mo>min</mo><mrow><msub><mi>&#x003BC;</mi><mrow><mi>&#x0039B;</mi></mrow></msub></mrow></msub><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>&#x003BC;</mi><mrow><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x0039B;</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mo fence="false" stretchy="false">&#x02016;</mo><msub><mi>&#x003BC;</mi><mrow><mi>&#x1D49F;</mi></mrow></msub><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mrow><mrow><mi mathvariant="normal">K</mi><mi mathvariant="normal">L</mi></mrow></mrow></msub></mrow></math> 是 KL 散度，两个分布之间的距离，相等时为零，越不重叠越大。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mrow><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x0039B;</mi><mo stretchy="false">&#x00029;</mo></mrow></msub></mrow></math> 是属性分布过一遍代理之后的推前分布，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003BC;</mi><mrow><mi>&#x1D49F;</mi></mrow></msub></mrow></math> 是观测分布。</p>
+<p>给定一个先验密度 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C0;</mi><mi>&#x0039B;</mi></msub></mrow></math>，式 (5) 有闭式解</p>
+<div class="eq"><span class="eqn">(6)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x003C0;</mi><mrow><mi>&#x0039B;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo>&#x02223;</mo><mi>&#x1D49F;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003C0;</mi><mrow><mi>&#x0039B;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x000D7;</mo><mfrac><mrow><msub><mi>&#x003C0;</mi><mrow><mi>&#x1D49F;</mi></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow><mrow><msub><mi>&#x003C0;</mi><mrow><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover></mrow></msub><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>&#x003BB;</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></mfrac><mo>&#x0002C;</mo></mrow></math></div>
+<p>分子是观测密度在候选属性预测值处的取值，分母是先验过代理之后的推前密度在同一点的取值。<u>若一簇参数值在观测里比在先验推前里更常见，密度比大于一，后验给它加权；反之压低。</u> 整条式子只在做这一件事。</p>
+<p>这里有个容易读漏的地方。实现上给先验样本加上噪声再拟合分母密度，所以分子分母都含噪声。噪声部分在比值里相互抵消，剩下的才是材料变异。这也是它能同时扣掉噪声、又不吃掉材料散度的机制根源。</p>
+<p>被优化的量按三件套对一遍。初值来自先验采样，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math> 个独立样本。驱动量是密度比 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003BB;</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>&#x003C0;</mi><mrow><mi>&#x1D49F;</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003BB;</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><msub><mi>&#x003C0;</mi><mrow><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover></mrow></msub><mo stretchy="false">&#x00028;</mo><mover><mrow><mi>&#x1D4AC;</mi></mrow><mo>&#x0005E;</mo></mover><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003BB;</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math>。兜底有三层，先验支撑决定后验的可能范围，噪声协方差决定扣多少，KDE 带宽决定密度估计多光滑。</p>
+<h3>3.5 从密度比到后验样本</h3>
+<p>两个密度都不是闭式的，用高斯核密度估计，带宽按 Scott 规则 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi><mo>&#x0221D;</mo><msup><mi>k</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo>&#x0002B;</mo><mn>4</mn><mo stretchy="false">&#x00029;</mo></mrow></msup></mrow></math>。三个密度比分开算，每个观测量一个一维比值。这一步是为 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02248;</mo><mn>15</mn></mrow></math> 让路，从十五条观测里估一个三维密度估不出来。</p>
+<p>样本少的时候对观测密度做非参数 bootstrap 重采样，压掉个别极值的影响。最后用拒绝采样落地，从先验抽 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>N</mi></mrow></math> 个候选，比值归一化到最大值 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math>，以 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x0002F;</mo><mi>M</mi></mrow></math> 的概率接受。拒绝采样的好处是样本独立，没有 MCMC 的自相关和预热期，先验兼作提议分布，没有步长要调，固定种子可复现。</p>
+<h3>3.6 自由度账本</h3>
+<p>先把账记清。每个压痕点给三个观测量，账面三条方程，未知量是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>E</mi><mo>&#x0002C;</mo><msub><mi>&#x003C3;</mi><mi>y</mi></msub><mo>&#x0002C;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math> 三个。看起来一条曲线就够，这是错觉。</p>
+<p>有效方程数不等于通道数。初始卸载斜率那个通道的代理 R² 是 0.14，与三个属性的相关系数绝对值都小于 0.25，加训练样本也不改善。这条通道对辨识的贡献接近零。剩下两条，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math> 与 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>W</mi><mi>p</mi></msub><mo>&#x0002F;</mo><msub><mi>W</mi><mi>t</mi></msub></mrow></math>。<u>有效独立方程约 2 条，未知数 3 个，单条曲线欠定。</u></p>
+<p>写成算式就是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">k</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>&#x1D400;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02248;</mo><mn>2</mn><mo>&#x0003C;</mo><mn>3</mn><mo>&#x0003D;</mo><msub><mi>n</mi><mi>&#x003BB;</mi></msub></mrow></math>，账面差一维。跨曲线累加才补得回来，两条曲线给 4 条有效方程，前提是所有点共享同一个 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi></mrow></math>。</p>
+<p>但本文的目标是分布，点估计只是中间产物。分布级的账要重记。每个属性按高斯近似记两个参数，三个属性是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x000D7;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>6</mn></mrow></math> 个标量；噪声模型对角，再加 3 个 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mrow><mi>&#x003B5;</mi><mo>&#x0002C;</mo><mi>j</mi></mrow></msub></mrow></math>，共 9 个未知数。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math> 条曲线给 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mi>k</mi></mrow></math> 个观测、<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>k</mi></mrow></math> 条有效方程，名义上 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02265;</mo><mn>5</mn></mrow></math>。</p>
+<p>这个数在实测里没用，因为估的是密度而不是均值。带宽按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>k</mi><mrow><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002F;</mo><mn>5</mn></mrow></msup></mrow></math> 随样本量走，样本少时密度估计本身就不稳。论文的样本量消融给了实测口径的答案，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 的 KL 在 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02248;</mo><mn>40</mn></mrow></math> 降到 0.1 以下，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02248;</mo><mn>60</mn></mrow></math> 降到 0.05 以下，100 到 150 之间逼近零，超过 150 收益递减。</p>
+<p>所以&quot;最少几条曲线&quot;有两个答案。点估计名义两条，分布还原要 40 到 60 条起步。<mark>每条件十五条落在陡降段里没走完</mark>。</p>
+<p>退化情形也在账上。材料变异降到与噪声同量级时，材料方差等于两个同量级数相减，小误差被放大，估计被推向零。650 °F 的屈服强度变异系数是 1.4%，正落在这个区间。</p>
+<h3>3.7 什么要重标</h3>
+<p>分三类。同一材料换热处理条件或换批次，不重标，只重采约十五条曲线。换材料体系、换泊松比、换球头半径，重跑 200 次有限元并重训代理。换压痕仪型号，噪声协方差变了，噪声模型要重估。</p>
+<p>第三条在正文里没有交代清楚。合成研究把噪声标准差设成真值的 10%，实测的 Σε 怎么取没写。如果也按仪器规格拍一个数，等于把仪器噪声当已知输入，实际要靠重复压痕标定。</p>
+<p><strong>这节要你记住的是，账面上三方程解三未知数，实际只有两条方程在干活。</strong></p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 合成，先验已知的那一半</h3>
+<p>设置干净。120 个拉丁超立方点铺开当参考分布，每个点过代理得到干净参数，再逐分量加 10% 的零均值高斯噪声当观测。这一步不产生新的有限元，有限元只通过代理进账。</p>
+<div class="scroll"><table><thead><tr><th>参考 vs 恢复</th><th>n</th><th>E</th><th>σy</th></tr></thead><tbody><tr class='hl'><td>本文 SDCI</td><td><strong>0.000</strong></td><td><strong>0.051</strong></td><td><strong>0.612</strong></td></tr><tr><td>贝叶斯 MCMC</td><td>≈ 0</td><td>11.96</td><td>13.26</td></tr><tr><td>确定性逆映射</td><td>≈ 0</td><td>6 ~ 14</td><td>6 ~ 14</td></tr><tr><td>Dao 无量纲关联</td><td>≈ 0</td><td>23.70</td><td>22.32</td></tr></tbody></table></div>
+<p>单位是无量纲的 KL 散度，数越小越接近参考分布，条件都是 10% 噪声下的合成数据。</p>
+<p>读这张表只看两列。E 和 σy 两列里，本文是唯一一个量级上贴在零附近的。E 那列差了两个数量级以上，σy 那列差了二十倍上下。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 那一列大家都能过，说明硬化指数在三通道里最好认。</p>
+<p>同一份合成数据还做了一次数据一致检查。观测分布与后验推前分布的 KL 是 0.049、0.021、0.065，参考分布与后验推前是 0.026、0.038、0.021。推前能复现观测，说明恢复出来的属性确实对得上曲线，不是把噪声拟合进去了。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 的 0.000 是数值下界，别读成完美恢复。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C3;</mi><mi>y</mi></msub></mrow></math> 的 0.612 是三个里最大的，合成数据上它也是最难的一个。</p>
+<h3>4.2 实测，与拉伸对表</h3>
+<p>材料是 Al-6061 板材，约 30 cm × 30 cm × 2.5 cm，五个时效条件，出厂 T6 峰值时效态，以及 204、274、343、413 °C 各保温两小时盐浴后水淬。拉伸按 ASTM E8-13a，900 kN 载荷架，应变率 0.005 s⁻¹，每条件至少五根。压痕用 Zwick-Roell Z2.5，6.35 mm 碳化钨球头，十字头速度 0.1 mm/min，每条件约十五个点，间距大于六倍最大接触半径。这台机器只记录载荷位移曲线，不做任何反演，本文把它当观测源。</p>
+<div class="scroll"><table><thead><tr><th>条件</th><th>E 拉伸</th><th>E 恢复</th><th>σy 拉伸</th><th>σy 恢复</th><th>n 拉伸</th><th>n 恢复</th><th>MAPE</th></tr></thead><tbody><tr><td>出厂 T6</td><td>76.5 ± 7.1</td><td>74.7 ± 5.9</td><td>290.94 ± 12.3</td><td>269.7 ± 12.8</td><td>0.04</td><td>0.04</td><td>3.2%</td></tr><tr><td>204 °C</td><td>79.5 ± 19.0</td><td>74.8 ± 7.2</td><td>279.5 ± 13.2</td><td>277.5 ± 12.6</td><td>0.04</td><td>0.04</td><td>2.2%</td></tr><tr><td>274 °C</td><td>71.7 ± 9.3</td><td>69.6 ± 5.9</td><td>177.8 ± 1.6</td><td>177.4 ± 1.5</td><td>0.11</td><td>0.11</td><td>1.1%</td></tr><tr><td>343 °C</td><td>77.2 ± 12.2</td><td>77.6 ± 1.9</td><td>92.6 ± 1.3</td><td>94.8 ± 0.08</td><td>0.20</td><td>0.20</td><td>1.0%</td></tr><tr><td>413 °C</td><td>73.8 ± 14.0</td><td>70.9 ± 3.9</td><td>59.3 ± 1.8</td><td>58.9 ± 1.7</td><td>0.23</td><td>0.21</td><td><strong>4.4%</strong></td></tr></tbody></table></div>
+<p>E 单位 GPa，σy 单位 MPa，n 无量纲，都是均值 ± 标准差。参考来自同条件的拉伸试样。MAPE 是平均绝对百分比误差，这里按该条件的三种属性取平均。</p>
+<p>表里前七列看趋势。σy 从 290.94 掉到 59.3 MPa，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math> 从 0.04 涨到 0.23，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math> 在 71.7 到 79.5 之间没有趋势。恢复值跟着走，总体偏差 3.1%、2.3%、1.7%。</p>
+<p>第四第五列看离散，这两列比均值有意思。出厂态的 σy 标准差拉伸是 12.3 MPa、恢复是 12.8。274 °C 拉伸 1.6、恢复 1.5。过时效把点间离散压下去接近一个数量级，这个下降被恢复出来了，而且没有夸大也没有压平。</p>
+<p>反直觉的地方在最高两档。343 °C 和 413 °C 的 MAPE 分别是 1.0% 和 4.4%，均值都很准，但分布对不上，KL 散度分别是 0.805 和 1.792，恢复出来的分布比拉伸参考更窄。论文给两条原因，一是这两档的拉伸参考本身太窄，标准差只有 1.3 和 1.8 MPa，五根试样撑不起这么窄的估计；二是压痕的多轴应力状态与拉伸的单轴状态本来就是两个力学场，析出相粗化到一定程度后差别放大。</p>
+<p><mark>均值对得上不代表分布对得上，这是本篇最该记住的一条</mark>。</p>
+<h3>4.3 和六种方法横向比</h3>
+<figure><img src="figs/2612.19006-fig7b.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7(b)</b>　实验研究里七种方法的 KL 散度热图，行是方法，列是五个时效条件，格子里的数字是与拉伸参考的均值 KL 散度，越浅越接近。第一行是本文的 SDCI，0.79 到 1.71。第二行是贝叶斯 MCMC，最好一格 2.08，最差一格 15.84。最后一行是 Dao 等人的无量纲关联式，稳定在 16.7 到 17.5。</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>方法类</th><th>合成 E</th><th>合成 σy</th><th>实验最好</th><th>实验最差</th></tr></thead><tbody><tr class='hl'><td>本文 SDCI</td><td><strong>0.051</strong></td><td><strong>0.612</strong></td><td><strong>0.79</strong></td><td><strong>1.71</strong></td></tr><tr><td>贝叶斯 MCMC</td><td>11.96</td><td>13.26</td><td>2.08</td><td>15.84</td></tr><tr><td>MLP 与残差网络等</td><td>6 ~ 14</td><td>6 ~ 14</td><td>4.7</td><td>13.3</td></tr><tr><td>Dao 无量纲关联</td><td>23.70</td><td>22.32</td><td>16.7</td><td>17.5</td></tr></tbody></table></div>
+<p>全部七个方法在同 200 个有限元仿真上训练，KL 相对各自参考分布计算，合成那两列是 10% 噪声下的一组，实验那两列是五条件里取最好与最差。</p>
+<p>这张表的信息在于排序稳定。五个条件里本文每一格都是最低，而且最差的那一格 1.71 还低于其他方法最好的那一格 2.08。Dao 那套在所有格子上都垫底，说明按有限仿真库拟合的闭式关联式不适合跨材料态迁移。</p>
+<h3>4.4 节拍</h3>
+<p>节拍要分开看，论文给的是一片空白。</p>
+<div class="scroll"><table><thead><tr><th>环节</th><th>论文给出的量</th><th>折算</th></tr></thead><tbody><tr><td>单条压痕周期</td><td>未给，只给十字头速度 0.1 mm/min 与三处部分卸载</td><td>无法折算</td></tr><tr><td>反演计算</td><td><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>4</mn></msup></mrow></math> 至 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>5</mn></msup></mrow></math> 次代理评估</td><td>1 到 10 秒</td></tr><tr><td>有限元数据库</td><td>200 个设计点各一次仿真</td><td>未给单次耗时</td></tr><tr><td>拉伸参考</td><td>每条件至少五根，ASTM E8</td><td>单条件数周</td></tr><tr><td>端到端</td><td>五条件全套分布在一个工作日内</td><td>对比单条件数周</td></tr></tbody></table></div>
+<p>第二行是论文两个数字相乘，第四第五行来自引言与结论的定性描述，第一行和第三行整篇没有。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这栏空白决定它能不能算产线方案。反演只花几秒，一天里几乎所有时间在压痕机台上。把单条曲线的加载卸载周期报出来，吞吐才算有数。现在只能说&quot;比拉伸快&quot;，说不出&quot;每件多少秒&quot;。</p></blockquote>
+<h3>4.5 良率，或者说判定的一致性</h3>
+<p>论文用 5% 分位当演示性的许用下界，正态近似下是均值减 1.645 倍标准差。</p>
+<div class="scroll"><table><thead><tr><th>条件</th><th>拉伸下界</th><th>恢复下界</th><th>差值</th></tr></thead><tbody><tr><td>出厂 T6</td><td>270.7</td><td>248.6</td><td>−22.1</td></tr><tr><td>204 °C</td><td>257.8</td><td>256.8</td><td>−1.0</td></tr><tr><td>274 °C</td><td>175.2</td><td>174.9</td><td>−0.3</td></tr><tr><td>343 °C</td><td>90.5</td><td>94.7</td><td><strong>+4.2</strong></td></tr><tr><td>413 °C</td><td>56.3</td><td>56.1</td><td>−0.2</td></tr></tbody></table></div>
+<p>单位 MPa，差值是恢复值减拉伸值，负号表示偏保守。</p>
+<p>这张表比均值表更能说明能不能用。<mark>五个条件里四个可信，一个方向错在安全侧对面</mark>。<u>非保守指估出的下界高于真实下界，也就是把该判不合格的料判成合格。</u> 343 °C 那格高 4.2 MPa，相对偏差 4.6%，是唯一一格非保守。</p>
+<p>出厂态那格低 22.1 MPa，因为恢复均值本来就比拉伸低 7.3%，方向是保守。保守的代价是材料裕度白让，合格的料被判不合格。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　两个方向的代价不对称。保守方向浪费材料，可以接受，最多被采购骂。非保守方向放过不合格料，进结构以后是安全事故。所以这套方法眼下只能当筛选，343 °C 这一档必须留拉伸抽检兜底，不能直接拿 5% 分位签字。</p></blockquote>
+<h3>4.6 快与准的两本账</h3>
+<p>快的那本。五个条件的全套分布在一个工作日内跑完，拉伸是单条件数周、跨条件数月。省掉的还有试样制备和破坏，成品件和原型件能直接上。前提是有限元库和代理已经训好，这部分不计入那一天。</p>
+<p>准的那本。均值级偏差 3.1%、2.3%、1.7%。分布级在三个条件上对得上，KL 小于 0.30，在 343 °C 和 413 °C 上对不上，KL 是 0.805 和 1.792。许用下界在 343 °C 非保守 4.2 MPa。节拍没有数字。</p>
+<p>对方的优势场景要写清。材料变异极小的场合，比如 343 °C 那档变异系数 1.4%，压痕方案拿不到合法下界，拉伸反而更稳。材料体系从没建过有限元库时，前期成本高于一次拉伸。认证流程只认 ASTM E8 的场合，压痕要先补一条替代方法的证据链。</p>
+<p><strong>这节要你记住的是，快一个数量级靠的是代理，准的那一半只在中等变异条件下成立。</strong></p>
+<hr>
+<h2>五、局限</h2>
+<p>论文自己列的，逐条对到原文。</p>
+<p>第一，先验支撑窄会截断后验。§5.2 明说密度比只能给先验支撑内的值加权，支撑窄于真实范围时后验堆积在边界。<mark>先验缩到一半，E 与 σy 的 KL 就从 0.05 涨到 10 以上</mark>。</p>
+<p>第二，样本量不足。§5.2 给的是每条件约十五条压痕与五根拉伸，五根试样的标准差 95% 置信区间是样本值的 0.6 到 2.9 倍，十五条是 0.7 到 1.6 倍。两边都不确定约两倍。</p>
+<p>第三，最高两档的分布比拉伸参考窄。§5.2 与结论都承认，343 °C 的 5% 下界因此非保守。</p>
+<p>第四，材料变异接近噪声时，材料方差估计会被推向零。§5.2 的原话是两个同量级数相减，相对误差大。</p>
+<p>第五，压痕与拉伸是两个力学场。§4.3 与 §5.2 都提到，多轴约束下的塑性流动与单轴不同，极端粗化时差别放大。</p>
+<p>第六，实测材料是常规热处理的 Al-6061，不是增材件。引言末尾与结论都说增材件的直接表征是后续工作。</p>
+<p>第七，代理的可迁移性未验证，结论把它列为未来方向。</p>
+<p>第八，数据与代码是&quot;合理请求可得&quot;，Zenodo 仓库存档要等接收之后。</p>
+<p>下面几条是编者补充，论文未将其列为局限。</p>
+<p>图 1 与未知数个数不一致。图 1(a) 标的是 (σy, E, R, n) 四个量，正文式 (1) 用屈服点连续性把硬化系数锁死，只剩 (E, σy, n) 三个。照图记账会多算一个未知数。图沿用了另一套本构形式的标注，所以图上的 R 与正文的三个未知量对不上，读者容易卡在这里。</p>
+<p>节拍数据整篇空白。没有单条压痕耗时，没有单件耗时，&quot;一个工作日&quot;含不含装夹、对零、曲线质量筛查都没交代。</p>
+<p>没有报漏判率。只有 5% 分位的差值，只有五个条件，且 1.645 是正态近似。工业口径要的是&quot;把不合格判成合格的比例&quot;，这篇给不出来。</p>
+<p>实测噪声协方差 Σε 的取法没有交代。合成研究用真值的 10%，实测如果也这么设，等于把噪声当已知。真实仪器噪声得靠重复压痕标定。</p>
+<p>三个通道里一个实际无效。论文把它解释成物理上的不敏感，这个解释站得住。代价是没有第三个通道兜底，账面自由度虚高。</p>
+<p><strong>这节要你记住的是，所有硬伤都指向样本量与先验，两样都是使用方要自己补的。</strong></p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做得对的地方有三处。</p>
+<p>它从生成式出发，把材料项与噪声项写进同一个式子。先做点估计再补误差棒是另一类做法，属于事后追加。次序不同，后面所有结论的形式也不同。</p>
+<p>用代理把 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>10</mn><mn>5</mn></msup></mrow></math> 次前向压到十秒。这是整条路线能不能跑起来的关键工程决策，方法本身并不新，数据一致反演 Tran 与 Wildey 就给了。</p>
+<p>报告 5% 下界而不是只报均值。这一栏直接对接工业和认证口径，多数论文停在均值与标准差就收尾了。</p>
+<p>存疑的地方也有三处。</p>
+<p>最需要分布的两个条件恰好样本最少。343 °C 与 413 °C 的屈服强度标准差只有 1.3 和 1.8 MPa，方法在最难的地方失效方向是&quot;把分布估窄&quot;，而估窄在许用值上就是非保守。这个失效方向正好在最不该错的一侧。</p>
+<p>先验敏感度不对称，代价不对称。宽先验只是缓慢变差，窄先验直接把 KL 顶到 10 以上。换材料时先验范围必然猜不准，这条约束在实际部署里比论文的语气重。</p>
+<p>十五条与论文自己给的 100 到 150 条收敛区差一个数量级。也就是说实验部分是在方法的欠采样区间里做的，作者自己也知道，但没有把结论强度降下来。</p>
+<p>它想走去哪，论文写在结论里。增材件直接表征、主动学习选点、代理跨材料迁移。三条都指向同一件事，把这套东西从一次性研究变成可复用的工位。</p>
+<p><mark>这套方法交付的是分布，配套的验收口径也得是分布级的</mark>，点估计时代的合格判据接不上。</p>
+<p><strong>这节要你记住的是，它省的是重复拉伸，省不掉第一次标定拉伸。</strong></p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<p>第一，把节拍补成一张真表。单条压痕的加载卸载周期、每条件十五条的总机时、曲线质量筛查的剔除率，三个数字报出来，产线才能判断吞吐。这件事不需要新方法。</p>
+<p>第二，把先验的敏感性做成可执行的检查。既然窄先验会让 KL 涨到 10 以上，那就该在跑反演之前用少量拉伸或手册值验一遍支撑范围，把&quot;猜错范围&quot;从事后诊断变成事前门禁。</p>
+<p>第三，对材料方差的估计做保守化修正。343 °C 的非保守来自两个同量级数相减，可以对差减加一个下界，宁可让下界偏低也不让它偏高。这是工程上常见做法，论文没做。</p>
+<p>第四，把主动学习接到压痕点选择上。论文提到这一点但没展开，对产线来说等价于&quot;先打哪几个位置最省&quot;，直接对应机台时间。</p>
+<p><strong>这节要你记住的是，下一步最该补的是节拍与先验门禁，两样都不需要新方法。</strong></p>
+<div class="fine">以上四条是即时联想，没有实验、没有查证、只当线索。</div>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>词</th><th>一句话解释</th></tr></thead><tbody><tr><td><strong>许用值</strong></td><td>从一批试样量出来的材料性能下界，结构裕度按它定</td></tr><tr><td><strong>仪器化压痕</strong></td><td>压头压入材料并连续记录载荷与深度，用曲线推属性，压完零件还在</td></tr><tr><td><strong>加载曲率 C</strong></td><td>加载段按 Kick 律 P = C h² 拟合出来的系数，反映流动阻力</td></tr><tr><td><strong>初始卸载斜率 dP/dh</strong></td><td>最大深度处卸载段的斜率，反映接触刚度，本文里几乎不带属性信息</td></tr><tr><td><strong>塑性功比 Wₚ/Wₜ</strong></td><td>加载总功里塑性耗散占的比例，反映弹性与塑性的能量分配</td></tr><tr><td><strong>幂律硬化</strong></td><td>屈服后流动应力按塑性应变的幂次增长，只有一个指数 n 要定</td></tr><tr><td><strong>折减模量</strong></td><td>压头与试样弹性串联后的等效模量，压头够硬时约等于 E/(1−ν²)</td></tr><tr><td><strong>SDCI</strong></td><td>随机数据一致反演，本文方法的名字，把噪声项写进密度比的那个版本</td></tr><tr><td><strong>代理模型</strong></td><td>用 200 次有限元仿真训出来的替身，一次评估约 10⁻⁴ 秒</td></tr><tr><td><strong>拉丁超立方</strong></td><td>一种把设计点在多维空间里均匀铺开的抽样方式</td></tr><tr><td><strong>数据一致反演</strong></td><td>求一个输入分布，让它的推前分布匹配观测分布</td></tr><tr><td><strong>推前分布</strong></td><td>输入分布过一遍前向模型之后得到的输出分布</td></tr><tr><td><strong>KL 散度</strong></td><td>两个分布之间的距离，相等为零，越不重叠越大</td></tr><tr><td><strong>先验支撑</strong></td><td>先验取非零概率的取值范围，后验不可能跑到支撑外面</td></tr><tr><td><strong>密度比</strong></td><td>观测密度除以先验推前密度，后验靠它给候选属性加权</td></tr><tr><td><strong>拒绝采样</strong></td><td>从先验抽候选，按比值给的概率接受或丢掉，得到独立后验样本</td></tr><tr><td><strong>核密度估计 KDE</strong></td><td>用一堆高斯核叠出密度的非参数办法，带宽决定多光滑</td></tr><tr><td><strong>偶然与认识不确定性</strong></td><td>前者是材料真实的点间差异，再多样本也不消失；后者是噪声与样本不足，会随样本消失</td></tr><tr><td><strong>MAPE</strong></td><td>平均绝对百分比误差，本文算的是均值偏差</td></tr><tr><td><strong>5% 下界</strong></td><td>正态近似下均值减 1.645 倍标准差，演示性的许用值</td></tr><tr><td><strong>时效</strong></td><td>铝合金的加热保温处理，控制析出相尺寸，本文五个条件就是五个温度</td></tr><tr><td><strong>析出相粗化</strong></td><td>过时效时析出相变粗、失去共格，位错从切过变成绕过，强度降、硬化升</td></tr><tr><td><strong>多轴与单轴应力状态</strong></td><td>压头下方是三轴受压，拉伸试样是单轴，两者的塑性约束不同</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li><a href="https://arxiv.org/abs/2010.03603" target="_blank" rel="noopener">Solving stochastic inverse problems for property-structure linkages using data-consistent inversion and machine learning</a><span style="color:var(--ink3);font-size:13px">　arXiv:2010.03603　给出数据一致反演的框架，对象是微观结构参数，且不处理不同制造与时效条件之间的分布差异</span></li><li>Characterization of elastoplastic properties of additively manufactured specimens from indentation data using stochastic inverse modeling<span style="color:var(--ink3);font-size:13px">　同组前作从压痕反演弹塑性参数，但只给点估计，不恢复性质本身的分布</span></li><li>Estimating mechanical properties from spherical indentation using Bayesian approaches<span style="color:var(--ink3);font-size:13px">　用贝叶斯反演给后验，但针对单次球形压入、先验固定，不做多条件分布的联合恢复</span></li><li>Extraction of mechanical properties of materials through deep learning from instrumented indentation<span style="color:var(--ink3);font-size:13px">　用深度学习做端到端点值回归，不给不确定性，也不把测量噪声与材料离散分开</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2612.19006" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2612.19006） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
+</div></body></html>

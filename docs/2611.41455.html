@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zetta-RSR：agent 每接手一次，VLA 就多会一点 · CtrlView</title>
+<meta name="description" content="Zetta-RSR：agent 每接手一次，VLA 就多会一点">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.41455.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<div class="wrap">
+<header class="top">
+<div class="kicker">具身智能与 VLA · 论文精读</div>
+<h1>Zetta-RSR：agent 每接手一次，VLA 就多会一点</h1>
+<div class="meta"><b>Yikai Zheng, Fu Chen, Xin Ding 等</b><br>
+arXiv:2611.41455 · 2026-12-07 · 精读约 42 分钟</div>
+<div class="tags"><a class="tag" href="topics.html#t-具身智能">具身智能</a><a class="tag" href="topics.html#t-VLA">VLA</a><a class="tag" href="topics.html#t-数据管线">数据管线</a><a class="tag" href="topics.html#t-模仿学习">模仿学习</a><a class="tag" href="topics.html#t-长程操作">长程操作</a></div>
+</header>
+<h2>它想干什么</h2>
+<p>房间里摆着十来件家务事，关笔记本、放笔、把耳机盒放上充电座、把垃圾扔进桶。ARX Lift 这台带升降柱的移动机器人要一件接一件做完。干活的策略是一个 VLA，输入是头部加两个腕部相机的画面、一句任务指令、一串本体状态，输出直接是两只手的动作。</p>
+<p>VLA 的训练数据靠人示教。人握着遥操作杆做一遍，录下画面和动作，拿去模仿。这条路的天花板不在算法，在采集成本。操作员得全程在场，动手是他，处理失败是他，摆场景也是他。想把数据量翻一倍，人力大致也得跟着翻一倍。</p>
+<p>这篇论文问的是另一件事，能不能让机器人自己把这笔数据挣出来。手里先有一小批人示教，训出一个基本功尚可的 VLA。然后请一个 agent 上场，agent 在这里指一个能看图、能推理、能写控制代码的大模型程序。它盯着 VLA 干活，VLA 卡住它接手，把状态掰回来，再把控制权还回去。接手前后的状态、实际的纠正动作、成败结果，全部记下来。这些记录回炉成训练数据，VLA 涨一点本事。</p>
+<p>难的地方不在&quot;接管&quot;这个动作，在接管的判据。凭什么知道此刻该接、接完该还回去，以及下一轮该去练哪个状态。论文的答案是先在仿真里把 VLA 的能力边界显式探出来，写进一套两个域都能测量的接口，让接口来指挥接管与交接。仿真里探，真机上验，验过的纠正动作进权重，更新后的边界再指导下一轮往哪儿探。</p>
+<p>数字先摆出来。ARX Lift 上，π₀.₅ 和 GR00T 两个 VLA 底座各跑三轮，从 300 条人类示教起步。这两个底座的来历不同，π₀.₅ 是 Physical Intelligence 的开源模型，动作头靠多步去噪逐步收出动作块；GR00T 是 NVIDIA 的 3B 人形基础模型，动作头只走四步去噪。差别落在预训练语料来自哪批机器人，以及出动作块要几步。额外投入 <strong>6 小时</strong>监督人力，采回 600 条仿真加 600 条真机轨迹，按示教平均时长折算，相当于 <strong>48 小时</strong>的示教数据体量。三轮跑完，真机上 π₀.₅ 的 OOD 成功率从 <strong>15.2% 升到 66.8%</strong>，涨 <strong>51.6 个百分点</strong>。两个底座的 agent 接管率平均从 <strong>57.7% 降到 33.4%</strong>，降 <strong>24.3 个百分点</strong>。</p>
+<p><strong>这节要你记住的是，让 agent 替策略兜底，再把兜底的动作变成策略的权重。</strong></p>
+<hr>
+<h2>一、问题背景</h2>
+<h3>1.1 长程任务把采集卡在哪</h3>
+<p>短任务的数据好采。抓一个杯子，成功就是杯子离了桌。失败就那么多花样，重采一遍也便宜。</p>
+<p>长任务的账不是这么算的。十件事串成一串，前一段留下的抓取位姿、物体位置、接触关系，会改变后一段的执行条件。放笔这一步要求笔在夹爪里、姿态朝上。上一步如果笔被碰歪了，放笔这个技能的入口条件就已经不满足。VLA 在这一步失手，原因可能埋在三步之前。</p>
+<p>论文把这类情形叫能力缺口。人类示教覆盖的条件很窄，覆盖不到&quot;前序偏差造成的中间状态&quot;。而这些中间状态恰恰是 VLA 最需要练的地方。人示教时总把场景摆正，机器人真跑起来没人给它摆正。</p>
+<h3>1.2 仿真的两难</h3>
+<p>仿真能反复试这些状态。一个场景重置几秒钟，失败了不要紧，真机上做不到这一点。</p>
+<p>麻烦在于仿真里调出来的可靠执行范围，搬到真机上会变。观测条件不一样，接触条件也不一样。论文直接写明这个范围&quot;会因为观测与接触条件的差异而改变&quot;。更要紧的是后半句，它还会随着 VLA 被后训练而改变。上一轮能自己干的活，这一轮可能又不能了，因为权重动过。</p>
+<p>所以自治采集这件事不能一次设定跑到底。必须有一个东西，能在每一轮结束时重新回答&quot;现在这条策略的边界在哪&quot;，并且把这个答案喂给下一轮的采集目标。</p>
+<h3>1.3 前人几条路，各自的短板</h3>
+<p><strong>agent 挂在冻结策略外面的那一路。</strong> SayCan 用语言模型给一堆可执行技能打可行性分数，把一句指令落到具体技能上，产物是执行序列。本文的产物是训练监督，两者在流水线上的位置不同。Hi Robot 把高层任务推理接到低层 VLA 上，分层的依据是时间尺度，论文的接口分层依据是可观测状态。Zetta 在运行时加 critic 与恢复机制，它管的是这一轮跑得稳不稳。Harness VLA 用记忆指挥一个冻结的 VLA，记忆的作用是跨回合记住环境状态。</p>
+<p>这三条的共同点是把 agent 的判断留在运行时，VLA 的权重一轮都不动。Zetta-RSR 抄的正是这一路的结构，改动落在权重上，每次接管留下的记录会被拿去改策略本身。</p>
+<p><strong>在数字孪生里练恢复的那一路。</strong> Recova 在数字孪生里分别发展任务行为和恢复行为，再用真机执行数据分别更新这两条策略。它的机制特点是恢复通路一直挂在系统里，评测时也开着。本文把它适配到同一平台，保留完整恢复通路，当作外部 critic 与恢复常驻的参照系。Zetta-RSR 走另一边，恢复由 agent 现场做，做完要能被 VLA 学走，评测时把外部辅助关掉，看蒸进去多少（表 2）。</p>
+<p><strong>把执行记录自动变成监督的那一路。</strong> ENPIRE 让 agent 管真机上的场景重置和策略改进，R2SI 用同一批执行记录同时更新技能程序和动作模型。这两条改的是技能程序与调度逻辑，策略本身可以不动。本文优化的量是策略参数 θ，接口只是监督的生成器。</p>
+<p><strong>仿真辅助那一路。</strong> 视觉域随机化和动力学域随机化在训练条件的分布上加扰动，让模型见到更多变化。它的作用点在数据分布。本文的作用点在决策，去仿真里主动找当前模型会失手的入口状态，再把失败判据写成接口字段。</p>
+<h3>1.4 这篇赌的三件事</h3>
+<p>边界要显式测，别指望从成功率曲线上反推。纠正要能被验证，不然学进去的是错的动作。接口要用两个域都能观测的量写，不然仿真里调好的规则搬不过去。</p>
+<p>三条都成立，才轮到&quot;蒸馏&quot;这一步。少一条，agent 的判断就只是临时外挂。</p>
+<p><strong>这节要你记住的是，长任务的能力缺口藏在中间状态里，仿真能试但结论会漂。</strong></p>
+<hr>
+<h2>二、总体结构</h2>
+<figure><img src="figs/2611.41455-fig2.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　框架分三块。<b>（a）仿真里学接口</b>。把真实场景对到仿真，对候选入口状态施加扰动（z1、z2、z3），交给冻结的 VLA 验证。跑出 Entry（相对位姿）、Exit（稳定抓握）、Failure Critic（夹爪空）、Recovery（恢复入口）四个字段。<b>（b）agent 与 VLA 的运行时分工</b>。System 2 管接口与交接，System 1 出原生动作。Recovery 由 agent 动手，Reset 让同一任务可以反复采。每个动作段都有对应的状态核验。<b>（c）把真机经验蒸进权重</b>。纠正段与后续结果一起进数据集，只做动作监督，输出更新后的 VLA，交给下一轮重新评测。图上注明源图与动作为示意，控制条不属于实测记录。</figcaption></figure>
+<p>把三段和章节对上。</p>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>章节</th><th>输入</th><th>输出</th></tr></thead><tbody><tr><td>仿真探边界</td><td>3.2</td><td>真实场景的仿真对应、冻结的 VLA</td><td>每个技能的四个接口字段、失败模式清单</td></tr><tr><td>真机辅助采集</td><td>3.3</td><td>接口、agent 写的恢复控制器</td><td>验证过结果的纠正轨迹、接管原因</td></tr><tr><td>回炉与再评测</td><td>3.4</td><td>人类示教 + 仿真轨迹 + 真机轨迹</td><td>更新后的 VLA、新的能力边界</td></tr><tr><td>下一轮</td><td>3.2</td><td>新的能力边界</td><td>重写后的接口、新的采集目标</td></tr></tbody></table></div>
+<p>三段之间不平行，是一个环。图 2 底部那条虚线画的就是这件事，更新后的 VLA 回到（a）重新评测，接口跟着改。</p>
+<p>整个系统里有三个角色。VLA 是 System 1，管接触密集的动作执行，它不管自己会不会失手。agent 是 System 2，管观测、判断、写控制器、动手恢复。接口是两者之间那份合同，写清 VLA 在什么条件下可以进、什么条件下算做完、什么现象算要出事、出事了往哪儿退。</p>
+<p><strong>这节要你记住的是，仿真探边界、真机采纠正、回炉改权重，三段首尾相接成环。</strong></p>
+<hr>
+<h2>三、方法拆解</h2>
+<h3>3.1 任务、动作与那份四字段合同</h3>
+<p>先把被优化的量写清楚。第 r 轮的 VLA 记作 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C0;</mi><mrow><msub><mi>&#x003B8;</mi><mi>r</mi></msub></mrow></msub></mrow></math>，参数是 θ，下标 r 是轮次。</p>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>a</mi><mi>t</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x003C0;</mi><mrow><msub><mi>&#x003B8;</mi><mi>r</mi></msub></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>o</mi><mrow><mo>&#x02264;</mo><mi>t</mi></mrow></msub><mo>&#x0002C;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>g</mi></mrow></math> 是任务指令，一句自然语言。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>o</mi><mrow><mo>&#x02264;</mo><mi>t</mi></mrow></msub></mrow></math> 是到 t 时刻为止的观测，具体是三路 RGB 画面加本体状态。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>t</mi></msub></mrow></math> 是一个动作块，不是单个时刻的动作，一次给出若干步，机器人执行其中一部分再重新观测。</p>
+<p>观测和动作的维度论文写在附录 A.2，列在这里，因为后面每一步判断都落在这些量上。</p>
+<div class="scroll"><table><thead><tr><th>量</th><th>维度</th><th>拆开是什么</th></tr></thead><tbody><tr><td>本体状态</td><td>17</td><td>12 个臂关节 + 2 个夹爪 + 头部偏航与俯仰 + 升降高度</td></tr><tr><td>动作</td><td>16</td><td>两条臂各 8 维，即 3 维末端位置 + 4 维四元数 + 1 维夹爪目标</td></tr><tr><td>控制频率</td><td>20 Hz</td><td>控制器回路</td></tr><tr><td>动作块</td><td>50 或 40 步</td><td>π₀.₅ 预测 50 步，GR00T 预测 40 步，两者都执行 20 步再重规划</td></tr></tbody></table></div>
+<p>动作表达在各自臂基座坐标系里的绝对末端位姿，不是关节增量。这个选择的后果是策略要自己处理&quot;当前在哪&quot;的反馈，好处是换底座时动作接口不用改。<u>动作是绝对末端位姿，换底座不用改接口，代价是策略得自己处理当前位置</u>。</p>
+<p>把自由度数一遍。状态 17 维，拆成 12 个臂关节加 2 个夹爪加头部 2 个角加升降 1 个，全是独立自由度，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>12</mn><mo>&#x0002B;</mo><mn>2</mn><mo>&#x0002B;</mo><mn>2</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0003D;</mo><mn>17</mn></mrow></math>。动作 16 维，但四元数用 4 个数只表达 3 个转动自由度，所以单臂是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x0002B;</mo><mn>3</mn><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0003D;</mo><mn>7</mn></mrow></math>，双臂 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>7</mn><mo>&#x000D7;</mo><mn>2</mn><mo>&#x0003D;</mo><mn>14</mn></mrow></math>。<u>16 个数，14 个自由度</u>。多出来的 2 个是四元数的单位长度约束，不是可独立下发的量。</p>
+<p>接着是这篇的核心结构。任务被切成最小的接触密集操作技能 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007B;</mo><msub><mi>s</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mo>&#x02026;</mo><mo>&#x0002C;</mo><msub><mi>s</mi><mi>K</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math>，每个技能配一份接口。</p>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x02110;</mi><mi>s</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>E</mi><mi>s</mi></msub><mo>&#x0002C;</mo><msub><mi>X</mi><mi>s</mi></msub><mo>&#x0002C;</mo><msub><mi>C</mi><mi>s</mi></msub><mo>&#x0002C;</mo><msub><mi>R</mi><mi>s</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>四个字段逐个说。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>s</mi></msub></mrow></math> 是入口条件，写 VLA 能安全执行技能 s 的初始夹爪相对物体位姿。相对位姿是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>3</mn><mo>&#x0002B;</mo><mn>3</mn><mo>&#x0003D;</mo><mn>6</mn></mrow></math> 个自由度，位置三个、姿态三个，这 6 个就是它要覆盖的全部未知量。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>s</mi></msub></mrow></math> 是出口条件，写技能完成后能观测到的结果。注意是&quot;能观测到&quot;，不是&quot;应该完成&quot;。夹爪空着还是握住了笔，相机看得见。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>s</mi></msub></mrow></math> 是失败判据，识别失败风险或可恢复的失败。</p>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub></mrow></math> 是恢复动作，用来消除风险或把状态拉回一个合法的再入口。</p>
+<p>四个字段共同的前提写在论文里一句话，全部用 manifest 写，manifest 是&quot;仿真和真机里都能直接获得或估计&quot;的量清单。<u>接口的合法性由可观测量决定，不由仿真里的数值决定</u>。这条约束把 agent 的自由发挥钉死在可测量的范围里，也解释了后面图 5 为什么接口能从仿真搬到真机。</p>
+<p>数据侧是累加。</p>
+<div class="eq"><span class="eqn">(3)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D49F;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><msub><mi>&#x1D49F;</mi><mrow><mi>&#x00048;</mi></mrow></msub><mo>&#x0222A;</mo><msubsup><mo>&#x022C3;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>r</mi></mrow></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msubsup><mover><mrow><mi>&#x1D49F;</mi></mrow><mo>&#x0007E;</mo></mover><mrow><mrow><mi mathvariant="normal">S</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">m</mi></mrow></mrow><mrow><mi>i</mi></mrow></msubsup><mo>&#x0222A;</mo><msubsup><mover><mrow><mi>&#x1D49F;</mi></mrow><mo>&#x0007E;</mo></mover><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></mrow><mrow><mi>i</mi></mrow></msubsup><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></div>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D49F;</mi><mrow><mi>&#x00048;</mi></mrow></msub></mrow></math> 是人类示教的固定集合，起点那 300 条，后面不再变。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>&#x1D49F;</mi></mrow><mo>&#x0007E;</mo></mover></mrow></math> 上面那个波浪号表示筛过，只有结果被验证的轨迹才进集合，失败的丢掉。第 r 轮的总数据量等于人类示教加上前 r 轮全部通过验证的仿真与真机轨迹。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这份接口在控制语境里就是一组可观测性声明。你要判断&quot;当前状态能不能进这个技能&quot;，前提是这个状态能被量出来。论文要求所有字段落在两域都可获得的量上，等价于要求这套判据的可观测性不依赖某个特定传感器。这类约束在实机上通常是最先崩的一环，因为接触状态在仿真里能直接读，在真机上只能从电流或视觉去猜。论文没有绕开这一点，它把接触是否成立都换成视觉可判的空握检查。</p></blockquote>
+<h3>3.2 仿真里怎么把边界探出来</h3>
+<p>这一节对应图 2（a）。</p>
+<p>做法是受控扰动加冻结执行。对每个技能的候选入口状态，加一组受控的扰动，比如把物体挪到偏一点的位置、换一个朝向。然后在同一个仿真里让当前 VLA 去执行，VLA 的权重固定不动。agent 在旁边看结果，找三类失败模式。</p>
+<p>第一类是某些 OOD 状态下直接失败，位置一偏就抓空。第二类是精细操作不稳定，抓到了但中途掉。第三类是某个技能整体不会，无论怎么摆都做不成。</p>
+<p>找到之后 agent 自己写控制器，干预方式有三种，论文列得很清楚。</p>
+<ul><li>进门前调整。写一个控制器，在把控制权交给 VLA 之前先改入口位置，改的依据就是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>s</mi></msub></mrow></math>。</li><li>有风险就中断。写一个控制器，通过 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>C</mi><mi>s</mi></msub></mrow></math> 和 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>R</mi><mi>s</mi></msub></mrow></math> 检测失败风险，一旦触发就停下 VLA，退到安全状态。</li><li>不会就接管。如果 VLA 在某技能上系统性不会，那么进入这个技能时直接由控制器接管，接口字段是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>X</mi><mi>s</mi></msub></mrow></math>。</li></ul>
+<p><mark>三种干预对应三种能力缺口，也对应三类不同的训练数据</mark>。第一种产出的是&quot;入口该怎么微调&quot;的示范，第二种产出的是&quot;出事怎么退&quot;的示范，第三种产出的是&quot;这段活整个该怎么做&quot;的示范。</p>
+<p>仿真里学的规则不能原样搬到真机。论文自己承认这一点，传感器不完美，那些数值阈值直接用会误判。它采取的办法是保留结构、重标数值，用少量真机探索把规则适配到真机的感知上，再把接口部署下去。失败模式本身大多在两个域里都成立，这是接口能迁移的前提。</p>
+<p>图 5 量的就是这段适配的效率。VLA 权重固定，比较两条学接口的路线。</p>
+<figure><img src="figs/2611.41455-fig5.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 5</b>　横轴是真机交互次数，纵轴是系统成功率，VLA 权重全程不动。<b>直接真机学</b>（蓝色菱形）用 100 次交互做到 75%。<b>仿真到真机</b>（绿色曲线）在 80 次时到 77%，第一次越过那条参照线，比参照少用 20% 的真机交互。同样给 100 次预算，它到 82.8%，高出 7.8 个百分点。橙色星号标的是首个越过参照的检查点。</figcaption></figure>
+<p>80 次对 100 次、77% 对 75%，差 2 个百分点。同样给 100 次预算，两条路分别是 82.8 和 75.0，差 7.8 个百分点。</p>
+<h3>3.3 真机上的交接怎么走</h3>
+<p>运行时对应图 2（b）。VLA 逐步执行技能，agent 在旁边按接口查条件。</p>
+<p>进入接触密集区域之前，agent 查一次入口条件。不满足就调夹爪，上一段任务结束时夹爪的朝向未必适合下一段的抓取。VLA 做完当前技能，出口条件给出结果证据，通过则进下一个技能。critic 报出失败风险或可恢复的偏差，agent 执行对应的恢复控制器，恢复到合法状态后把控制权交回 VLA 重试。</p>
+<p>这里有个容易被忽略的区别，论文在附录 B.3 专门澄清。Reset 是场景准备，把物体摆回原位，让同一任务可以再采一遍。Recovery 是执行中的修复，不动场景，只修状态。两者混在一起数，就会把&quot;重采&quot;算成&quot;恢复成功&quot;。</p>
+<p>把一轮的时序写成流程，是这样。</p>
+<pre class="flow"><code>一轮 RSR：
+ 1  仿真里对候选入口加扰动，冻结 VLA 执行
+ 2  agent 判失败模式，写 3 类干预控制器
+ 3  按 manifest 填 4 个字段，重标真机阈值
+ 4  真机上跑任务，agent 按接口查 E / X / C
+ 5  if 入口不满足       → 调整，再交给 VLA
+ 6  if critic 报风险     → 恢复控制器，回到合法状态，交回 VLA
+ 7  if 技能系统性不会     → 控制器整段接管
+ 8  每段结束后核验结果，通过才记入轨迹
+ 9  D_r = D_H + 累积的已验证仿真与真机轨迹
+10  VLA 在全参数上做行为克隆，更新一次
+11  重新评测更新后的 VLA，改写接口，回到 1</code></pre>
+<p>第 11 行是整条管线的方向盘。接口不是一次写好就不动的常量，它每一轮都要重写，因为策略变了，边界也变了。论文在附录 A.1 专门强调一件事，critic 的判断不属于 VLA，VLA 不输出&quot;我要不要帮忙&quot;这种信号。判断权在 agent 和接口手里，监督才是 VLA 的事。</p>
+<h3>3.4 只有验证过的轨迹才回炉</h3>
+<p>训练的损失很朴素，行为克隆。</p>
+<div class="eq"><span class="eqn">(4)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x02112;</mi><mrow><mrow><mi mathvariant="normal">V</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">A</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B8;</mi><mi>r</mi></msub><mi>;</mi><msub><mi>&#x1D49F;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>o</mi><mrow><mo>&#x02264;</mo><mi>t</mi></mrow></msub><mo>&#x0002C;</mo><mi>g</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mi>t</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><msub><mi>&#x1D49F;</mi><mi>r</mi></msub></mrow></munder><mo>&#x02212;</mo><mi>log</mi><msub><mi>&#x003C0;</mi><mrow><msub><mi>&#x003B8;</mi><mi>r</mi></msub></mrow></msub><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>t</mi></msub><mo>&#x02223;</mo><msub><mi>o</mi><mrow><mo>&#x02264;</mo><mi>t</mi></mrow></msub><mo>&#x0002C;</mo><mi>g</mi><mo stretchy="false">&#x00029;</mo></mrow></math></div>
+<p>逐项看。求和跑遍 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D49F;</mi><mi>r</mi></msub></mrow></math> 里所有观测、指令、动作三元组。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mi>log</mi><mi>&#x003C0;</mi></mrow></math> 是负对数似然，模型给正确动作的概率越高，这一项越小。没有奖励项，也没有价值函数和折扣因子。</p>
+<p>这个选择有它的道理。agent 接手时做的动作本身就是标签，它已经把&quot;这个状态该怎么做&quot;演示了一遍，不需要再让模型去试错猜。仿真轨迹的作用是扩大布局与干预的多样性，真机轨迹的作用是把模型钉在真实感知上，两者混在一起训。</p>
+<p>R5 的三件套在这篇里长这样。</p>
+<div class="scroll"><table><thead><tr><th>要素</th><th>这篇里的对应物</th></tr></thead><tbody><tr><td>被优化的量</td><td>VLA 的策略参数 θ，全参数训练</td></tr><tr><td>初值</td><td>300 条人类示教后训练得到的 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B8;</mi><mn>0</mn></msub></mrow></math></td></tr><tr><td>由什么驱动</td><td>接口挑出的失败状态下，agent 实际做出的纠正动作，加上结果核验通过的标签</td></tr><tr><td>由什么兜底</td><td>两域都可观测的接口字段负责判&quot;该不该接&quot;，结果核验负责挡掉失败的轨迹</td></tr></tbody></table></div>
+<p>驱动量这里要说明白，<mark>它没有残差意义上的误差信号</mark>。梯度来自&quot;给定这个观测，agent 当时做了这个动作&quot;，模型学的是复现，不是优化。这类做法在模仿学习里叫行为克隆，好处是稳定，坏处是它只学到示范里出现过的状态。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　这套东西在控制里对应的位置是前馈加监督切换。VLA 是那个覆盖大部分工况的控制器，接口是切换逻辑，agent 是切换后接管的那只手。接管期间的输入输出对被记录下来，回头训练主控制器，让它的覆盖域扩一点。区别在于控制里通常有明确的稳定域判据，这里的判据是学出来的、每轮要重写的。</p></blockquote>
+<p><strong>这节要你记住的是，接口写的是可观测条件，权重吃的是验证过的纠正动作。</strong></p>
+<hr>
+<h2>四、结果</h2>
+<h3>4.1 实验怎么搭的</h3>
+<p>平台是 ARX Lift，十个日常任务按固定顺序串成一条长序列，其中擦白板这一步含捡橡皮和擦板两个单项，所以一共 11 个单项任务。表 1 只详细报其中五个，捡橡皮、擦白板、放笔、扔垃圾、充电耳机盒。</p>
+<p>两个底座，π₀.₅ 和 GR00T。π₀.₅ 是 Physical Intelligence 放出的开源 VLA，从 OpenPI 的 pi05_base 权重出发，动作头靠多步去噪出动作块，推理时用 10 步去噪。GR00T 是 NVIDIA 的 3B 人形基础模型，从 GR00T-N1.7-3B 出发，动作头同样靠去噪，只用 4 步。两者的机制差别落在三处，预训练语料来自不同机构的不同机器人数据集合，动作块视野一个 50 步一个 40 步，图像分辨率一个 224 一个 256。用两个底座的意义在于，一个起点强一个起点弱，结论不能靠单点撑着。</p>
+<p>对照方法三个。初始 VLA，用 300 条或 600 条人类示教直接训。Recova 适配，保留它完整的恢复通路，从 300 条检查点出发，加 600 条仿真加 600 条真机。Zetta-RSR，同样从 300 条检查点出发，同样加 600 加 600。所以后两者的训练轨迹数完全一致，都是 1500 条，差别只在数据怎么来的、怎么用的。</p>
+<p>真机部分是四台 ARX Lift 由一名操作员看着，仿真部分是八张 RTX 5090 无人值守跑五小时，折 40 个 GPU 小时。</p>
+<h3>4.2 五个任务上的账</h3>
+<figure><img src="figs/2611.41455-fig1.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 1</b>　三个面板对应一轮里的三段。（a）仿真里用扰动加尝试加核验，跑出四个接口字段。（b）真机上 agent 辅助执行，Reset 让同一任务可以重复采。（c）把验证过的动作段回炉成权重，VLA 更新后进入下一轮。下方四张小图是论文给的量化结果，包括十跑的过程分、π₀.₅ 的多轮曲线、critic 与恢复的消融、以及人时记录。</figcaption></figure>
+<p>表 1 的均值列，条件写清楚。五任务宏平均，每个任务等权，ID 与 OOD 分开报，后训练方法的训练数据都是 1500 条。</p>
+<div class="scroll"><table><thead><tr><th>底座</th><th>方法</th><th>五任务均值 SR / OOD（%）</th><th>训练轨迹</th><th>示教等效小时</th><th>实际人时</th></tr></thead><tbody><tr><td>π₀.₅</td><td>初始 VLA（300 条）</td><td>32.8 / 15.2</td><td>300</td><td>12</td><td>32</td></tr><tr><td>π₀.₅</td><td>初始 VLA（600 条）</td><td>68.4 / 46.8</td><td>600</td><td>24</td><td>64</td></tr><tr><td>π₀.₅</td><td>Recova 适配</td><td>63.6 / 47.6</td><td>1500</td><td>60</td><td>≈39.5</td></tr><tr><td>π₀.₅</td><td><strong>Zetta-RSR</strong></td><td><strong>82.8 / 66.8</strong></td><td>1500</td><td>60</td><td><strong>≈38</strong></td></tr><tr><td>GR00T</td><td>初始 VLA（300 条）</td><td>9.2 / 4.4</td><td>300</td><td>12</td><td>32</td></tr><tr><td>GR00T</td><td>初始 VLA（600 条）</td><td>24.4 / 11.6</td><td>600</td><td>24</td><td>64</td></tr><tr><td>GR00T</td><td>Recova 适配</td><td>49.2 / 31.6</td><td>1500</td><td>60</td><td>≈40.5</td></tr><tr><td>GR00T</td><td><strong>Zetta-RSR</strong></td><td><strong>57.6 / 38.4</strong></td><td>1500</td><td>60</td><td><strong>≈39</strong></td></tr></tbody></table></div>
+<p>先看最后一列，<mark>这是全文最硬的一列</mark>。从 300 条示教起，加 600 条仿真加 600 条真机，人时从 32 涨到 38，也就是<strong>额外 6 小时</strong>换来训练集体量从 300 条变成 1500 条。单靠人示教做到 600 条要 64 人时。表 1 那句&quot;2.5 倍数据、人力少 40.6%&quot;就是这么算的，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>64</mn><mo>&#x02212;</mo><mn>38</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>64</mn></mrow></math>。GR00T 那侧是 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>64</mn><mo>&#x02212;</mo><mn>39</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>64</mn></mrow></math>，对应论文报的 39.1%。附录 C.3 给的分项是种子 32 人时加监督 6 人时，见式 S3。GR00T 那侧监督是 7 人时，合计 39。</p>
+<p>再看中间两列容易被误读的地方。示教等效小时这一列是体量归一化，用 600 条示教共 24 小时的录制时长算出平均每条 0.04 小时（式 S2），再乘轨迹数。1500 条乘 0.04 等于 60 小时，300 条是 12 小时，差 48 小时。摘要里&quot;6 小时换 48 小时&quot;就是用这两列相减得来的。论文在附录 C.2 自己声明了这个口径的性质，60 个示教等效小时不意味着 60 小时的真机录制，也不意味着三种数据等值。</p>
+<p>单任务层面，π₀.₅ 上三个方法对照如下。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>初始 VLA（300）</th><th>Recova 适配</th><th>Zetta-RSR</th></tr></thead><tbody><tr><td>捡橡皮</td><td>36 / 18</td><td>48 / 34</td><td>60 / 42</td></tr><tr><td>擦白板</td><td>48 / 26</td><td>64 / 44</td><td>82 / 66</td></tr><tr><td>放笔</td><td>40 / 6</td><td>66 / 56</td><td>92 / 64</td></tr><tr><td>扔垃圾</td><td>40 / 26</td><td>94 / 84</td><td>96 / 86</td></tr><tr><td>充电耳机盒</td><td>0 / 0</td><td>46 / 20</td><td>84 / 76</td></tr></tbody></table></div>
+<p>差距最大的一格在充电耳机盒，初始模型是 0 和 0。论文列的三类干预里第三类是&quot;技能系统性不会就整段接管&quot;，这一格对应得上。放笔那行的收益结构也不一样。Zetta-RSR 的 ID 从 66 抬到 92，涨 26 个百分点，OOD 只从 56 抬到 64，涨 8 个百分点。位置偏移这类扰动它在 ID 里学会了，光照与背景变化那部分没跟上。</p>
+<h3>4.3 多轮之后</h3>
+<figure><img src="figs/2611.41455-fig4.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　横轴是 RSR 轮次，第 0 轮是初始检查点，之后三次更新。<b>（a）系统成功率</b>与<b>（b）OOD 成功率</b>都单调上升，π₀.₅ 从 32.8 和 15.2 到 82.8 和 66.8，GR00T 从 9.2 和 4.4 到 57.6 和 38.4。<b>（c）agent 依赖度</b>定义为需要至少一次接管的尝试占比，两条线都往下走，π₀.₅ 从 54.1 到 21.5，GR00T 从 61.2 到 45.3。成功率上去、依赖度下来，两个方向同时动才算数。</figcaption></figure>
+<p>三轮的数在附录表 S4，抄一遍方便对。</p>
+<div class="scroll"><table><thead><tr><th>底座</th><th>轮次</th><th>SR（%）</th><th>OOD SR（%）</th><th>接管率（%）</th></tr></thead><tbody><tr><td>π₀.₅</td><td>0</td><td>32.8</td><td>15.2</td><td>54.1</td></tr><tr><td>π₀.₅</td><td>1</td><td>56.0</td><td>31.6</td><td>42.3</td></tr><tr><td>π₀.₅</td><td>2</td><td>75.2</td><td>56.0</td><td>30.2</td></tr><tr><td>π₀.₅</td><td>3</td><td>82.8</td><td>66.8</td><td>21.5</td></tr><tr><td>GR00T</td><td>0</td><td>9.2</td><td>4.4</td><td>61.2</td></tr><tr><td>GR00T</td><td>1</td><td>25.2</td><td>13.2</td><td>55.2</td></tr><tr><td>GR00T</td><td>2</td><td>44.8</td><td>29.6</td><td>50.6</td></tr><tr><td>GR00T</td><td>3</td><td>57.6</td><td>38.4</td><td>45.3</td></tr></tbody></table></div>
+<p>π₀.₅ 这一列三轮里每轮涨 23、19、8 个百分点，<mark>边际在收窄</mark>。GR00T 每轮涨 16、20、13，还在爬。接管率下降的幅度也不一样，π₀.₅ 掉了 32.6 个百分点，GR00T 只掉 15.9 个百分点。弱底座上 agent 的活更难交出去，因为 VLA 学不会那么多。</p>
+<h3>4.4 失效点在哪，靠消融看</h3>
+<p><strong>蒸进去了多少。</strong> 表 2 的条件是同一个五任务、同一套评测条件。</p>
+<div class="scroll"><table><thead><tr><th>配置</th><th>外部 critic 与恢复</th><th>SR（%）</th><th>OOD SR（%）</th></tr></thead><tbody><tr><td>原始 VLA</td><td>关</td><td>32.8</td><td>15.2</td></tr><tr><td>原始 VLA</td><td>开</td><td>86.0</td><td>71.2</td></tr><tr><td><strong>蒸馏后的 VLA</strong></td><td><strong>关</strong></td><td><strong>79.2</strong></td><td><strong>64.4</strong></td></tr></tbody></table></div>
+<p>第二行是天花板，<mark>agent 全程在旁边兜着</mark>，86.0 与 71.2。第三行是把这套兜底关掉，只靠被蒸馏过的 VLA，79.2 与 64.4。相对第一行涨了 46.4 与 49.2 个百分点，相对天花板低 6.8 个百分点，两个指标上的差距一样大。</p>
+<p><mark>这 6.8 就是蒸馏的损耗</mark>。<u>接口写得好不好，量到底就是这 6.8 有多窄</u>。agent 现场判断带来的收益，有一部分搬不进权重。</p>
+<p><strong>经验从哪来。</strong> 表 3 拆数据来源，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>H</mi></msub></mrow></math> 人示教，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>S</mi></msub></mrow></math> 仿真，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>A</mi></msub></mrow></math> agent 采的真机。</p>
+<div class="scroll"><table><thead><tr><th>底座</th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>H</mi></msub></mrow></math></th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>S</mi></msub></mrow></math></th><th><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>A</mi></msub></mrow></math></th><th>SR（%）</th><th>OOD SR（%）</th></tr></thead><tbody><tr><td>π₀.₅</td><td>✓</td><td></td><td></td><td>32.8</td><td>15.2</td></tr><tr><td>π₀.₅</td><td>✓</td><td>✓</td><td></td><td>45.2</td><td>28.8</td></tr><tr><td>π₀.₅</td><td>✓</td><td></td><td>✓</td><td>80.0</td><td>62.0</td></tr><tr><td>π₀.₅</td><td>✓</td><td>✓</td><td>✓</td><td><strong>82.8</strong></td><td><strong>66.8</strong></td></tr><tr><td>GR00T</td><td>✓</td><td></td><td></td><td>9.2</td><td>4.4</td></tr><tr><td>GR00T</td><td>✓</td><td>✓</td><td></td><td>41.2</td><td>26.4</td></tr><tr><td>GR00T</td><td>✓</td><td></td><td>✓</td><td>49.6</td><td>26.4</td></tr><tr><td>GR00T</td><td>✓</td><td>✓</td><td>✓</td><td><strong>57.6</strong></td><td><strong>38.4</strong></td></tr></tbody></table></div>
+<p>π₀.₅ 上加仿真只值 12.4 和 13.6 个百分点，加真机值 47.2 和 46.8。GR00T 上反过来，加仿真值 32.0 和 22.0，加真机值 40.4 和 22.0。<mark>两个底座对这个问题的答案不一样</mark>，弱底座更需要仿真的广度，强底座更吃真机的精度。</p>
+<p>看最后两行的差。π₀.₅ 上仿真额外补 2.8 与 4.8 个百分点，GR00T 上补 8.0 与 12.0。仿真数据在真机数据已经到位之后还有余量，这是论文想说的那句话。</p>
+<p><strong>连续执行。</strong> 十任务串成一串，每套配置跑十次，过程分等于十跑十任务一百个格子里自主完成的占比。</p>
+<div class="scroll"><table><thead><tr><th>底座</th><th>初始（50 条）</th><th>初始（100 条）</th><th>Recova 适配</th><th>Zetta-RSR</th></tr></thead><tbody><tr><td>π₀.₅</td><td>12</td><td>23</td><td>75</td><td><strong>91</strong></td></tr><tr><td>GR00T</td><td>5</td><td>12</td><td>42</td><td><strong>55</strong></td></tr></tbody></table></div>
+<p>一百个格子，每格 0 或 1，所以分数的最小刻度就是 1 个百分点。91 分意味着十跑十任务里九成格子由系统自己完成。论文声明这个分不能倒推&quot;十件全做完的跑数&quot;，也不能倒推人工干预次数，因为同一跑里前面的失败不取消后面的得分。</p>
+<figure><img src="figs/2611.41455-fig3.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　（a）放笔的五个瞬间。先是 agent 调入口把位置对正，VLA 试抓后 critic 发现夹爪空，agent 重新对位再抓，控制权交回，VLA 放进笔筒并松开，出口检查确认笔在筒里。橙条是 agent 的控制段，蓝条是 VLA 的。（b）十任务序列的逐格结果，两列 A/B 是十跑里随机抽的两跑，右列是十跑均值。绿勾是自主成功，橙叉是失败，带黄点的绿格是人工干预后成功，后者不计分。图注声明（a）的纠正路径是示意，不是某一次实测的还原。</figcaption></figure>
+<p><strong>两种分数不能混。</strong> 图 4 报的是单个任务的成功率，五任务等权平均。图 3（b）报的是十任务序列里自主完成的格子占比，任务之间在时间上有依赖。前者问&quot;这件事做成的比例&quot;，后者问&quot;一串事里自己搞定了多少&quot;。91 分不等于十件事全做完的跑数，论文在附录 E.2 专门声明过这一点。</p>
+<p><strong>接口迁移。</strong> 图 5 那组数字前面已经引过。这里补一句方法上的意义，它固定了 VLA 权重，只让接口去学，所以量的纯粹是接口这一层的可迁移性，和策略能力无关。</p>
+<h3>4.5 双向的账</h3>
+<p>Recova 的优势场景要写清楚。GR00T 底座上扔垃圾那一格，Recova 是 40 与 28，Zetta-RSR 是 34 与 26，本文输 6 与 2 个百分点。同底座的充电耳机盒那一格，ID 打平在 66，OOD 是 48 对 52，本文再输 4 个百分点。五任务均值上本文赢，单格上并不全胜。</p>
+<p>本文的劣势场景在另一头，代价不在成功率上，在工序里。表 1 里 600 条人示教的初始 VLA 用 64 人时做到 68.4 与 46.8，Zetta-RSR 用 38 人时做到 82.8 与 66.8，又便宜又更准。这笔对比对本文有利，另外两项成本没有进那张表。第一项是蒸馏损耗，表 2 里 79.2 对 86.0，六个多百分点交出去，换的是运行时不依赖 agent。第二项是接口的固定成本，写接口、重标阈值、每轮重写，这些工时不在 38 与 39 里。</p>
+<blockquote><p>📌 <strong>控制视角</strong>　Recova 那条路把恢复通路常驻在系统里，省掉蒸馏这道有损耗的工序，代价是评测与部署都得带着 agent。Zetta-RSR 反过来，把辅助关掉去考策略。两边赌的东西不一样，一边赌外挂够稳，一边赌能学进去。所以本文的账要分两栏看，成功率与人时是一栏，摆脱 agent 依赖是另一栏，两栏不能合并成一个数。这套管线的经济性还有临界点。人示教的边际成本线性增长，自动采集的边际成本里有一块固定，接口要写要重标要重写。任务越多、坑越分散，固定那块摊得越薄。任务少的时候它摊不下来，这一条解释了论文为什么选十件事的长序列而不是单个任务。</p></blockquote>
+<p><strong>这节要你记住的是，蒸馏要交六点八个百分点，接管率才是硬账。</strong></p>
+<hr>
+<h2>五、局限</h2>
+<h3>人时账的口径只算了两块</h3>
+<p>论文在附录 C.3 写明，人时只包含初始采集与真机监督，仿真的准备与调试工时没有记录，被排除在外。原话是&quot;因此报告的范围由初始采集和记录在案的真机监督构成，而非系统开发的总工作量&quot;。<mark>这个口径下 38 与 39 只说明采集环节的省</mark>，不说明整套系统的成本。</p>
+<h3>示教等效小时不是省下来的劳动</h3>
+<p>附录 C.2 的原话是&quot;这是数据体量的归一化，不是实测的劳动节省&quot;，并补了一句 60 个示教等效小时不意味着 60 小时的真机录制，也不意味着三种数据来源的训练价值相等。摘要里&quot;6 小时换 48 小时&quot;用的正是这一列，读者需要自己把这句话翻回它原本的口径。</p>
+<h3>放大数据量这件事不是同体量真机对照</h3>
+<p>同一节还写明，64 对 38 或 39 的人时比较，以及 600 对 1500 的轨迹比较，都不是真机数据的同体量对照，因为后者那 1500 条里含 600 条仿真轨迹。这句话把表 1 那一列&quot;2.5 倍&quot;的性质限定得很死。</p>
+<h3>蒸馏只报了任务级分数</h3>
+<p>附录 D.2 声明，表 2 评的是蒸馏之后关掉外部辅助的执行效果，没有单独量化 critic 的预测准确率，也没有单独量化从单个失败状态出发的恢复成功率。所以 79.2 这个数不能拆出&quot;判得准&quot;和&quot;修得好&quot;各占多少。</p>
+<h3>过程分不可反推</h3>
+<p>附录 E.2 声明，这个分既不是最长连续成功前缀的长度，也不是十件全做完的跑数占比。论文还点明表里的聚合分数无法还原十件全做完的成功率、人工干预次数、每跑耗时、跑间差异，这些要原始记录才有。</p>
+<h3>同一套权重在不同时间窗会抖</h3>
+<p>附录 B.4 给了一个很实的数。同一个 π₀.₅ 基线、同样权重、同样推理设置，在两个实验组里的整体成功率分别是 24.0% 与 26.0%，差 2.0 个百分点。95% 置信区间是负 2.97 到正 6.94，跨零。论文的对策是所有比较都在组内做，跨组的绝对值不作数。</p>
+<h3>示意与实测分开</h3>
+<p>图 3 的图注两次注明，控制条与纠正路径是机制示意，不是某一次实测的还原，也不构成&quot;这次干预发生在被测量的 A/B 两跑里&quot;的证据。图 2 的图注同样注明源图为示意图。</p>
+<h3>数据来源消融的边界</h3>
+<p>附录 D.3 提醒，从训练数据里去掉 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>S</mi></msub></mrow></math> 不等于整条管线不用仿真，因为产生 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>A</mi></msub></mrow></math> 的采集器本身是在仿真里开发的。这个消融只管训练数据来源。</p>
+<h3>编者补充</h3>
+<p>下面几条论文未将其列为局限。</p>
+<p><strong>agent 的推理成本没进账。</strong> 人时只算初始采集与真机监督，agent 每次接管的模型推理属于算力支出，不在 38 与 39 里面。AutoRT 用基础模型组织真机数据采集，靠语言模型生成任务指令再派给机器人，它的账本里推理调用是主要开销之一。本文没有给它单独记账。</p>
+<p><strong>单平台单场景。</strong> 全部实验在 ARX Lift 上、十个家务任务、一个实验室环境里完成。跨本体、跨场景的迁移没有测。接口那一层理论上与本体无关，因为它写在相对位姿与抓握状态上，但这一点没有实验支撑。</p>
+<p><strong>6.8 个百分点的缺口说明蒸馏上限受接口质量约束。</strong> 表 2 里蒸馏后的 79.2 与外部辅助的 86.0 差 6.8，这个缺口的大小取决于接口字段写得够不够细。字段粗，critic 判不准，进数据集的纠正段就带偏。论文没有对接口粒度做敏感性分析。</p>
+<p><strong>接口每轮要重写，重写成本不在口径内。</strong> 论文说更新后要改接口、把已掌握的能力交回 VLA。这一步的人力和调试时间属于开发成本，附录 C.3 只声明了仿真准备工时未记录，接口维护这一项连提都没提。</p>
+<p><strong>这节要你记住的是，限都写在附录里，人时口径最需要打折。</strong></p>
+<hr>
+<h2>六、我的评价</h2>
+<p>做对的地方里，<strong>把&quot;能力边界&quot;当成一个显式对象来处理</strong>最值得学。多数自动采集工作把边界当成成功率的副产品，跑一轮看数字涨没涨。这篇不这么干，它逼系统在每一轮回答&quot;哪些状态现在能自己干、哪些还要人接&quot;，答案直接决定下一轮采什么。这个中间产物让整条管线可检查，也让消融实验能落到具体一格上。</p>
+<p><strong>表 2 那个设计是全文的关节。</strong> 三种配置把&quot;外部辅助的收益&quot;和&quot;蒸进权重的收益&quot;拆开了，关掉辅助还有 79.2 与 64.4，相对原始模型涨 46.4 与 49.2。没有这一格，整篇就只是一个 agent 帮忙刷成功率的系统，谈不上蒸馏。</p>
+<p><strong>两个底座一起跑也是对的。</strong> π₀.₅ 起点强、GR00T 起点弱，绝对成功率的涨幅倒是接近，50.0 与 48.4 个百分点。差别落在接管率上，一个降 32.6 个百分点，一个只降 15.9，差一倍。这种差别恰好是结论的边界条件，单底座做不出来。</p>
+<p>存疑的地方有几处。</p>
+<p>摘要里那两个百分点数混了两种口径。OOD 的 51.6 是 π₀.₅ 单底座从第 0 轮到第 3 轮的差，66.8 减 15.2。接管率的 24.3 则是两个底座的平均，π₀.₅ 降 32.6、GR00T 降 15.9，平均 24.25。两个数并排放，读者容易以为它们同源。我按表 S4 算了一遍才对上，建议作者在摘要里点明。</p>
+<p>表 3 与附录表 S6 有一格对不上。<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>H</mi></msub><mo>&#x0002B;</mo><msub><mi>D</mi><mi>A</mi></msub></mrow></math> 那一行，π₀.₅ 的系统成功率在正文表 3 里是 80.0，在表 S6 里是 70.0，OOD 都是 62.0。表 S9 第一组里 H 比 S 比 R 取 1 比 0 比 3 的那行也是 80.0，所以 70.0 更像是笔误。这类不一致在拼装多版表格时很容易出，但 80.0 与 70.0 会影响&quot;真机数据加仿真数据&quot;这个结论的幅度。</p>
+<p>&quot;6 小时换 48 小时&quot;这个说法用起来方便，代价是把两列不同性质的东西相减。6 小时是监督时长，一个人看四台机器；48 小时是体量折算，1200 条乘 0.04。中间没有共同单位。论文正文与附录都交代了口径，问题出在摘要那句话太顺口。</p>
+<p>还有一个我关心的点。两个底座最终停在 82.8 与 57.6，中间隔 25 个百分点，而两个底座用的是同一套接口和同一套采集流程。这个差距说明当前阶段决定上限的主要还是底座本身，管线负责把底座往上抬一截。抬的幅度不小，但没到能弥合底座差距的程度。</p>
+<p>论文想去的方向倒是清楚，让接口自己长出来。现在接口是 agent 在仿真里手动写控制器、手动填字段，人的判断还在里面。真要做到&quot;自治&quot;，这一层也得自动化。论文没有明说这一步，但从它反复强调的&quot;接口每轮重写&quot;能看出这条路往哪儿走。</p>
+<p><strong>这节要你记住的是，机制立得住，摘要口径与一处表格数字需要打折看。</strong></p>
+<hr>
+<h2>七、可以接着做什么</h2>
+<h3>1. 把&quot;可观测&quot;从人工清单变成可检验的判据</h3>
+<p>现在接口字段能不能用，靠 agent 在仿真里试出来、再到真机上调阈值。可以把它做成一个两域一致性检验。对每个候选字段，量它在仿真和真机上的分布，要求两个分布的重叠度超过一个阈值才允许进接口。这样接口的合法性就有了可复核的标准，不用每轮凭经验重写。</p>
+<p>控制里这套思路是现成的，传感器选型时先看可观性与可分辨性。搬到这儿，可观性的对象从状态量变成了&quot;技能入口条件&quot;。</p>
+<h3>2. 给入口条件加上不确定度</h3>
+<p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>E</mi><mi>s</mi></msub></mrow></math> 现在是硬条件，满足就进、不满足就调。真实情况是边缘地带，进入之后失手概率从 5% 爬到 40%，硬阈值只能二选一。</p>
+<p>一种改法是把入口写成一个概率门槛，接管与否变成一个序贯检验问题。累积证据判断&quot;这一段还能不能让它自己走&quot;，证据不足先挂起等一拍。这样能把接管次数压下来，代价是要多一个在线估计器。</p>
+<h3>3. 给 agent 的推理记账</h3>
+<p>人时账里没有 agent 的成本，这让&quot;少用 26 人时&quot;这个结论缺一半。可以把每次接管的模型调用、时延、token 都记下来，折成等效成本，和人工时放在一张表里。有了这个表，才能回答&quot;哪些接管值得让 agent 做、哪些不如直接雇人示教&quot;。</p>
+<h3>4. 蒸馏目标换成带权的行为克隆</h3>
+<p>式 (4) 对所有三元组等权。恢复段的动作比正常执行段值钱得多，一个失败状态可能只出现一次。按状态稀有度给权重，或者把失败段当作负样本做对比学习，应该能让同样的轨迹产出更多能力。这一条最容易验证，改损失函数就行，成本最低。</p>
+<p><strong>这节要你记住的是，往下走的关键是把接口本身也变成可学的对象。</strong></p>
+<div class="fine">上面四条都是读完文章之后的即时联想，我没有做实验，也没有查证过是否已有人在做。<strong>只当选题线索看，不要当结论用。</strong></div>
+<hr>
+<h2>名词速查</h2>
+<div class="scroll"><table><thead><tr><th>词</th><th>一句话解释</th></tr></thead><tbody><tr><td><strong>VLA</strong></td><td>视觉语言动作模型，输入画面和指令，直接输出机器人动作的端到端策略</td></tr><tr><td><strong>策略</strong></td><td>从观测到动作的那个映射函数，控制里叫控制器，学习里叫策略</td></tr><tr><td><strong>行为克隆</strong></td><td>拿示范的观测动作对做监督学习，让模型复现示范动作</td></tr><tr><td><strong>动作块</strong></td><td>一次预测若干步动作，执行其中一部分再重新看画面</td></tr><tr><td><strong>遥操作</strong></td><td>人通过手柄或外骨骼直接操控机器人，同时录下数据</td></tr><tr><td><strong>agent</strong></td><td>这里指能看图、能推理、能写控制代码的大模型程序，充当高层判断者</td></tr><tr><td><strong>接口</strong></td><td>每个技能的四个字段，入口、出口、失败判据、恢复动作</td></tr><tr><td><strong>manifest</strong></td><td>一份量清单，列出仿真与真机都能直接测量或估计的状态量</td></tr><tr><td><strong>接管</strong></td><td>agent 从 VLA 手里拿过控制权，执行完再还回去</td></tr><tr><td><strong>Reset</strong></td><td>把场景摆回初始状态，让同一任务可以再采一遍，与恢复不同</td></tr><tr><td><strong>恢复</strong></td><td>执行中修状态，不动场景，把 VLA 拉回一个合法的再入口</td></tr><tr><td><strong>OOD</strong></td><td>分布外，指位置朝向、光照背景等训练与调参时都没见过的条件</td></tr><tr><td><strong>蒸馏</strong></td><td>把外部辅助带来的能力搬进模型权重，评测时不再依赖辅助</td></tr><tr><td><strong>宏平均</strong></td><td>每个任务先算自己的成功率，再对任务等权平均</td></tr><tr><td><strong>过程分</strong></td><td>十跑十任务的格子里自主完成的占比，人工干预后成功不计分</td></tr><tr><td><strong>示教等效小时</strong></td><td>用示教平均时长折算的数据体量，不是劳动时间</td></tr><tr><td><strong>π₀.₅</strong></td><td>Physical Intelligence 的开源 VLA，动作头多步去噪，本文一个底座</td></tr><tr><td><strong>GR00T</strong></td><td>NVIDIA 的 3B 人形基础模型，动作头四步去噪，本文另一个底座</td></tr><tr><td><strong>Recova</strong></td><td>在数字孪生里分别练任务与恢复行为的工作，本文的主要对照</td></tr><tr><td><strong>数字孪生</strong></td><td>与真机对应的仿真副本，用来反复试又不动真机</td></tr></tbody></table></div>
+<h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2610.03434.html">给客服 agent 划一条功能边界，让它在越界时自己收手</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul>
+<a class="paperlink" href="https://arxiv.org/abs/2611.41455" target="_blank" rel="noopener">
+  查看论文原文 · 下载 PDF（arXiv:2611.41455） →</a>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
+</div></body></html>

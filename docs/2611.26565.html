@@ -7,8 +7,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="alternate" type="application/atom+xml" title="CtrlView" href="feed.xml">
-<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261123191622"></head><body>
-<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.26565.html?force=20261123191622" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
+<link rel="stylesheet" href="assets/app.cbe0c779.css?v=20261214192927"></head><body>
+<nav class="bar"><div class="inner"><a class="brand" href="index.html">CtrlView</a><a href="index.html" class="">首页</a><a href="columns.html" class="">栏目</a><a href="topics.html" class="">主题</a><a href="glossary.html" class="">术语表</a><a href="search.html" class="">搜索</a><a href="history.html" class="">历史</a><a href="archive.html" class="">全部文章</a><a href="2611.26565.html?force=20261214192927" title="绕过 CDN 缓存，重新拉取本页">↻ 强制刷新</a></div></nav>
 <div class="wrap">
 <header class="top">
 <div class="kicker">具身智能与 VLA · 论文精读</div>
@@ -50,13 +50,13 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <hr>
 <h2>二、总体结构</h2>
 <p>管线分四段（图 3）。环境构建从资产库里检索出这次要用的目标物体、目标开口和场景，拼成一个新任务。域随机化在视觉、轨迹、物理三处加扰动。轨迹生成分三步，出抓取、出接近、出抛掷，抛掷失败就改偏置重解。存储把成功的 episode 写成 LeRobot 与 HDF5 两份。</p>
-<figure><img src="figs/2611.26565-fig3.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　四段单向推进。左上角从资产库检索目标物体、目标开口与场景，拼出一个新任务；右上角在视觉、轨迹、物理三处加扰动；右下角是轨迹生成的三步，GraspGen-X 出抓取、cuRobo 出接近、SLSQP 从起始关节状态 (q₀, q̇₀)、物体属性 (m, CoM, µ) 与目标点 p* 解出抛掷轨迹 q(t)；左下角把成功的 episode 写成 LeRobot 格式。步骤 2 与 3 之间那个环形箭头是唯一有回路的地方，抛掷没进就回去改瞄准偏置重解。</figcaption></figure>
+<figure><img src="figs/2611.26565-fig3.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 3</b>　四段单向推进。左上角从资产库检索目标物体、目标开口与场景，拼出一个新任务；右上角在视觉、轨迹、物理三处加扰动；右下角是轨迹生成的三步，GraspGen-X 出抓取、cuRobo 出接近、SLSQP 从起始关节状态 (q₀, q̇₀)、物体属性 (m, CoM, µ) 与目标点 p* 解出抛掷轨迹 q(t)；左下角把成功的 episode 写成 LeRobot 格式。步骤 2 与 3 之间那个环形箭头是唯一有回路的地方，抛掷没进就回去改瞄准偏置重解。</figcaption></figure>
 <p>下表把四段展开成八行，每一行标出这一步的输入、谁在做、输出是什么、正文哪一节讲它。</p>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>输入</th><th>谁在做</th><th>输出</th><th>论文小节</th></tr></thead><tbody><tr><td>环境构建</td><td>任务模板加资产库</td><td>检索式采样</td><td>目标物体、目标开口、场景、UR5e 本体</td><td>3.2.1</td></tr><tr><td>域随机化</td><td>一套已搭好的任务</td><td>采样器</td><td>相机与光照扰动、抓取与物体位姿、质量与重心与摩擦</td><td>3.2.2</td></tr><tr><td>抓取生成</td><td>物体摆放位姿加 64 个候选</td><td>GraspGen-X 加碰撞剔除</td><td>一个抓取位姿</td><td>3.2.3</td></tr><tr><td>运动规划</td><td>场景点云加抓取位姿</td><td>cuRobo</td><td>接近、抓、抬的无碰撞轨迹</td><td>3.2.3</td></tr><tr><td>抛掷优化</td><td>起始关节状态 m CoM µ p*</td><td>SLSQP</td><td>q(t) q_r q̇_r T τ</td><td>3.2.3</td></tr><tr><td>闭环修正</td><td>实测释放状态</td><td>偏置更新加重规划</td><td>新的水平瞄准偏置 δ</td><td>3.2.3</td></tr><tr><td>存储</td><td>一次成功的 episode</td><td>LeRobot 加 HDF5</td><td>语言指令、三视角 RGB、本体状态、动作、2 秒力/力矩窗</td><td>3.2.4</td></tr><tr><td>评测</td><td>一个任务加一个策略</td><td>50 次 rollout</td><td>成功率</td><td>4.1</td></tr></tbody></table></div>
 <p><mark>唯一有回路的地方在抛掷那一步</mark>。其余环节都是单向的，一次采样定死，不回头改。一条轨迹要么从抓取到落筐全部走通，要么整条丢掉。</p>
 <p>九宫格是 3 类物体乘 3 类目标。物体里均匀占 31.8%，不规则占 39.2%，动态占 29.0%。目标里静止单筐占 31.76%，静止多筐占 29.77%，移动单筐占 38.47%。资产 107 件，20 件目标开口，46 件均匀物体，37 件不规则物体，4 件动态物体，来自 RoboCasa、RoboTwin 2.0 与 Objaverse-XL 三个来源。场景是 100 个 RoboCasa 厨房，物体旁边还撒了干扰物。</p>
 <p>场景资产带细粒度的可操作区域标注，摆物体时按这些区域挑位置。这一步决定了任务看起来像有人在那儿生活，还是把东西随手丢在桌上。</p>
-<figure><img src="figs/2611.26565-fig2.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　内环是物体类型，外环是目标类型。均匀物体 31.8%，不规则 39.2%，动态 29.0%；静止单筐、静止多筐、移动单筐分别是 31.76%、29.77%、38.47%。九格从 5.79% 到 14.14%。均匀与不规则两类摊得比较平，动态物体偏向移动单筐那一格 14.05%，它的静止单筐只有 5.79%。</figcaption></figure>
+<figure><img src="figs/2611.26565-fig2.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 2</b>　内环是物体类型，外环是目标类型。均匀物体 31.8%，不规则 39.2%，动态 29.0%；静止单筐、静止多筐、移动单筐分别是 31.76%、29.77%、38.47%。九格从 5.79% 到 14.14%。均匀与不规则两类摊得比较平，动态物体偏向移动单筐那一格 14.05%，它的静止单筐只有 5.79%。</figcaption></figure>
 <p>资产按类别等量采样，所以 4 件动态物体摊到了 29.0% 的 episode。读表 1 里动态那一行时，要把这一点带上，它衡量的是一个小资产库上的重复采样。</p>
 <p>这节要你记住的是，四段单向管线，唯一的回环在抛掷失败之后。</p>
 <hr>
@@ -74,9 +74,9 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <h3>3.4 抛掷轨迹怎么解出来</h3>
 <p>这一步是全文唯一有完整数学的地方。决策变量 14 个，释放关节角 q_r 六个，释放关节速度 q̇_r 六个，抛掷时长 T，飞行时长 τ。算式是 6 + 6 + 1 + 1 = 14。</p>
 <p>运动参数化让 14 个变量定死整条轨迹。每个关节按五次多项式走，起点给位置与速度，释放点给位置与速度，两端加速度为零，六个条件定六个系数，多项式没有剩余自由。这一点把一条连续曲线压成了 14 个数。</p>
-<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D429;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x1D42A;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x1D42F;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x1D42A;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msub><mover><mrow><mi>&#x1D42A;</mi></mrow><mo>&#x002D9;</mo></mover><mi>r</mi></msub></mrow></math></math></div>
+<div class="eq"><span class="eqn">(1)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D429;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x1D42A;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>&#x1D42F;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>J</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x1D42A;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo><mspace width="0.167em" /><msub><mover><mrow><mi>&#x1D42A;</mi></mrow><mo>&#x002D9;</mo></mover><mi>r</mi></msub></mrow></math></div>
 <p>f 是正运动学，把关节角换成末端位置。J 是雅可比，把关节速度换成笛卡尔速度。这两样一起给出松手瞬间物体的位置与速度。飞行过程按无阻力的抛体处理，g 是重力加速度。</p>
-<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D429;</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mi>&#x003C4;</mi><mspace width="0.167em" /><msub><mi>&#x1D42F;</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mspace width="0.167em" /><mi>&#x1D420;</mi><mspace width="0.167em" /><msup><mi>&#x003C4;</mi><mrow><mn>2</mn></mrow></msup><mo>&#x0003D;</mo><msub><mi>&#x1D429;</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo>&#x0002B;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B4;</mi><mi>x</mi></msub><mo>&#x0002C;</mo><msub><mi>&#x003B4;</mi><mi>y</mi></msub><mo>&#x0002C;</mo><mn>0</mn><msup><mo stretchy="false">&#x00029;</mo><mrow><mi>&#x1D5B3;</mi></mrow></msup></mrow></math></math></div>
+<div class="eq"><span class="eqn">(2)</span><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>&#x1D429;</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mi>&#x003C4;</mi><mspace width="0.167em" /><msub><mi>&#x1D42F;</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mstyle displaystyle="false" scriptlevel="0"><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mstyle><mspace width="0.167em" /><mi>&#x1D420;</mi><mspace width="0.167em" /><msup><mi>&#x003C4;</mi><mrow><mn>2</mn></mrow></msup><mo>&#x0003D;</mo><msub><mi>&#x1D429;</mi><mrow><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>T</mi><mo>&#x0002B;</mo><mi>&#x003C4;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003B4;</mi><mi>x</mi></msub><mo>&#x0002C;</mo><msub><mi>&#x003B4;</mi><mi>y</mi></msub><mo>&#x0002C;</mo><mn>0</mn><msup><mo stretchy="false">&#x00029;</mo><mrow><mi>&#x1D5B3;</mi></mrow></msup></mrow></math></div>
 <p>式 (2) 说的事很直白。松手时的位置，加上飞行时间里的位移，要落在目标开口在那一刻的位置上。位移是初速乘时间加半个重力乘时间平方。<mark>p_dst(T+τ) 取的是到达时刻的开口位置</mark>，所以移动目标也被同一个式子覆盖。δ 是水平瞄准偏置，起始取 0。</p>
 <p>未知数与方程的账要记清。<mark>等式只有 3 个，就是式 (2) 的 xyz 三个分量</mark>。14 减 3 还剩 11 个自由度，靠两样东西挑解。一样是代价函数，取关节速度、关节加速度、总时长的加权和。另一样是不等式约束，含关节限位、速度限位、力矩限位、抛掷过程中不碰桌面、入筐方向朝下。所以这解不唯一，是一个带约束的最小代价问题。</p>
 <p>把这份账写成表更清楚。</p>
@@ -84,12 +84,12 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <p>这张表里最该看的是最后两行。式 (2) 三个分量里，全部信息都来自目标开口的位置。起始关节状态给的是 12 个边界值，属于已知量，不进等式。质量、重心、摩擦是参数，不改方程个数，它们改的是动力学与末端速度的对应关系。要让式 (2) 有解，最少需要 3 个落点分量，余下 11 个自由度由代价与限位定。</p>
 <p>入筐方向朝下那一条约束的意思是，物体到达开口时竖直速度朝下，是掉进去的，不是擦着边沿飞过去。这一条把「进了」与「擦过去了」在几何上分开。</p>
 <p>求解器是 SLSQP，初值取逆运动学解。接受判据有两条，式 (2) 的残差不超过 3 mm，并且每个物理步上的全部约束都成立。</p>
-<figure><img src="figs/2611.26565-svg-throw.svg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）侧视图。左端是机械臂，右虚线是可达集边界，筐在边界之外。棕色曲线是松手之后的自由飞行段，它只有一个外力，重力。松手点 p_r 与松手速度 v_r 选在 t = T，到达时刻是 T + τ。式 (2) 要求的是抛物线右端落在 p_dst(T + τ) 上，也就是筐在到达那一刻所在的位置，不是解算开始时所在的位置。颜色只区分阶段，蓝色是机械臂仍在控制的一段，棕色是控制权已经交出去的一段。</figcaption></figure>
+<figure><img src="figs/2611.26565-svg-throw.svg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>示意图 A</b>　（编者绘制）侧视图。左端是机械臂，右虚线是可达集边界，筐在边界之外。棕色曲线是松手之后的自由飞行段，它只有一个外力，重力。松手点 p_r 与松手速度 v_r 选在 t = T，到达时刻是 T + τ。式 (2) 要求的是抛物线右端落在 p_dst(T + τ) 上，也就是筐在到达那一刻所在的位置，不是解算开始时所在的位置。颜色只区分阶段，蓝色是机械臂仍在控制的一段，棕色是控制权已经交出去的一段。</figcaption></figure>
 <p>初值、驱动、兜底这三件都齐。初值来自逆运动学。驱动残差是式 (2) 的三轴偏差。兜底是五次多项式参数化把搜索空间从一整条连续曲线压到 14 个数，再加代价项与限位把剩下 11 个自由度收住。</p>
 <p>δ 在解算里当常数用。原文写它起始为零，落点偏了才在下一轮更新，更新完重新规划。读起来是每轮解算把它当常数带进去。</p>
 <h3>3.5 计划与执行对不上，以及那个 0.5</h3>
 <p>计划与执行对不上，原因论文列了三条。载荷质量与重心带来的跟踪误差，摩擦引起的夹持滑移，释放延迟。这三条都不在优化器的建模范围里，执行出来的释放状态与解出来的自然不一样。另外夹爪开合按控制时钟对齐，不是按轨迹的连续时间对齐，这一层离散不在优化器的模型里。</p>
-<p>处理办法是一个外环。根据实测的释放状态，预测这次落点会偏多少，记作水平误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D41E;</mi><mi>k</mi></msub></mrow></math></math>，然后按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mi>&#x003B4;</mi><mi>k</mi></msub><mo>&#x02212;</mo><mn>0.5</mn><mspace width="0.167em" /><msub><mi>&#x1D41E;</mi><mi>k</mi></msub></mrow></math></math> 改瞄准偏置，重解一遍。原文把这个式子写在正文里，没有单独编号。</p>
+<p>处理办法是一个外环。根据实测的释放状态，预测这次落点会偏多少，记作水平误差 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x1D41E;</mi><mi>k</mi></msub></mrow></math>，然后按 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003B4;</mi><mrow><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><msub><mi>&#x003B4;</mi><mi>k</mi></msub><mo>&#x02212;</mo><mn>0.5</mn><mspace width="0.167em" /><msub><mi>&#x1D41E;</mi><mi>k</mi></msub></mrow></math> 改瞄准偏置，重解一遍。原文把这个式子写在正文里，没有单独编号。</p>
 <p><mark>系数 0.5 的意思是每次只修一半</mark>。修一半的好处是不会被单次预测误差带跑，代价是多迭代几轮。若某一轮解不出可行抛掷，就重新采样抓取位姿，从抓取重来。</p>
 <pre class="flow"><code>对每个采样到的任务:
     从 64 个候选里抽一个抓取位姿 g
@@ -131,7 +131,7 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <p>这道实验也把这套路线的账摆出来了。多样性高，分数贴近零，两家的差别在 50 次试验里分不开。多样性低，分数可读，泛化问题又被盖住。RoboSPA 那 527K 条轨迹只评 250 条的做法，是后一种账的极端版本。</p>
 <h3>4.4 真值物理量</h3>
 <p>这条实验最直接。把每个物体的真值质量、重心、摩擦拿出来，拼在本体状态嵌入后面一起喂给策略。</p>
-<figure><img src="figs/2611.26565-fig4.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　灰柱是原样，橙柱是拼上真值物理量。DynamicVLA 两柱都是 0，GR00T N1.7 从 6% 到 12.5%，ForceVLA 从 10% 到 24%。纵轴是成功率，单位是百分比，50 次试验。注意柱上的数是成功率本身，不是增量。</figcaption></figure>
+<figure><img src="figs/2611.26565-fig4.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 4</b>　灰柱是原样，橙柱是拼上真值物理量。DynamicVLA 两柱都是 0，GR00T N1.7 从 6% 到 12.5%，ForceVLA 从 10% 到 24%。纵轴是成功率，单位是百分比，50 次试验。注意柱上的数是成功率本身，不是增量。</figcaption></figure>
 <p>结果三条。DynamicVLA 一点没动，喂不喂都是 0。GR00T 从 6% 到 12.5%。ForceVLA 从 10% 到 24%。摘要把这件事概括成「大致翻倍」，按图上柱值算，两个能动的模型各翻了一倍上下。</p>
 <p>这条实验给「物理盲」一个可检验的说法。<mark>真值物理量等于人工补上了那个不可观测量</mark>，补上之后分数上去，与「缺的就是这个量」这个假设一致。DynamicVLA 不动，容量不够的模型给它真值也用不上。</p>
 <h3>4.5 换本体，换到人形</h3>
@@ -153,7 +153,7 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <p>绝对值不可横向比。同一件事在仿真里是 2.4%，在人形上是 8.7%，在真机上是 51.3%。拉开差距的是场景复杂度与示教量，不是模型本身。把这三个数并排做成柱状图，读者会以为真机比仿真强二十倍。</p>
 <h3>4.8 失败落在哪一段</h3>
 <p>每条失败的 rollout 按操作阶段归到四类。无效接近是手臂根本没往物体去。接近姿态错是到了但姿势抓不了。抓取错是合爪没夹住或者抛之前掉了。抛掷错是扔出去了没进。</p>
-<figure><img src="figs/2611.26565-fig7.jpg?v=20261123191622" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　左边按模型拆，右边是三个模型的合计。抓取错 38.5%，无效接近 28.8%，接近姿态错 22.0%，抛掷错 10.6%，合计有 89% 的失败发生在抛掷之前。DynamicVLA 的无效接近与接近姿态错合起来占它自身失败的 64.2%，抛掷错只有 3.4%，原因是它很少走到抛掷那一步。</figcaption></figure>
+<figure><img src="figs/2611.26565-fig7.jpg?v=20261214192927" alt="论文插图" loading="lazy" decoding="async"><figcaption><b>图 7</b>　左边按模型拆，右边是三个模型的合计。抓取错 38.5%，无效接近 28.8%，接近姿态错 22.0%，抛掷错 10.6%，合计有 89% 的失败发生在抛掷之前。DynamicVLA 的无效接近与接近姿态错合起来占它自身失败的 64.2%，抛掷错只有 3.4%，原因是它很少走到抛掷那一步。</figcaption></figure>
 <p><mark>89% 的失败在抛掷之前</mark>。抓取错 38.5%，无效接近 28.8%，接近姿态错 22.0%，抛掷错 10.6%。</p>
 <p>抛掷错只有 10.6%，不能读成抛掷做得好。DynamicVLA 抛掷错只有 3.4%，原因写在它的分布里，前两段占了 64.2%，它很少走到抛掷那一步。</p>
 <p>三个模型的失效位置也不一样。GR00T 与 ForceVLA 能更可靠地走到物体跟前，主要栽在抓取，分别是 44.8% 与 38.4%。DynamicVLA 栽得更早，无效接近与接近姿态错合起来 64.2%。</p>
@@ -210,5 +210,5 @@ arXiv:2611.26565 · 2026-11-23 · 精读约 26 分钟</div>
 <h2>相关</h2><p style="color:var(--ink2);font-size:14px">站上已有的精读</p><ul><li><a href="2611.15802.html">手上一把和 2F-85 同构的剪式夹爪，接触之后靠一个阻挡机构把力挡回手上</a><span style="color:var(--ink3);font-size:13px">　正文提及</span></li></ul><p style="color:var(--ink2);font-size:14px">最接近的几项工作</p><ul><li>RoboTwin 2.0<span style="color:var(--ink3);font-size:13px">　同为自动数据生成器加基准，但它的随机化落在视觉与场景，物体物理量不随机，也没有工作空间外的投送</span></li><li><a href="https://arxiv.org/abs/2601.22153" target="_blank" rel="noopener">DynamicVLA</a><span style="color:var(--ink3);font-size:13px">　arXiv:2601.22153　同属动态操作评测，但评的是对运动目标的跟踪精度，物理量固定且可被视觉反馈吸收，失败无法归因到物理估计</span></li><li>RoboSPA<span style="color:var(--ink3);font-size:13px">　同问 VLA 能否越出简单场景，它扩的是场景复杂度与长时程，物理属性不随机，且每任务只评 250 条</span></li></ul>
 <a class="paperlink" href="https://arxiv.org/abs/2611.26565" target="_blank" rel="noopener">
   查看论文原文 · 下载 PDF（arXiv:2611.26565） →</a>
-<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-11-23 19:16</footer>
+<footer>CtrlView · 每周论文推荐<br>本页构建于 2026-12-14 19:29</footer>
 </div></body></html>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 460" width="980" height="460" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+  <rect width="980" height="460" fill="#ffffff"/>
+
+  <text x="28" y="34" font-size="19" font-weight="700" fill="#1c2530">两条路都在让训练分布盖住真机观测，方向相反</text>
+  <text x="28" y="58" font-size="13" fill="#3d4a58">横条表示这一类深度观测落在什么位置，横轴向右表示深度图越脏</text>
+
+  <!-- ================= LEFT ================= -->
+  <g transform="translate(20,0)">
+    <text x="8" y="96" font-size="15" font-weight="700" fill="#8a4a12">(a) 域随机化把训练的一侧撑开</text>
+
+    <!-- row 1 -->
+    <text x="8" y="136" font-size="12.5" fill="#3d4a58">仿真训练深度</text>
+    <rect x="150" y="122" width="92" height="20" rx="4" fill="#4a7fb5"/>
+    <text x="250" y="137" font-size="11.5" fill="#2c5c86">解析投射</text>
+
+    <!-- row 2 -->
+    <text x="8" y="196" font-size="12.5" fill="#3d4a58">加噪加洞之后</text>
+    <rect x="150" y="182" width="266" height="20" rx="4" fill="#4a7fb5" opacity="0.28" stroke="#4a7fb5" stroke-width="1.3" stroke-dasharray="6 4"/>
+    <text x="164" y="197" font-size="11.5" fill="#2c5c86">同一批权重被撑宽</text>
+    <line x1="196" y1="144" x2="196" y2="180" stroke="#7a8794" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <text x="204" y="168" font-size="11" fill="#7a8794">随机加</text>
+
+    <!-- row 3 -->
+    <text x="8" y="256" font-size="12.5" fill="#3d4a58">真机原始深度</text>
+    <rect x="212" y="242" width="204" height="20" rx="4" fill="#d98032"/>
+    <text x="220" y="257" font-size="11.5" fill="#ffffff">本来就落在里面</text>
+    <path d="M 300 262 v 26 h -110" stroke="#8a4a12" stroke-width="1.1" fill="none" stroke-dasharray="3 3"/>
+    <text x="196" y="302" font-size="11" fill="#8a4a12">训练时就把这段差异吸收掉了</text>
+
+    <!-- axis -->
+    <line x1="150" y1="322" x2="440" y2="322" stroke="#1c2530" stroke-width="1.5"/>
+    <path d="M 440 322 l -10 -5 v 10 z" fill="#1c2530"/>
+    <text x="150" y="342" font-size="11.5" fill="#7a8794">干净</text>
+    <text x="392" y="342" font-size="11.5" fill="#7a8794">脏</text>
+
+    <text x="8" y="382" font-size="12.5" fill="#3d4a58">代价落在策略身上。观测越糊，动作越保守，</text>
+    <text x="8" y="404" font-size="12.5" fill="#3d4a58">遇到能过的地形也不敢过。</text>
+  </g>
+
+  <line x1="484" y1="84" x2="484" y2="412" stroke="#d5dde5" stroke-width="1.2" stroke-dasharray="5 5"/>
+
+  <!-- ================= RIGHT ================= -->
+  <g transform="translate(510,0)">
+    <text x="8" y="96" font-size="15" font-weight="700" fill="#1f5e57">(b) 本文把真机的一侧收回干净区</text>
+
+    <!-- row 1 -->
+    <text x="8" y="136" font-size="12.5" fill="#3d4a58">仿真训练深度</text>
+    <rect x="150" y="122" width="92" height="20" rx="4" fill="#4a7fb5"/>
+    <rect x="146" y="118" width="100" height="28" rx="6" fill="none" stroke="#1f5e57" stroke-width="2"/>
+    <text x="252" y="137" font-size="11.5" fill="#1f5e57">只有这一格</text>
+
+    <!-- row 3 -->
+    <text x="8" y="256" font-size="12.5" fill="#3d4a58">真机原始深度</text>
+    <rect x="268" y="242" width="148" height="20" rx="4" fill="#d98032"/>
+    <text x="276" y="257" font-size="11.5" fill="#ffffff">直接递进去对不上</text>
+
+    <!-- LAS2 arrow -->
+    <path d="M 286 240 C 268 212, 226 196, 206 152" stroke="#1f5e57" stroke-width="2.2" fill="none"/>
+    <path d="M 206 152 l 5 10 l 11 -5 z" fill="#1f5e57"/>
+    <text x="8" y="184" font-size="11.5" fill="#1f5e57">LAS2 重算视差</text>
+    <text x="8" y="202" font-size="11.5" fill="#1f5e57">换回米制深度</text>
+
+    <!-- axis -->
+    <line x1="150" y1="322" x2="440" y2="322" stroke="#1c2530" stroke-width="1.5"/>
+    <path d="M 440 322 l -10 -5 v 10 z" fill="#1c2530"/>
+    <text x="150" y="342" font-size="11.5" fill="#7a8794">干净</text>
+    <text x="392" y="342" font-size="11.5" fill="#7a8794">脏</text>
+
+    <text x="8" y="382" font-size="12.5" fill="#3d4a58">代价落在系统里。多一个学习模块，多一份标定，</text>
+    <text x="8" y="404" font-size="12.5" fill="#3d4a58">失手的场合也绑在它身上。</text>
+  </g>
+
+  <rect x="20" y="424" width="940" height="28" rx="5" fill="#f3f7fa" stroke="#d5dde5" stroke-width="1"/>
+  <text x="34" y="443" font-size="12" fill="#3d4a58">论文对 (a) 的描述是策略变保守，对 (b) 的描述是不需要深度噪声增强、不需要真机微调。</text>
+</svg>

@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 500" width="660" height="500" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .t{fill:#1b1b1f;font-size:13px}
+    .m{fill:#6b6b78;font-size:11.5px}
+    .a{fill:#2d5f8a;font-size:13px;font-weight:700}
+    .box{fill:#faf9f7;stroke:#ddd9d2;stroke-width:1.5}
+    .wbox{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.8}
+    .gbox{fill:#f4f1ea;stroke:#cfc8b8;stroke-width:1.5;stroke-dasharray:5 4}
+    .arr{stroke:#c2beb6;stroke-width:1.6;fill:none;marker-end:url(#ah)}
+    .arrb{stroke:#5d8ab0;stroke-width:1.8;fill:none;marker-end:url(#ahb)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c2beb6"/>
+    </marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5d8ab0"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="20" y="26">一次决策劈成两半，只有右半边进学习层</text>
+
+  <!-- 第一层：决策分解 -->
+  <rect class="gbox" x="20" y="46" width="290" height="84" rx="8"/>
+  <text class="m" x="165" y="68" text-anchor="middle">不驱动状态转移的那一半</text>
+  <text class="a" x="165" y="92" text-anchor="middle" fill="#6f695c">δ⁰ₜ　供电、相角、潮流、电量</text>
+  <text class="m" x="165" y="114" text-anchor="middle">只出现在 c⁰ₜ 里，不进 f_t</text>
+
+  <rect class="wbox" x="330" y="46" width="290" height="84" rx="8"/>
+  <text class="m" x="475" y="68" text-anchor="middle">驱动状态转移的那一半</text>
+  <text class="a" x="475" y="92" text-anchor="middle">uₜ　抢修向量 rₜ</text>
+  <text class="m" x="475" y="114" text-anchor="middle">长度 N_G + N_E，二值</text>
+
+  <path class="arrb" d="M165,130 L165,158 L470,158 L470,174"/>
+  <path class="arrb" d="M475,130 L475,174"/>
+
+  <!-- 第二层：两条结构条件 -->
+  <rect class="box" x="20" y="178" width="600" height="104" rx="8"/>
+  <text class="t" x="36" y="202">条件一，状态转移只认 uₜ</text>
+  <text class="m" x="36" y="224">f_t(xₜ,（δ⁰ₜ, uₜ), ξₜ) = f_t(xₜ, uₜ, ξₜ)</text>
+  <text class="t" x="36" y="250">条件二，已知成本对 uₜ 线性</text>
+  <text class="m" x="36" y="272">cₜ(xₜ, δₜ, ξₜ) = c⁰ₜ(xₜ, δ⁰ₜ, ξₜ) + βₜᵀuₜ，βₜ 固定</text>
+
+  <path class="arrb" d="M475,282 L475,308"/>
+
+  <!-- 第三层：因式分解为恒等 -->
+  <rect class="box" x="20" y="312" width="600" height="56" rx="8" fill="#f7f4ee"/>
+  <text class="t" x="320" y="335" text-anchor="middle">两条假设下 Bellman 方程（式 2）分解成式 4 与式 5</text>
+  <text class="m" x="320" y="356" text-anchor="middle">这一步是恒等式，没有做任何近似</text>
+
+  <path class="arrb" d="M475,368 L475,392"/>
+
+  <!-- 第四层：只近似一项 -->
+  <rect class="wbox" x="330" y="396" width="290" height="70" rx="8"/>
+  <text class="m" x="475" y="418" text-anchor="middle">只对这一项做近似（式 6）</text>
+  <text class="a" x="475" y="440" text-anchor="middle">V_{t+1} ≈ hₜ − μₜᵀuₜ</text>
+  <text class="m" x="475" y="458" text-anchor="middle">μₜ 由网络 π_ψ 输出</text>
+
+  <rect class="box" x="20" y="396" width="290" height="70" rx="8"/>
+  <text class="t" x="165" y="418" text-anchor="middle">离线标签，单轨迹完全信息 MIP</text>
+  <text class="m" x="165" y="440" text-anchor="middle">规模随 T 线性增长</text>
+  <text class="m" x="165" y="458" text-anchor="middle">不随场景树指数增长</text>
+
+  <path class="arrb" d="M310,431 L326,431"/>
+
+  <text class="m" x="20" y="484">代理问题只剩线性目标，求解器不必可微，这是整套方法能落地的地方。</text>
+</svg>

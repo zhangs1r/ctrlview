@@ -1019,6 +1019,160 @@
           "note": "工业抓取公开数据集上的位姿精度与 1.13s/场景运行时间，算力适配有交代；无良率与现场部署证据。"
         }
       ]
+    },
+    {
+      "id": "2026-W50",
+      "date": "2026-12-07",
+      "note": "按 rubric 打分排序后取各栏前二，全表见 data/triage-ranked.md。SLAM：AirLeg 100（自监督 VIL，视觉与腿式本体互相监督，GrandTour 17 序列 0.19 m）、ProManO 92（证明预标定内参相容变换构成十维流形，比 Sim(3) 多 3 自由度，EM 加权估计）；压琼 2612.04854 CoKIO（100）因与 AirLeg 同为腿式里程计、机制重叠，让位给尺度可辨识性这一不同问题。embodied：RESET 100（单次真机示教重建可验证接触世界，仿真 97%、真机 280 试次 80%）、Zetta-RSR 92（Real-Sim-Real 闭环补数据，6 小时人力换 48 小时等效数据）；压 WAtcher/RAPID（同为 92）因二者偏安全模块与蒸馏，数据管线贡献不如 Zetta-RSR 直接。control：Hypodifferential Descent 100（强凸极小极大，常数步长免线搜索，两阶段率）、DFL for MSP 100（结构性条件下用 Fenchel-Young 损失训练，仅需优化 oracle，含负结果）。robotics：TEOD-Planner 100（跟踪误差驱动占据膨胀，真船窄航道）、ViSiR-Parkour 100（视觉 sim-to-real 跑酷，无需微调）；同为 100 的 RoboPSer 与 humanoid sim-to-real 让位，避免与 embodied 栏的腿式/策略主题重复。cps：Edge SHM 90（三座在役桥梁，边端判决 59 ms，含 Transformer 不敌线性探测器的负结果）、Reachset-Conformant 78（可达集包含在串/并联与反馈复合下封闭）；压 2612.03870（78）因与前一栏控制主题重叠。security：Prompt Injection 100（三架构三模型 2100 试次，架构控制把记忆投毒从 94% 降到 11%）、Observability not Placement 90（仿真器说明检测上限取决于可观测性而非部署位置）；压 SocFakeID（90，仅 30 人用户研究）。automation：DED-Agent 55（增材热仿真模型自主搭建与标定，误差 0.9-2.5%）、ADClaw 45（工业异常检测可编程视觉智能体，无需微调）。本轮窗口 2026-11-24 至 2026-12-07，候选 2553 篇，短名单 140 篇全打分。",
+      "picks": [
+        {
+          "id": "2611.32523",
+          "column": "slam",
+          "title": "AirLeg: A Robust and Accurate Self-Supervised Visual-Inertial-Leg SLAM System"
+        },
+        {
+          "id": "2611.34480",
+          "column": "slam",
+          "title": "ProManO: Beyond Sim(3) for Metric Upgrade of Feed-Forward Geometry with Visual-Inertial Anchors"
+        },
+        {
+          "id": "2611.31894",
+          "column": "embodied",
+          "title": "RESET: One Demonstration, One Verified World, Self-Improved Skills Across Embodiments"
+        },
+        {
+          "id": "2611.41455",
+          "column": "embodied",
+          "title": "Zetta-RSR: Scaling VLA Post-Training with Interface-Guided Real-Sim-Real Data Collection"
+        },
+        {
+          "id": "2612.06278",
+          "column": "control",
+          "title": "Hypodifferential Descent for Strongly Convex Max-Functions: Constant Stepsize, Two-Phase Rates, and Metric Scaling"
+        },
+        {
+          "id": "2611.34419",
+          "column": "control",
+          "title": "Decision-Focused Learning for Multistage Stochastic Programs, with Application to Power Network Repair Scheduling"
+        },
+        {
+          "id": "2611.37054",
+          "column": "robotics",
+          "title": "TEOD-Planner: Tracking-Error-Aware Whole-Body Planning for USVs in Narrow Waterways"
+        },
+        {
+          "id": "2611.39105",
+          "column": "robotics",
+          "title": "ViSiR-Parkour: Visual Sim-to-Real Locomotion for Scalable and Generalizable Legged Robot In-the-Wild Parkour"
+        },
+        {
+          "id": "2611.35202",
+          "column": "cps",
+          "title": "An Edge-Computing Reference Architecture for Real-Time Structural Health Monitoring: Design and Validation on Three In-Service Bridges"
+        },
+        {
+          "id": "2611.32913",
+          "column": "cps",
+          "title": "Compositional Reachset-Conformant Modeling for Managing Uncertainty in the Development of Cyber-Physical Systems"
+        },
+        {
+          "id": "2612.04847",
+          "column": "security",
+          "title": "Prompt Injection as a Systemic Vulnerability in LLM-Based Tools: Threat Models, Empirical Analysis, and Mitigation Strategies"
+        },
+        {
+          "id": "2611.36602",
+          "column": "security",
+          "title": "Observability, Not Placement: A PyCPS-IDS Simulation Study of Edge, Fog, Cloud, and Hybrid Intrusion Detection in Smart-City IoT"
+        },
+        {
+          "id": "2611.32822",
+          "column": "automation",
+          "title": "DED-Agent: An agentic AI method for autonomous thermal simulation model development and calibration in laser directed energy deposition"
+        },
+        {
+          "id": "2611.34591",
+          "column": "automation",
+          "title": "ADClaw: A Programmable Visual Agent for Industrial Anomaly Detection and Understanding"
+        }
+      ]
+    },
+    {
+      "id": "2026-W51",
+      "date": "2026-12-14",
+      "note": "照 rubric 打分后按总分排序挑选，各栏总分：slam 100/85、embodied 85/82.5、control 100/90、robotics 100/95、cps 85/60、security 90/88、automation 37.5/32.5。压后理由：slam 的 13812 与 19001 同分 85，取 19001（有 IMU 与双状态滤波，初始化与评价口径更贴本栏必读项），13812 无尺度交代；embodied 三篇 82.5 同分（13296/13474/13848），取 13296 ADAPT（动作级偏好监督、真机电子垃圾分拣），13474 与上轮 RESET 的世界模型自改进路线重叠；cps 本周整体弱，13447 是唯一把控制时延当规划参数并给恢复证书的，17790 有 FP32/量化对比的定量分析，17600 只是求解器横评；security 取模型参数恢复攻击 + TAME 契约治理防御一对；automation 未取机械建议的 16578（35），因摘要自述数据集是生成式消息记录、产线实测性无法确认且无节拍数据，改取 19006（32.5，Al-6061 五种时效条件实测、替代破坏性拉伸试验进质量鉴定流程）。",
+      "picks": [
+        {
+          "id": "2612.14392",
+          "column": "slam",
+          "title": "SCALE: Correcting Scale Drift with Contamination-Agnostic Loop Closure in Geometric Foundation-Model SLAM"
+        },
+        {
+          "id": "2612.19001",
+          "column": "slam",
+          "title": "Monocular-Inertial Multi-Gate State Estimation for Real-Time Autonomous Drone Racing"
+        },
+        {
+          "id": "2612.13404",
+          "column": "embodied",
+          "title": "PrototypeBench: Real-World Robot Evaluation with Reproducible Scenes, Automated Scene Switching, and Process Understanding"
+        },
+        {
+          "id": "2612.13296",
+          "column": "embodied",
+          "title": "Knowing Where It Matters: Branching Off Demonstrations for On-Policy and Corrective Preferences in VLA Post-Training"
+        },
+        {
+          "id": "2612.16097",
+          "column": "control",
+          "title": "Inexact Policy Iteration for the Undiscounted LQR: Explicit Constants, Error Floors, and a Certified Value-to-Policy Switching Rule"
+        },
+        {
+          "id": "2612.13136",
+          "column": "control",
+          "title": "Ensemble Kalman Optimisation: Breaking the Subspace Property by Randomisation"
+        },
+        {
+          "id": "2612.18078",
+          "column": "robotics",
+          "title": "SCOUT: A Robot-Aware Deployment Framework for Open-Vocabulary Detection on Resource-Constrained Mobile Robots"
+        },
+        {
+          "id": "2612.16671",
+          "column": "robotics",
+          "title": "BriLL: Bridging the Perception Gap in LiDAR Height Maps for Humanoid Locomotion"
+        },
+        {
+          "id": "2612.13447",
+          "column": "cps",
+          "title": "Cyber-Physical Resilience Planning of EV Fast Charging Feeders with Distributed BESS Adequacy under Control Latency and Readiness Requirements"
+        },
+        {
+          "id": "2612.17790",
+          "column": "cps",
+          "title": "UKF-Enhanced TinyML-based Online SOH Estimation for Li-ion Battery Management"
+        },
+        {
+          "id": "2612.13092",
+          "column": "security",
+          "title": "Parameter Recovery of Parallel-Residual Transformers under Finite Precision: Attack on Pythia-14M"
+        },
+        {
+          "id": "2612.18321",
+          "column": "security",
+          "title": "How Humans Could Tame AI Agents: Contract-Based, Ontology-Grounded and Verifiable Governance of LLM Agents"
+        },
+        {
+          "id": "2612.13566",
+          "column": "automation",
+          "title": "Object-Adaptive Scan Design for Sparse View CT Imaging"
+        },
+        {
+          "id": "2612.19006",
+          "column": "automation",
+          "title": "Accelerating elastoplastic property characterization under manufacturing-induced variability through stochastic inverse modeling of indentation data"
+        }
+      ]
     }
   ]
 }

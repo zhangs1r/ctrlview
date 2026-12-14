@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 462" width="920" height="462" font-family="system-ui,-apple-system,'Segoe UI','Microsoft YaHei',sans-serif">
+  <style>
+    .tb{fill:#1b1b1f;font-size:15px;font-weight:700}
+    .t{fill:#1b1b1f;font-size:13.5px}
+    .m{fill:#6b6b78;font-size:12px}
+    .a{fill:#2d5f8a;font-size:13.5px;font-weight:700}
+    .g{fill:#3f7a5c;font-size:13.5px;font-weight:700}
+    .x{fill:#a09a90;font-size:13.5px;font-weight:700}
+    .sim{fill:#eef4f9;stroke:#9dbcd4;stroke-width:1.5}
+    .cal{fill:#f4f1ec;stroke:#cfc6b8;stroke-width:1.5;stroke-dasharray:6 4}
+    .inf{fill:#eef6f0;stroke:#9ec4ad;stroke-width:1.5}
+    .arr{stroke:#8c8c96;stroke-width:1.8;fill:none;marker-end:url(#ah)}
+  </style>
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8c8c96"/>
+    </marker>
+  </defs>
+
+  <text class="tb" x="30" y="32">十维从哪里来：十五减五</text>
+
+  <text class="m" x="30" y="64">PGL(4) 的十五个自由度</text>
+  <g>
+    <rect class="sim" x="30"  y="76" width="392" height="54" rx="6"/>
+    <rect class="cal" x="422" y="76" width="280" height="54"/>
+    <rect class="inf" x="702" y="76" width="168" height="54" rx="6"/>
+    <text class="a" x="226" y="109" text-anchor="middle">相似　7 维</text>
+    <text class="x" x="562" y="102" text-anchor="middle">内参　5 维</text>
+    <text class="m" x="562" y="120" text-anchor="middle">标定划掉</text>
+    <text class="g" x="786" y="109" text-anchor="middle">无穷远平面　3</text>
+  </g>
+
+  <path class="arr" d="M226,136 L226,192"/>
+  <path class="arr" d="M786,136 L786,192"/>
+  <text class="m" x="562" y="158" text-anchor="middle">中间那五维被划掉，两边留下</text>
+
+  <text class="tb" x="30" y="196">剩下来的十维</text>
+  <g>
+    <rect class="sim" x="30"  y="208" width="560" height="52" rx="6"/>
+    <rect class="inf" x="590" y="208" width="280" height="52" rx="6"/>
+    <text class="a" x="310" y="240" text-anchor="middle">Sim(3)　一尺度 三旋转 三平移</text>
+    <text class="g" x="730" y="240" text-anchor="middle">q₁ q₂ q₃</text>
+  </g>
+
+  <text class="m" x="30" y="300">标定后的歧义轴。四种模型分别落在这些位置上。</text>
+  <line x1="60" y1="330" x2="880" y2="330" stroke="#d6d2ca" stroke-width="2"/>
+
+  <g>
+    <line x1="120" y1="322" x2="120" y2="338" stroke="#a09a90" stroke-width="2"/>
+    <text class="t" x="120" y="358" text-anchor="middle">尺度加平移</text>
+    <text class="m" x="120" y="378" text-anchor="middle">1 维</text>
+  </g>
+  <g>
+    <line x1="330" y1="322" x2="330" y2="338" stroke="#2d5f8a" stroke-width="2.5"/>
+    <text class="t" x="330" y="358" text-anchor="middle">Sim(3)</text>
+    <text class="m" x="330" y="378" text-anchor="middle">7 维</text>
+  </g>
+  <g>
+    <line x1="478" y1="322" x2="478" y2="338" stroke="#3f7a5c" stroke-width="2.5"/>
+    <text class="g" x="478" y="358" text-anchor="middle">本文 ProManO</text>
+    <text class="g" x="478" y="378" text-anchor="middle">10 维</text>
+  </g>
+  <g>
+    <line x1="866" y1="322" x2="866" y2="338" stroke="#a09a90" stroke-width="2"/>
+    <text class="t" x="866" y="358" text-anchor="middle">SL(4)</text>
+    <text class="m" x="866" y="378" text-anchor="middle">15 维</text>
+  </g>
+
+  <text class="m" x="30" y="440">轴上位置只表示自由度数量，不表示模型之间的包含关系。</text>
+</svg>
